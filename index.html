@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LeetCode 刷题动画库 · Notion /embed 托管版</title>
+    <title>LeetCode 刷题动画库 · 0x3F Hot 100 交互式算法可视化</title>
     <style>
         /* ==========================================
            1. 设计变量与深浅主题（零外部 CDN 依赖）
@@ -100,7 +100,7 @@
                 "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
             min-height: 100vh;
             transition: background 0.2s ease, color 0.2s ease;
         }
@@ -1547,119 +1547,1230 @@
             .code-body { font-size: 12px; }
             .custom-input { width: 124px; }
         }
+
+        /* ==========================================
+           7. 现代首页样式（Vercel / Linear / Raycast 质感）
+           ========================================== */
+        #view-library {
+            --lib-bg: #fafafa;
+            --lib-nav: rgba(250, 250, 250, 0.78);
+            --lib-card: #ffffff;
+            --lib-card-alt: #f4f4f5;
+            --lib-hairline: rgba(15, 23, 42, 0.08);
+            --lib-hairline-strong: rgba(15, 23, 42, 0.14);
+            --lib-text: #09090b;
+            --lib-sub: #52525b;
+            --lib-muted: #71717a;
+            --lib-accent: #4f46e5;
+            --lib-accent-hover: #4338ca;
+            --lib-accent-soft: rgba(79, 70, 229, 0.08);
+            --lib-accent-ring: rgba(79, 70, 229, 0.24);
+            --lib-dot-grid: rgba(15, 23, 42, 0.065);
+            --lib-glow-1: rgba(99, 102, 241, 0.12);
+            --lib-glow-2: rgba(14, 165, 233, 0.09);
+            --lib-shadow-card: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 16px rgba(9, 9, 11, 0.03);
+            --lib-shadow-hover: 0 10px 30px rgba(9, 9, 11, 0.08), 0 2px 6px rgba(9, 9, 11, 0.04);
+            --lib-strip-bg: #f8fafc;
+            min-height: 100vh;
+            background-color: var(--lib-bg);
+            background-image:
+                radial-gradient(ellipse 75% 42% at 50% -10%, var(--lib-glow-1), transparent 70%),
+                radial-gradient(ellipse 45% 32% at 88% 12%, var(--lib-glow-2), transparent 68%),
+                radial-gradient(var(--lib-dot-grid) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            color: var(--lib-text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        [data-theme="dark"] #view-library {
+            --lib-bg: #191919;
+            --lib-nav: rgba(25, 25, 25, 0.78);
+            --lib-card: #202020;
+            --lib-card-alt: #27272a;
+            --lib-hairline: rgba(255, 255, 255, 0.08);
+            --lib-hairline-strong: rgba(255, 255, 255, 0.15);
+            --lib-text: #f4f4f5;
+            --lib-sub: #a1a1aa;
+            --lib-muted: #8b8b95;
+            --lib-accent: #818cf8;
+            --lib-accent-hover: #a5b4fc;
+            --lib-accent-soft: rgba(129, 140, 248, 0.14);
+            --lib-accent-ring: rgba(129, 140, 248, 0.35);
+            --lib-dot-grid: rgba(255, 255, 255, 0.045);
+            --lib-glow-1: rgba(99, 102, 241, 0.16);
+            --lib-glow-2: rgba(56, 189, 248, 0.08);
+            --lib-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.28);
+            --lib-shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(129, 140, 248, 0.28);
+            --lib-strip-bg: #18181b;
+        }
+
+        .lib-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: 56px;
+            background: var(--lib-nav);
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+            border-bottom: 1px solid var(--lib-hairline);
+        }
+
+        .lib-nav-inner {
+            max-width: 1180px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .lib-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            text-decoration: none;
+            color: var(--lib-text);
+        }
+
+        .lib-brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            flex-shrink: 0;
+        }
+
+        .lib-brand-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .lib-brand-tag {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--lib-accent-soft);
+            color: var(--lib-accent);
+            border: 1px solid var(--lib-accent-ring);
+            white-space: nowrap;
+        }
+
+        .lib-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lib-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--lib-sub);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .lib-nav-btn:hover {
+            background: var(--lib-card-alt);
+            color: var(--lib-text);
+            border-color: var(--lib-hairline);
+        }
+
+        .lib-nav-btn-outline {
+            border-color: var(--lib-hairline);
+            background: var(--lib-card);
+            color: var(--lib-text);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .lib-nav-btn-outline:hover {
+            border-color: var(--lib-hairline-strong);
+            background: var(--lib-card-alt);
+        }
+
+        .lib-main {
+            flex: 1;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 44px 24px 64px;
+            display: flex;
+            flex-direction: column;
+            gap: 52px;
+        }
+
+        /* Hero 展示区（2 列 Bento） */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+            gap: 36px;
+            align-items: center;
+        }
+
+        .hero-copy {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--lib-card);
+            border: 1px solid var(--lib-hairline);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--lib-sub);
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            animation: libPulse 2.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes libPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.72; }
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: clamp(32px, 4.2vw, 48px);
+            font-weight: 800;
+            line-height: 1.14;
+            letter-spacing: -0.035em;
+            color: var(--lib-text);
+        }
+
+        .hero-title-accent {
+            background: linear-gradient(120deg, #4f46e5 0%, #6366f1 45%, #0ea5e9 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        [data-theme="dark"] .hero-title-accent {
+            background: linear-gradient(120deg, #a5b4fc 0%, #818cf8 45%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-desc {
+            margin: 0;
+            max-width: 500px;
+            font-size: 15.5px;
+            line-height: 1.7;
+            color: var(--lib-sub);
+        }
+
+        .hero-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding-top: 2px;
+        }
+
+        .hero-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 10px;
+            border: 1px solid #4f46e5;
+            background: linear-gradient(180deg, #5a52f0 0%, #4f46e5 100%);
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .hero-btn-primary:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .hero-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 42px;
+            padding: 0 18px;
+            border-radius: 10px;
+            border: 1px solid var(--lib-hairline-strong);
+            background: var(--lib-card);
+            color: var(--lib-text);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .hero-btn-secondary:hover {
+            background: var(--lib-card-alt);
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, auto));
+            gap: 28px;
+            padding-top: 14px;
+            margin-top: 6px;
+            border-top: 1px solid var(--lib-hairline);
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .hero-stat-val {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--lib-text);
+            line-height: 1.2;
+        }
+
+        .hero-stat-label {
+            margin-top: 3px;
+            font-size: 12px;
+            color: var(--lib-muted);
+        }
+
+        /* 右侧实时 LC 84 迷你动画舞台 */
+        .hero-stage {
+            position: relative;
+            background: #0d1117;
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.34), 0 0 0 1px rgba(99, 102, 241, 0.14);
+            cursor: pointer;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            text-align: left;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        [data-theme="dark"] .hero-stage {
+            box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(129, 140, 248, 0.22);
+        }
+
+        .hero-stage:hover {
+            transform: translateY(-3px);
+            border-color: rgba(129, 140, 248, 0.48);
+            box-shadow: 0 30px 64px -14px rgba(79, 70, 229, 0.28), 0 0 0 1px rgba(129, 140, 248, 0.32);
+        }
+
+        .stage-chrome {
+            height: 38px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .stage-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stage-dots span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .stage-dots span:nth-child(1) { background: #ff5f57; }
+        .stage-dots span:nth-child(2) { background: #febc2e; }
+        .stage-dots span:nth-child(3) { background: #28c840; }
+
+        .stage-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .stage-open-hint {
+            font-size: 11px;
+            font-weight: 600;
+            color: #818cf8;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stage-body {
+            padding: 18px 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stage-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+        }
+
+        .stage-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
+        .stage-area {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .stage-area strong {
+            color: #38bdf8;
+        }
+
+        .stage-bars-wrap {
+            position: relative;
+            height: 156px;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            align-items: end;
+            padding: 16px 8px 6px;
+            border-radius: 10px;
+            background:
+                linear-gradient(to top, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 100% / 100% 34px,
+                rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stage-rect-overlay {
+            position: absolute;
+            bottom: 6px;
+            border-radius: 6px 6px 2px 2px;
+            background: rgba(16, 185, 129, 0.22);
+            border: 1.5px solid #34d399;
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
+            pointer-events: none;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2;
+        }
+
+        .stage-bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            gap: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stage-bar-num {
+            font-size: 11px;
+            font-weight: 600;
+            color: #94a3b8;
+            transition: color 0.3s ease;
+        }
+
+        .stage-bar {
+            width: 100%;
+            border-radius: 6px 6px 2px 2px;
+            background: #273244;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .stage-bar.is-in-stack {
+            background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+            border-color: rgba(165, 180, 252, 0.5);
+        }
+
+        .stage-bar.is-current {
+            background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+            border-color: rgba(253, 164, 175, 0.65);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.38);
+        }
+
+        .stage-bar.is-best {
+            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+            border-color: rgba(167, 243, 208, 0.65);
+        }
+
+        .stage-stack-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stage-stack-label {
+            font-size: 11.5px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stage-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 7px;
+            border-radius: 5px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            color: #c7d2fe;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stage-chip.is-sentinel {
+            background: rgba(148, 163, 184, 0.14);
+            border-color: rgba(148, 163, 184, 0.25);
+            color: #cbd5e1;
+        }
+
+        .stage-frame-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stage-frame-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            transition: width 0.25s ease, background 0.25s ease;
+        }
+
+        .stage-frame-dots span.active {
+            width: 18px;
+            background: #818cf8;
+        }
+
+        .stage-code {
+            padding: 11px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(2, 6, 23, 0.55);
+            font-size: 11.5px;
+            line-height: 1.65;
+            color: #94a3b8;
+        }
+
+        .stage-code-line {
+            display: flex;
+            gap: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .stage-code-line.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: #f8fafc;
+        }
+
+        .stage-ln {
+            color: #475569;
+            user-select: none;
+            width: 14px;
+            text-align: right;
+        }
+
+        .stage-code-line.active .stage-ln {
+            color: #a5b4fc;
+        }
+
+        /* 题库目录区块 */
+        .catalog-section {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            scroll-margin-top: 76px;
+        }
+
+        .catalog-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .catalog-title-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .catalog-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--lib-text);
+        }
+
+        .catalog-count {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--lib-muted);
+        }
+
+        .status-segment {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 10px;
+            background: var(--lib-card-alt);
+            border: 1px solid var(--lib-hairline);
+            gap: 2px;
+        }
+
+        .status-seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--lib-sub);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .status-seg-btn:hover {
+            color: var(--lib-text);
+        }
+
+        .status-seg-btn.active {
+            background: var(--lib-card);
+            color: var(--lib-text);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .lib-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .lib-tag-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .lib-filter-chip {
+            border: 1px solid var(--lib-hairline);
+            background: var(--lib-card);
+            color: var(--lib-sub);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lib-filter-chip:hover {
+            border-color: var(--lib-hairline-strong);
+            color: var(--lib-text);
+        }
+
+        .lib-filter-chip.active {
+            background: var(--lib-text);
+            border-color: var(--lib-text);
+            color: var(--lib-bg);
+            font-weight: 600;
+        }
+
+        .lib-search-wrap {
+            position: relative;
+            width: 260px;
+            max-width: 100%;
+        }
+
+        .lib-search-input {
+            width: 100%;
+            height: 36px;
+            padding: 0 34px 0 34px;
+            font-size: 12.5px;
+            border: 1px solid var(--lib-hairline-strong);
+            border-radius: 10px;
+            background: var(--lib-card);
+            color: var(--lib-text);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .lib-search-input:focus {
+            border-color: var(--lib-accent);
+            box-shadow: 0 0 0 3px var(--lib-accent-ring);
+        }
+
+        .lib-search-kbd {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--lib-muted);
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--lib-hairline-strong);
+            background: var(--lib-card-alt);
+            pointer-events: none;
+        }
+
+        /* 平衡 3 列 Bento 题目卡片 */
+        .lib-problem-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .bento-card {
+            background: var(--lib-card);
+            border: 1px solid var(--lib-hairline);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--lib-shadow-card);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            min-width: 0;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--lib-shadow-hover);
+            border-color: var(--lib-hairline-strong);
+        }
+
+        .bento-card.is-ready {
+            border-color: var(--lib-accent-ring);
+        }
+
+        .bento-card.is-ready:hover {
+            border-color: var(--lib-accent);
+        }
+
+        .bento-preview-strip {
+            height: 82px;
+            padding: 12px 16px;
+            background: var(--lib-strip-bg);
+            border-bottom: 1px solid var(--lib-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-preview-strip::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.08), transparent 60%);
+            pointer-events: none;
+        }
+
+        .bento-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--lib-hairline);
+            background: var(--lib-card);
+            color: var(--lib-muted);
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        .bento-status-pill.is-ready {
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        [data-theme="dark"] .bento-status-pill.is-ready {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+        .bento-body {
+            padding: 16px 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .bento-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .bento-num {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--lib-accent);
+            letter-spacing: 0.02em;
+        }
+
+        .bento-diff {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--lib-sub);
+        }
+
+        .diff-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .diff-dot-hard { background: #e11d48; }
+        .diff-dot-medium { background: #d97706; }
+        .diff-dot-easy { background: #059669; }
+
+        .bento-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--lib-text);
+            line-height: 1.3;
+        }
+
+        .bento-summary {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.62;
+            color: var(--lib-sub);
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .bento-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding-top: 2px;
+        }
+
+        .bento-tag {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--lib-card-alt);
+            color: var(--lib-sub);
+            border: 1px solid var(--lib-hairline);
+        }
+
+        .bento-cx {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--lib-muted);
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px dashed var(--lib-hairline-strong);
+        }
+
+        .bento-footer {
+            padding: 11px 18px;
+            border-top: 1px solid var(--lib-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(148, 163, 184, 0.025);
+        }
+
+        .bento-action-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--lib-accent);
+            background: transparent;
+            border: none;
+            padding: 4px 0;
+            cursor: pointer;
+            transition: opacity 0.15s ease, gap 0.15s ease;
+        }
+
+        .bento-action-main:hover {
+            gap: 9px;
+            opacity: 0.88;
+        }
+
+        .bento-action-muted {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--lib-muted);
+        }
+
+        .bento-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 28px;
+            padding: 0 8px;
+            border-radius: 7px;
+            border: 1px solid var(--lib-hairline);
+            background: var(--lib-card);
+            color: var(--lib-sub);
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .bento-icon-btn:hover {
+            border-color: var(--lib-hairline-strong);
+            color: var(--lib-text);
+            background: var(--lib-card-alt);
+        }
+
+        .bento-icon-btn-sq {
+            width: 28px;
+            padding: 0;
+        }
+
+        /* 极简页脚 */
+        .lib-footer {
+            border-top: 1px solid var(--lib-hairline);
+            background: var(--lib-nav);
+        }
+
+        .lib-footer-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12.5px;
+            color: var(--lib-muted);
+        }
+
+        .lib-footer-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lib-footer-links a,
+        .lib-footer-links button {
+            color: var(--lib-muted);
+            text-decoration: none;
+            font-size: 12.5px;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+
+        .lib-footer-links a:hover,
+        .lib-footer-links button:hover {
+            color: var(--lib-text);
+        }
+
+        .modal-box-wide {
+            max-width: 640px;
+        }
+
+        @media (max-width: 1024px) {
+            .lib-problem-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 28px;
+            }
+            .lib-main {
+                padding: 32px 18px 48px;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .lib-nav-inner { padding: 0 14px; }
+            .lib-brand-tag { display: none; }
+            .lib-nav-label-hide { display: none; }
+            .lib-problem-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .hero-stats {
+                gap: 18px;
+            }
+            .lib-search-wrap {
+                width: 100%;
+            }
+            .lib-footer-inner {
+                padding: 16px 14px;
+            }
+        }
     </style>
 </head>
 <body>
     <!-- ==========================================
-         视图 A：题库大厅（GitHub Pages 主页）
+         视图 A：题库大厅（现代内容优先展示页）
          ========================================== -->
     <div id="view-library">
-        <header class="app-header">
-            <div class="header-inner">
-                <div class="header-row-top">
-                    <div class="brand">
-                        <div class="brand-logo" aria-hidden="true">
-                            <svg class="icon-md" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20v-6h3v6m3 0V8h3v12m3 0v-9h3v9" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h1 class="brand-title">LeetCode 刷题动画库</h1>
-                            <p class="brand-subtitle">GitHub Pages 静态托管 · 专为 Notion /embed 优化</p>
-                        </div>
+        <header class="lib-navbar">
+            <div class="lib-nav-inner">
+                <a class="lib-brand" href="#top" aria-label="LeetCode 刷题动画库">
+                    <div class="lib-brand-mark" aria-hidden="true">
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6.5 20v-6h2.8v6m3.2 0V7h2.8v13m3.2 0v-9h2.8v9" />
+                        </svg>
                     </div>
+                    <span class="lib-brand-name">LeetCode 刷题动画库</span>
+                    <span class="lib-brand-tag mono">0x3F Hot 100</span>
+                </a>
 
-                    <div class="header-actions">
-                        <button type="button" id="btn-toggle-host" class="btn btn-soft btn-sm">
-                            <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                            </svg>
-                            <span>托管与 /embed 配置</span>
-                        </button>
-                        <button type="button" class="btn btn-sm js-theme-toggle" title="切换浅色/深色模式">
-                            <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                            </svg>
-                            <span class="js-theme-label">深色模式</span>
-                        </button>
-                    </div>
-                </div>
+                <nav class="lib-nav-actions" aria-label="顶部操作">
+                    <a class="lib-nav-btn" href="https://github.com/zhaugust/leetcode-animations" target="_blank" rel="noopener noreferrer" title="GitHub 仓库">
+                        <svg class="icon-xs" width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                        </svg>
+                        <span class="lib-nav-label-hide">GitHub</span>
+                    </a>
+                    <button type="button" id="btn-toggle-host" class="lib-nav-btn lib-nav-btn-outline" title="获取 Notion /embed 链接">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                        </svg>
+                        <span class="mono">Notion /embed</span>
+                    </button>
+                    <button type="button" class="lib-nav-btn js-theme-toggle" title="切换浅色/深色模式" aria-label="切换浅色或深色模式">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span class="js-theme-label lib-nav-label-hide">深色模式</span>
+                    </button>
+                </nav>
             </div>
         </header>
 
-        <main class="main-container">
-            <!-- GitHub Pages 托管配置 & Notion /embed 链接生成器 -->
-            <section id="host-config-card" class="card">
-                <div class="card-header">
-                    <h2 class="card-title">GitHub Pages 托管配置 &amp; Notion <span class="mono" style="color:var(--indigo);">/embed</span> 链接生成器</h2>
-                    <span class="pill pill-ready">零依赖 · 上传即上线</span>
-                </div>
-                <div class="card-body">
-                    <div class="host-config-grid">
+        <main id="top" class="lib-main">
+            <!-- 内容优先 Hero 展示区 -->
+            <section class="hero-grid" aria-label="精选算法动画预览">
+                <div class="hero-copy">
+                    <div class="hero-pill">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <span>交互式算法可视化 · 逐行源码同步</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        把算法思路，<br>
+                        变成<span class="hero-title-accent">看得见的每一步</span>
+                    </h1>
+
+                    <p class="hero-desc">
+                        面向 0x3F Hot 100 的极简交互演示库。单步调试、变量状态与原版 Python 源码实时联动，零外部依赖，可直接嵌入 Notion 刷题笔记。
+                    </p>
+
+                    <div class="hero-cta-row">
+                        <button type="button" id="hero-cta-lc84" class="hero-btn-primary">
+                            <span>立即体验 LC 84 动画</span>
+                            <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                            </svg>
+                        </button>
+                        <button type="button" id="hero-cta-browse" class="hero-btn-secondary">
+                            <span>浏览题库</span>
+                        </button>
+                    </div>
+
+                    <div class="hero-stats">
                         <div>
-                            <div class="form-row">
-                                <div>
-                                    <label class="field-label" for="input-gh-user">你的 GitHub 用户名</label>
-                                    <input id="input-gh-user" class="text-input mono" type="text" placeholder="例如: zhangsan">
-                                </div>
-                                <div>
-                                    <label class="field-label" for="input-gh-repo">仓库名称</label>
-                                    <input id="input-gh-repo" class="text-input mono" type="text" placeholder="例如: leetcode-animations">
-                                </div>
-                            </div>
-
-                            <div class="url-preview-list">
-                                <div class="url-preview-item">
-                                    <div class="url-preview-meta">
-                                        <div class="url-preview-name">① 题库主页（整库嵌入或直接访问）</div>
-                                        <div id="preview-home-url" class="url-preview-val mono"></div>
-                                    </div>
-                                    <button type="button" class="btn btn-sm" id="btn-copy-home-url">复制</button>
-                                </div>
-                                <div class="url-preview-item">
-                                    <div class="url-preview-meta">
-                                        <div class="url-preview-name">② LC 84 纯净嵌入链接（浅色 Notion 推荐）</div>
-                                        <div id="preview-lc84-light" class="url-preview-val mono"></div>
-                                    </div>
-                                    <button type="button" class="btn btn-primary btn-sm" id="btn-copy-lc84-light">复制 /embed</button>
-                                </div>
-                                <div class="url-preview-item">
-                                    <div class="url-preview-meta">
-                                        <div class="url-preview-name">③ LC 84 纯净嵌入链接（深色 Notion 推荐）</div>
-                                        <div id="preview-lc84-dark" class="url-preview-val mono"></div>
-                                    </div>
-                                    <button type="button" class="btn btn-sm" id="btn-copy-lc84-dark">复制深色版</button>
-                                </div>
-                            </div>
+                            <div id="stat-ready-count" class="hero-stat-val mono">01</div>
+                            <div class="hero-stat-label">已上线交互动画</div>
                         </div>
-
-                        <div class="deploy-steps">
-                            <h3>3 分钟上线到 GitHub Pages</h3>
-                            <ol>
-                                <li>将本文件保存为 <code>index.html</code>（UTF-8 编码）。</li>
-                                <li>在 GitHub 新建公开仓库（如 <code>leetcode-animations</code>），把 <code>index.html</code> 上传到根目录。</li>
-                                <li>进入仓库 <strong>Settings → Pages</strong>，Branch 选 <code>main</code> / <code>/ (root)</code> 后点击 <strong>Save</strong>。</li>
-                                <li>等待约 1 分钟生效后，在 Notion 页面输入 <code>/embed</code>，粘贴左侧生成的 <strong>纯净嵌入链接</strong>，并开启 Notion 页面右上角 <strong>Full width（宽屏）</strong>。</li>
-                            </ol>
+                        <div>
+                            <div class="hero-stat-val mono">17</div>
+                            <div class="hero-stat-label">Hot 100 核心专题</div>
+                        </div>
+                        <div>
+                            <div class="hero-stat-val mono">O(n)</div>
+                            <div class="hero-stat-label">源码逐行联动</div>
                         </div>
                     </div>
                 </div>
+
+                <!-- 右侧：LC 84 实时迷你交互预览舞台 -->
+                <button type="button" id="hero-stage" class="hero-stage" aria-label="点击打开 LC 84 完整动画演示">
+                    <div class="stage-chrome">
+                        <div class="stage-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <span class="stage-title mono">LC 84 · 单调递增栈</span>
+                        <span class="stage-open-hint">
+                            <span>进入演示</span>
+                            <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" />
+                            </svg>
+                        </span>
+                    </div>
+
+                    <div class="stage-body">
+                        <div class="stage-meta-row">
+                            <span id="hero-stage-badge" class="stage-badge">初始化哨兵</span>
+                            <span class="stage-area mono">max ans = <strong id="hero-stage-ans">0</strong></span>
+                        </div>
+
+                        <div id="hero-stage-bars" class="stage-bars-wrap" aria-hidden="true">
+                            <div id="hero-stage-rect" class="stage-rect-overlay hidden"></div>
+                        </div>
+
+                        <div class="stage-stack-row">
+                            <div class="stage-stack-label mono">
+                                <span>st</span>
+                                <span id="hero-stage-stack" style="display:inline-flex;gap:5px;flex-wrap:wrap;"></span>
+                            </div>
+                            <div id="hero-frame-dots" class="stage-frame-dots" aria-hidden="true">
+                                <span class="active"></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stage-code mono" aria-hidden="true">
+                        <div id="hero-code-l7" class="stage-code-line">
+                            <span class="stage-ln">7</span>
+                            <span><span style="color:#c084fc;">while</span> <span style="color:#38bdf8;">len</span>(st) &gt; <span style="color:#fbbf24;">1</span> <span style="color:#c084fc;">and</span> x &lt;= heights[st[<span style="color:#fbbf24;">-1</span>]]:</span>
+                        </div>
+                        <div id="hero-code-l9" class="stage-code-line">
+                            <span class="stage-ln">9</span>
+                            <span>    ans = <span style="color:#38bdf8;">max</span>(ans, heights[j] * (i - st[<span style="color:#fbbf24;">-1</span>] - <span style="color:#fbbf24;">1</span>))</span>
+                        </div>
+                    </div>
+                </button>
             </section>
 
-            <!-- 题库筛选栏 -->
-            <section class="filter-bar" aria-label="题库筛选">
-                <div id="tag-filters" class="tag-filters"></div>
-                <div class="search-wrap">
-                    <svg class="search-icon icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
-                    </svg>
-                    <input id="problem-search" class="search-input" type="text" placeholder="搜索题号、标题或算法标签...">
+            <!-- 算法动画目录 -->
+            <section id="library-catalog" class="catalog-section" aria-label="算法动画目录">
+                <div class="catalog-head">
+                    <div class="catalog-title-wrap">
+                        <h2 class="catalog-title">算法动画目录</h2>
+                        <span id="catalog-count" class="catalog-count mono">6 题</span>
+                    </div>
+
+                    <div class="status-segment" role="group" aria-label="按状态筛选">
+                        <button type="button" class="status-seg-btn active" data-status="all">全部</button>
+                        <button type="button" class="status-seg-btn" data-status="ready">可交互</button>
+                        <button type="button" class="status-seg-btn" data-status="planned">规划中</button>
+                    </div>
                 </div>
-            </section>
 
-            <!-- 题库卡片网格 -->
-            <section id="problem-grid" class="problem-grid" aria-label="算法动画列表"></section>
+                <div class="lib-toolbar">
+                    <div id="tag-filters" class="lib-tag-filters"></div>
+                    <div class="lib-search-wrap">
+                        <svg class="search-icon icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+                        </svg>
+                        <input id="problem-search" class="lib-search-input" type="text" placeholder="搜索题号、标题或标签...">
+                        <span class="lib-search-kbd mono">/</span>
+                    </div>
+                </div>
+
+                <div id="problem-grid" class="lib-problem-grid" aria-label="算法动画列表"></div>
+            </section>
         </main>
+
+        <footer class="lib-footer">
+            <div class="lib-footer-inner">
+                <div class="mono">0x3F Hot 100 · Interactive Algorithm Visualizer</div>
+                <div class="lib-footer-links">
+                    <a href="https://github.com/zhaugust/leetcode-animations" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <button type="button" id="btn-footer-embed">Notion /embed</button>
+                    <button type="button" class="js-theme-toggle"><span class="js-theme-label">深色模式</span></button>
+                </div>
+            </div>
+        </footer>
     </div>
 
     <!-- ==========================================
@@ -1865,6 +2976,58 @@
     </div>
 
     <!-- ==========================================
+         Notion /embed 链接与仓库配置弹窗（按需打开）
+         ========================================== -->
+    <div id="embed-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="embed-modal-title">
+        <div class="modal-box modal-box-wide">
+            <div class="card-header">
+                <h2 id="embed-modal-title" class="card-title">Notion <span class="mono" style="color:var(--indigo);">/embed</span> 链接生成器</h2>
+                <button type="button" id="btn-close-embed-modal" class="btn btn-sm">关闭</button>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div>
+                        <label class="field-label" for="input-gh-user">GitHub 用户名</label>
+                        <input id="input-gh-user" class="text-input mono" type="text" placeholder="例如: zhaugust">
+                    </div>
+                    <div>
+                        <label class="field-label" for="input-gh-repo">仓库名称</label>
+                        <input id="input-gh-repo" class="text-input mono" type="text" placeholder="例如: leetcode-animations">
+                    </div>
+                </div>
+
+                <div class="url-preview-list">
+                    <div class="url-preview-item">
+                        <div class="url-preview-meta">
+                            <div class="url-preview-name">① 题库主页（整库嵌入或直接访问）</div>
+                            <div id="preview-home-url" class="url-preview-val mono"></div>
+                        </div>
+                        <button type="button" class="btn btn-sm" id="btn-copy-home-url">复制</button>
+                    </div>
+                    <div class="url-preview-item">
+                        <div class="url-preview-meta">
+                            <div class="url-preview-name">② LC 84 纯净嵌入链接（浅色 Notion 推荐）</div>
+                            <div id="preview-lc84-light" class="url-preview-val mono"></div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-lc84-light">复制 /embed</button>
+                    </div>
+                    <div class="url-preview-item">
+                        <div class="url-preview-meta">
+                            <div class="url-preview-name">③ LC 84 纯净嵌入链接（深色 Notion 推荐）</div>
+                            <div id="preview-lc84-dark" class="url-preview-val mono"></div>
+                        </div>
+                        <button type="button" class="btn btn-sm" id="btn-copy-lc84-dark">复制深色版</button>
+                    </div>
+                </div>
+
+                <p style="margin:12px 0 0;font-size:12px;color:var(--text-muted);line-height:1.6;">
+                    在 Notion 中输入 <code>/embed</code> 粘贴上方纯净嵌入链接，并开启页面右上角 <strong>Full width（宽屏）</strong> 可获得最佳展示效果。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
          扩展新题指引弹窗（点击待制作卡片时展示）
          ========================================== -->
     <div id="extend-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -1901,8 +3064,11 @@
                     difficulty: '困难',
                     difficultyKey: 'hard',
                     tags: ['单调栈', '哨兵技巧'],
-                    status: 'ready', // 'ready' 表示可立即打开演示，'planned' 表示待上传独立 HTML
-                    mode: 'builtin', // 内置在本文件中，支持 ?id=84&embed=1
+                    status: 'ready',
+                    mode: 'builtin',
+                    pattern: 'histogram',
+                    timeComplexity: 'O(n)',
+                    spaceComplexity: 'O(n)',
                     summary: '维护单调递增栈与左右 -1 哨兵，在弹栈瞬间同步确定左右边界并计算最大矩形面积。'
                 },
                 {
@@ -1915,7 +3081,10 @@
                     status: 'planned',
                     mode: 'file',
                     file: 'lc42_trapping_rain_water.html',
-                    summary: '按行（单调递减栈）或按列（相向双指针）动态计算凹槽积水量。后续将独立 HTML 放入同仓库即可接入。'
+                    pattern: 'rain',
+                    timeComplexity: 'O(n)',
+                    spaceComplexity: 'O(1)',
+                    summary: '按行（单调递减栈）或按列（相向双指针）动态累加每个凹槽的积水体积。'
                 },
                 {
                     id: '739',
@@ -1927,7 +3096,10 @@
                     status: 'planned',
                     mode: 'file',
                     file: 'lc739_daily_temperatures.html',
-                    summary: '单调栈经典入门题：寻找每个元素右侧第一个更大元素的距离，适合与 LC 84 对比复习。'
+                    pattern: 'temp',
+                    timeComplexity: 'O(n)',
+                    spaceComplexity: 'O(n)',
+                    summary: '单调栈经典入门题：寻找每个温度右侧第一个更高气温的天数差，适合与 LC 84 对照理解。'
                 },
                 {
                     id: '11',
@@ -1939,7 +3111,40 @@
                     status: 'planned',
                     mode: 'file',
                     file: 'lc11_container_with_most_water.html',
-                    summary: '左右指针向中间收缩，每次移动较短的那条边，直观演示面积变化与贪心正确性。'
+                    pattern: 'container',
+                    timeComplexity: 'O(n)',
+                    spaceComplexity: 'O(1)',
+                    summary: '左右指针相向收缩，每次移动较短的垂线，直观验证容量变化与贪心正确性。'
+                },
+                {
+                    id: '3',
+                    num: 'LC 3',
+                    title: '无重复字符的最长子串',
+                    difficulty: '中等',
+                    difficultyKey: 'medium',
+                    tags: ['滑动窗口', '哈希'],
+                    status: 'planned',
+                    mode: 'file',
+                    file: 'lc3_longest_substring.html',
+                    pattern: 'window',
+                    timeComplexity: 'O(n)',
+                    spaceComplexity: 'O(|Σ|)',
+                    summary: '动态扩展右边界并用哈希表记录字符位置，遇到重复字符时平滑收缩左边界。'
+                },
+                {
+                    id: '146',
+                    num: 'LC 146',
+                    title: 'LRU 缓存',
+                    difficulty: '中等',
+                    difficultyKey: 'medium',
+                    tags: ['链表', '哈希'],
+                    status: 'planned',
+                    mode: 'file',
+                    file: 'lc146_lru_cache.html',
+                    pattern: 'lru',
+                    timeComplexity: 'O(1)',
+                    spaceComplexity: 'O(cap)',
+                    summary: '双向链表配合哈希表实现 O(1) 访问与淘汰，清晰展示节点移动与容量溢出过程。'
                 }
             ];
 
@@ -1967,10 +3172,13 @@
                 isPreviewEmbed: false,  // 手动点击「嵌入预览」
                 theme: 'light',
                 activeTag: '全部',
+                statusFilter: 'all',    // 'all' | 'ready' | 'planned'
                 searchQuery: '',
                 ghUser: 'zhaugust',
                 ghRepo: 'leetcode-animations',
-                toastTimer: null
+                toastTimer: null,
+                heroFrame: 0,
+                heroTimer: null
             };
 
             const lc84State = {
@@ -2160,6 +3368,7 @@
                 const lc84El = document.getElementById('view-lc84');
 
                 if (viewName === 'lc84') {
+                    stopHeroAnim();
                     if (libEl) libEl.classList.add('hidden');
                     if (lc84El) lc84El.classList.remove('hidden');
                     syncEmbedChrome();
@@ -2170,12 +3379,175 @@
                     if (lc84El) lc84El.classList.add('hidden');
                     if (libEl) libEl.classList.remove('hidden');
                     renderLibrary();
+                    startHeroAnim();
                 }
             }
 
             // ==========================================
-            // 6. 题库大厅渲染
+            // 6. 首页 Hero 迷你动画与题库目录渲染
             // ==========================================
+            const HERO_HEIGHTS = [2, 1, 5, 6, 2, 3];
+            const HERO_FRAMES = [
+                { badge: '压入递增栈 · i = 3', ans: 0, stack: [-1, 1, 2, 3], inStack: [1, 2, 3], current: 3, best: [], rect: null, line: 7 },
+                { badge: '遇到矮柱 · 弹出 j = 3', ans: 6, stack: [-1, 1, 2], inStack: [1, 2], current: 4, best: [3], rect: { l: 3, r: 3, h: 6 }, line: 9 },
+                { badge: '连续弹栈 · j = 2 最大面积', ans: 10, stack: [-1, 1, 4], inStack: [1, 4], current: 4, best: [2, 3], rect: { l: 2, r: 3, h: 5 }, line: 9 },
+                { badge: '末尾哨兵 -1 · 完成结算', ans: 10, stack: [-1, 6], inStack: [], current: -1, best: [2, 3], rect: { l: 2, r: 3, h: 5 }, line: 9 }
+            ];
+
+            function renderHeroFrame() {
+                const barsWrap = document.getElementById('hero-stage-bars');
+                if (!barsWrap) return;
+                const f = HERO_FRAMES[appState.heroFrame % HERO_FRAMES.length];
+
+                const badgeEl = document.getElementById('hero-stage-badge');
+                const ansEl = document.getElementById('hero-stage-ans');
+                const stackEl = document.getElementById('hero-stage-stack');
+                const l7 = document.getElementById('hero-code-l7');
+                const l9 = document.getElementById('hero-code-l9');
+
+                if (badgeEl) badgeEl.textContent = f.badge;
+                if (ansEl) ansEl.textContent = String(f.ans);
+                if (l7) l7.classList.toggle('active', f.line === 7);
+                if (l9) l9.classList.toggle('active', f.line === 9);
+
+                if (stackEl) {
+                    stackEl.innerHTML = f.stack.map(v =>
+                        `<span class="stage-chip ${v === -1 ? 'is-sentinel' : ''}">${v}</span>`
+                    ).join('');
+                }
+
+                const dotsWrap = document.getElementById('hero-frame-dots');
+                if (dotsWrap) {
+                    dotsWrap.querySelectorAll('span').forEach((dot, idx) => {
+                        dot.classList.toggle('active', idx === (appState.heroFrame % HERO_FRAMES.length));
+                    });
+                }
+
+                let cols = barsWrap.querySelectorAll('.stage-bar-col');
+                if (cols.length === 0) {
+                    HERO_HEIGHTS.forEach((h, idx) => {
+                        const col = document.createElement('div');
+                        col.className = 'stage-bar-col';
+                        const pct = Math.round((h / 6) * 100);
+                        col.innerHTML = `<span class="stage-bar-num mono">${h}</span><div class="stage-bar" data-idx="${idx}" style="height:${Math.max(14, pct * 0.78)}%;"></div>`;
+                        barsWrap.appendChild(col);
+                    });
+                    cols = barsWrap.querySelectorAll('.stage-bar-col');
+                }
+
+                cols.forEach((col, idx) => {
+                    const bar = col.querySelector('.stage-bar');
+                    const num = col.querySelector('.stage-bar-num');
+                    if (!bar) return;
+                    bar.className = 'stage-bar';
+                    if (f.best.indexOf(idx) !== -1) bar.classList.add('is-best');
+                    else if (idx === f.current) bar.classList.add('is-current');
+                    else if (f.inStack.indexOf(idx) !== -1) bar.classList.add('is-in-stack');
+                    if (num) num.style.color = f.best.indexOf(idx) !== -1 ? '#6ee7b7' : (idx === f.current ? '#fda4af' : '#94a3b8');
+                });
+
+                const rectEl = document.getElementById('hero-stage-rect');
+                if (rectEl) {
+                    if (!f.rect) {
+                        rectEl.classList.add('hidden');
+                    } else {
+                        const span = f.rect.r - f.rect.l + 1;
+                        const leftPct = (f.rect.l / 6) * 100;
+                        const widthPct = (span / 6) * 100;
+                        const hPx = Math.round(((f.rect.h / 6) * 0.78) * 114);
+                        rectEl.style.left = `calc(${leftPct}% + 6px)`;
+                        rectEl.style.width = `calc(${widthPct}% - 12px)`;
+                        rectEl.style.height = `${hPx}px`;
+                        rectEl.classList.remove('hidden');
+                    }
+                }
+            }
+
+            function startHeroAnim() {
+                renderHeroFrame();
+                if (appState.heroTimer) return;
+                appState.heroTimer = setInterval(() => {
+                    if (appState.view !== 'library') return;
+                    appState.heroFrame = (appState.heroFrame + 1) % HERO_FRAMES.length;
+                    renderHeroFrame();
+                }, 2200);
+            }
+
+            function stopHeroAnim() {
+                if (appState.heroTimer) {
+                    clearInterval(appState.heroTimer);
+                    appState.heroTimer = null;
+                }
+            }
+
+            function renderPatternSvg(pattern, isReady) {
+                const accent = isReady ? '#4f46e5' : '#64748b';
+                const accent2 = isReady ? '#10b981' : '#94a3b8';
+                switch (pattern) {
+                    case 'histogram':
+                        return `<svg width="118" height="52" viewBox="0 0 118 52" fill="none" aria-hidden="true">
+                            <rect x="4" y="32" width="14" height="16" rx="3" fill="${accent}" opacity="0.28"/>
+                            <rect x="22" y="40" width="14" height="8" rx="3" fill="${accent}" opacity="0.28"/>
+                            <rect x="40" y="10" width="32" height="38" rx="4" fill="${accent2}" opacity="0.18" stroke="${accent2}" stroke-width="1.5"/>
+                            <rect x="40" y="10" width="14" height="38" rx="3" fill="${accent2}" opacity="0.72"/>
+                            <rect x="58" y="4" width="14" height="44" rx="3" fill="${accent}" opacity="0.58"/>
+                            <rect x="76" y="32" width="14" height="16" rx="3" fill="${accent}" opacity="0.28"/>
+                            <rect x="94" y="24" width="14" height="24" rx="3" fill="${accent}" opacity="0.4"/>
+                        </svg>`;
+                    case 'rain':
+                        return `<svg width="118" height="52" viewBox="0 0 118 52" fill="none" aria-hidden="true">
+                            <rect x="24" y="28" width="16" height="20" rx="2" fill="#38bdf8" opacity="0.35"/>
+                            <rect x="42" y="22" width="16" height="26" rx="2" fill="#38bdf8" opacity="0.35"/>
+                            <rect x="60" y="22" width="16" height="26" rx="2" fill="#38bdf8" opacity="0.35"/>
+                            <rect x="78" y="28" width="16" height="20" rx="2" fill="#38bdf8" opacity="0.35"/>
+                            <rect x="6" y="16" width="14" height="32" rx="3" fill="${accent}" opacity="0.48"/>
+                            <rect x="24" y="38" width="14" height="10" rx="2" fill="${accent}" opacity="0.48"/>
+                            <rect x="42" y="8" width="14" height="40" rx="3" fill="${accent}" opacity="0.56"/>
+                            <rect x="60" y="34" width="14" height="14" rx="2" fill="${accent}" opacity="0.48"/>
+                            <rect x="78" y="28" width="14" height="20" rx="2" fill="${accent}" opacity="0.48"/>
+                            <rect x="96" y="16" width="14" height="32" rx="3" fill="${accent}" opacity="0.52"/>
+                        </svg>`;
+                    case 'temp':
+                        return `<svg width="118" height="52" viewBox="0 0 118 52" fill="none" aria-hidden="true">
+                            <path d="M8 38 L28 32 L46 36 L66 18 L86 24 L106 8" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+                            <circle cx="8" cy="38" r="3.5" fill="${accent}" opacity="0.5"/>
+                            <circle cx="28" cy="32" r="3.5" fill="${accent}" opacity="0.5"/>
+                            <circle cx="46" cy="36" r="3.5" fill="${accent}" opacity="0.5"/>
+                            <circle cx="66" cy="18" r="4.5" fill="#f59e0b"/>
+                            <circle cx="86" cy="24" r="3.5" fill="${accent}" opacity="0.5"/>
+                            <circle cx="106" cy="8" r="4.5" fill="#e11d48"/>
+                            <line x1="28" y1="32" x2="66" y2="18" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 3"/>
+                        </svg>`;
+                    case 'container':
+                        return `<svg width="118" height="52" viewBox="0 0 118 52" fill="none" aria-hidden="true">
+                            <rect x="20" y="18" width="76" height="28" rx="3" fill="#0ea5e9" opacity="0.22" stroke="#0ea5e9" stroke-width="1.2"/>
+                            <rect x="14" y="6" width="7" height="40" rx="3" fill="${accent}" opacity="0.7"/>
+                            <rect x="95" y="14" width="7" height="32" rx="3" fill="${accent}" opacity="0.7"/>
+                            <line x1="6" y1="46" x2="112" y2="46" stroke="${accent}" stroke-width="1.5" opacity="0.35" stroke-linecap="round"/>
+                            <path d="M26 32 L40 32 M76 32 L90 32" stroke="#0ea5e9" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>`;
+                    case 'window':
+                        return `<svg width="118" height="52" viewBox="0 0 118 52" fill="none" aria-hidden="true">
+                            <rect x="6" y="16" width="14" height="20" rx="4" fill="${accent}" opacity="0.22"/>
+                            <rect x="24" y="10" width="52" height="32" rx="7" fill="${accent}" opacity="0.1" stroke="${accent}" stroke-width="1.6" stroke-dasharray="4 3"/>
+                            <rect x="29" y="16" width="13" height="20" rx="3" fill="${accent}" opacity="0.52"/>
+                            <rect x="44" y="16" width="13" height="20" rx="3" fill="${accent}" opacity="0.62"/>
+                            <rect x="59" y="16" width="13" height="20" rx="3" fill="${accent}" opacity="0.45"/>
+                            <rect x="81" y="16" width="14" height="20" rx="4" fill="${accent}" opacity="0.22"/>
+                            <rect x="98" y="16" width="14" height="20" rx="4" fill="${accent}" opacity="0.16"/>
+                        </svg>`;
+                    case 'lru':
+                    default:
+                        return `<svg width="118" height="52" viewBox="0 0 118 52" fill="none" aria-hidden="true">
+                            <rect x="6" y="15" width="24" height="22" rx="5" fill="${accent}" opacity="0.62"/>
+                            <rect x="46" y="15" width="24" height="22" rx="5" fill="${accent}" opacity="0.42"/>
+                            <rect x="86" y="15" width="24" height="22" rx="5" fill="${accent}" opacity="0.26"/>
+                            <path d="M32 23 H44 M44 29 H32" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+                            <path d="M72 23 H84 M84 29 H72" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+                        </svg>`;
+                }
+            }
+
             function getAllTags() {
                 const counts = { '全部': PROBLEMS.length };
                 PROBLEMS.forEach(p => {
@@ -2189,17 +3561,25 @@
             function renderLibrary() {
                 updateHostUrlPreviews();
 
+                const readyTotal = PROBLEMS.filter(p => p.status === 'ready').length;
+                const readyStatEl = document.getElementById('stat-ready-count');
+                if (readyStatEl) readyStatEl.textContent = String(readyTotal).padStart(2, '0');
+
+                document.querySelectorAll('.status-seg-btn').forEach(btn => {
+                    btn.classList.toggle('active', (btn.getAttribute('data-status') || 'all') === appState.statusFilter);
+                });
+
                 // 标签筛选按钮
                 const filterWrap = document.getElementById('tag-filters');
                 if (filterWrap) {
                     const counts = getAllTags();
                     filterWrap.innerHTML = Object.keys(counts).map(tag => `
-                        <button type="button" class="filter-chip ${appState.activeTag === tag ? 'active' : ''}" data-tag="${escapeHtml(tag)}">
-                            ${escapeHtml(tag)} (${counts[tag]})
+                        <button type="button" class="lib-filter-chip ${appState.activeTag === tag ? 'active' : ''}" data-tag="${escapeHtml(tag)}">
+                            ${escapeHtml(tag)} <span class="mono" style="opacity:0.7;">${counts[tag]}</span>
                         </button>
                     `).join('');
 
-                    filterWrap.querySelectorAll('.filter-chip').forEach(btn => {
+                    filterWrap.querySelectorAll('.lib-filter-chip').forEach(btn => {
                         btn.addEventListener('click', () => {
                             appState.activeTag = btn.getAttribute('data-tag') || '全部';
                             renderLibrary();
@@ -2210,21 +3590,25 @@
                 // 过滤题目
                 const q = appState.searchQuery.trim().toLowerCase();
                 const list = PROBLEMS.filter(p => {
+                    const matchStatus = appState.statusFilter === 'all' || p.status === appState.statusFilter;
                     const matchTag = appState.activeTag === '全部' || p.tags.indexOf(appState.activeTag) !== -1;
                     const matchQuery = !q ||
                         p.num.toLowerCase().includes(q) ||
                         p.title.toLowerCase().includes(q) ||
                         p.tags.some(t => t.toLowerCase().includes(q));
-                    return matchTag && matchQuery;
+                    return matchStatus && matchTag && matchQuery;
                 });
+
+                const countEl = document.getElementById('catalog-count');
+                if (countEl) countEl.textContent = `${list.length} 题`;
 
                 const grid = document.getElementById('problem-grid');
                 if (!grid) return;
 
                 if (list.length === 0) {
                     grid.innerHTML = `
-                        <div class="card" style="grid-column:1 / -1;padding:28px;text-align:center;color:var(--text-muted);">
-                            没有找到匹配的题目，试试清空搜索词或切换标签。
+                        <div class="bento-card" style="grid-column:1 / -1;padding:36px 24px;text-align:center;color:var(--lib-muted);">
+                            没有找到匹配的题目，试试切换状态筛选或清空搜索关键词。
                         </div>
                     `;
                     return;
@@ -2232,33 +3616,49 @@
 
                 grid.innerHTML = list.map(p => {
                     const isReady = p.status === 'ready';
-                    const diffCls = p.difficultyKey === 'hard' ? 'pill-hard' : 'pill-medium';
-                    const tagsHtml = p.tags.map(t => `<span class="pill pill-tag">${escapeHtml(t)}</span>`).join('');
+                    const diffCls = p.difficultyKey === 'hard' ? 'diff-dot-hard' : (p.difficultyKey === 'easy' ? 'diff-dot-easy' : 'diff-dot-medium');
+                    const tagsHtml = p.tags.map(t => `<span class="bento-tag">${escapeHtml(t)}</span>`).join('');
+                    const cxHtml = p.timeComplexity ? `<span class="bento-cx mono">T ${escapeHtml(p.timeComplexity)} · S ${escapeHtml(p.spaceComplexity || 'O(1)')}</span>` : '';
 
                     return `
-                        <article class="problem-card ${isReady ? 'is-featured' : ''}">
-                            <div class="problem-top">
-                                <div>
-                                    <div class="problem-num mono">${escapeHtml(p.num)}</div>
-                                    <h3 class="problem-name">${escapeHtml(p.title)}</h3>
-                                </div>
-                                <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-                                    <span class="pill ${diffCls}">${escapeHtml(p.difficulty)}</span>
-                                    <span class="pill ${isReady ? 'pill-ready' : 'pill-planned'}">
-                                        ${isReady ? '已内置动画' : '待添加文件'}
-                                    </span>
-                                </div>
+                        <article class="bento-card ${isReady ? 'is-ready' : ''}">
+                            <div class="bento-preview-strip">
+                                ${renderPatternSvg(p.pattern, isReady)}
+                                <span class="bento-status-pill ${isReady ? 'is-ready' : ''}">
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                    ${isReady ? '可交互' : '规划中'}
+                                </span>
                             </div>
-                            <p class="problem-summary">${escapeHtml(p.summary)}</p>
-                            <div class="problem-tags">${tagsHtml}</div>
-                            <div class="problem-actions">
+                            <div class="bento-body">
+                                <div class="bento-meta">
+                                    <span class="bento-num mono">${escapeHtml(p.num)}</span>
+                                    <span class="bento-diff"><span class="diff-dot ${diffCls}" aria-hidden="true"></span>${escapeHtml(p.difficulty)}</span>
+                                </div>
+                                <h3 class="bento-title">${escapeHtml(p.title)}</h3>
+                                <p class="bento-summary">${escapeHtml(p.summary)}</p>
+                                <div class="bento-chips">${tagsHtml}${cxHtml}</div>
+                            </div>
+                            <div class="bento-footer">
                                 ${isReady
-                                    ? `<button type="button" class="btn btn-primary btn-sm js-open-problem" data-id="${escapeHtml(p.id)}">打开动画演示</button>`
-                                    : `<button type="button" class="btn btn-soft btn-sm js-guide-problem" data-id="${escapeHtml(p.id)}">查看接入方式</button>`
+                                    ? `<button type="button" class="bento-action-main js-open-problem" data-id="${escapeHtml(p.id)}">
+                                           <span>开始演示</span>
+                                           <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                               <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                                           </svg>
+                                       </button>
+                                       <button type="button" class="bento-icon-btn js-copy-embed" data-id="${escapeHtml(p.id)}" title="复制 Notion /embed 链接">
+                                           <svg class="icon-xs" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                               <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                           </svg>
+                                           <span class="mono">/embed</span>
+                                       </button>`
+                                    : `<span class="bento-action-muted">敬请期待</span>
+                                       <button type="button" class="bento-icon-btn bento-icon-btn-sq js-guide-problem" data-id="${escapeHtml(p.id)}" title="查看接入配置" aria-label="查看 ${escapeHtml(p.num)} 接入配置">
+                                           <svg class="icon-xs" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                               <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                                           </svg>
+                                       </button>`
                                 }
-                                <button type="button" class="btn btn-sm js-copy-embed" data-id="${escapeHtml(p.id)}">
-                                    复制 /embed 链接
-                                </button>
                             </div>
                         </article>
                     `;
@@ -2968,10 +4368,43 @@
                         });
                     }
 
-                    // 托管面板折叠与复制按钮
-                    document.getElementById('btn-toggle-host').addEventListener('click', () => {
-                        const card = document.getElementById('host-config-card');
-                        if (card) card.classList.toggle('hidden');
+                    // Notion /embed 配置弹窗（按需打开，保持首页清爽）
+                    const embedModal = document.getElementById('embed-modal');
+                    const openEmbedModal = () => {
+                        updateHostUrlPreviews();
+                        if (embedModal) embedModal.classList.remove('hidden');
+                    };
+                    const btnToggleHost = document.getElementById('btn-toggle-host');
+                    if (btnToggleHost) btnToggleHost.addEventListener('click', openEmbedModal);
+                    const btnFooterEmbed = document.getElementById('btn-footer-embed');
+                    if (btnFooterEmbed) btnFooterEmbed.addEventListener('click', openEmbedModal);
+                    const btnCloseEmbed = document.getElementById('btn-close-embed-modal');
+                    if (btnCloseEmbed) btnCloseEmbed.addEventListener('click', () => {
+                        if (embedModal) embedModal.classList.add('hidden');
+                    });
+                    if (embedModal) {
+                        embedModal.addEventListener('click', (e) => {
+                            if (e.target === embedModal) embedModal.classList.add('hidden');
+                        });
+                    }
+
+                    // Hero CTA 与实时预览舞台点击
+                    const heroCtaLc84 = document.getElementById('hero-cta-lc84');
+                    if (heroCtaLc84) heroCtaLc84.addEventListener('click', () => openView('lc84'));
+                    const heroStage = document.getElementById('hero-stage');
+                    if (heroStage) heroStage.addEventListener('click', () => openView('lc84'));
+                    const heroBrowse = document.getElementById('hero-cta-browse');
+                    if (heroBrowse) heroBrowse.addEventListener('click', () => {
+                        const catalog = document.getElementById('library-catalog');
+                        if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+
+                    // 状态分段筛选
+                    document.querySelectorAll('.status-seg-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            appState.statusFilter = btn.getAttribute('data-status') || 'all';
+                            renderLibrary();
+                        });
                     });
 
                     document.getElementById('btn-copy-home-url').addEventListener('click', () => {
@@ -3060,11 +4493,28 @@
                         });
                     });
 
-                    // 键盘快捷键（仅在 LC 84 动画视图且未聚焦输入框时生效）
+                    // 键盘快捷键（首页支持 / 搜索与 Esc 关弹窗；LC 84 视图支持单步控制）
                     document.addEventListener('keydown', (e) => {
-                        if (appState.view !== 'lc84') return;
                         const tag = document.activeElement ? document.activeElement.tagName : '';
+                        if (e.key === 'Escape') {
+                            const em = document.getElementById('embed-modal');
+                            const xm = document.getElementById('extend-modal');
+                            if (em && !em.classList.contains('hidden')) em.classList.add('hidden');
+                            if (xm && !xm.classList.contains('hidden')) xm.classList.add('hidden');
+                            return;
+                        }
                         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+                        if (appState.view === 'library') {
+                            if (e.key === '/') {
+                                e.preventDefault();
+                                const searchEl = document.getElementById('problem-search');
+                                if (searchEl) searchEl.focus();
+                            }
+                            return;
+                        }
+
+                        if (appState.view !== 'lc84') return;
 
                         if (e.key === 'ArrowRight') {
                             e.preventDefault();
