@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LC 121. 买卖股票的最佳时机 · 交互式算法动画</title>
+    <style>
+        /* ==========================================
+           1. 设计变量与深浅主题（零外部 CDN 依赖）
+           ========================================== */
+        :root,
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-page: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --bg-code: #0f172a;
+            --border-light: #e2e8f0;
+            --border-med: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --bar-default: #cbd5e1;
+            --bar-text: #1e293b;
+            --axis-line: #334155;
+            --grid-line: #e2e8f0;
+            --indigo: #4f46e5;
+            --indigo-hover: #4338ca;
+            --indigo-soft: #eef2ff;
+            --indigo-border: #c7d2fe;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --rose-border: #fecdd3;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --amber-border: #fde68a;
+            --sky: #0284c7;
+            --sky-soft: #f0f9ff;
+            --sky-border: #bae6fd;
+            --violet: #7c3aed;
+            --violet-soft: #f5f3ff;
+            --violet-border: #ddd6fe;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* 专为 Notion 深色模式优化的配色 */
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-page: #191919;
+            --bg-header: rgba(25, 25, 25, 0.96);
+            --bg-card: #222222;
+            --bg-subtle: #2a2a2a;
+            --bg-muted: #2f2f2f;
+            --bg-code: #141821;
+            --border-light: #333333;
+            --border-med: #444444;
+            --text-main: #f1f5f9;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --bar-default: #475569;
+            --bar-text: #f8fafc;
+            --axis-line: #64748b;
+            --grid-line: #334155;
+            --indigo: #818cf8;
+            --indigo-hover: #a5b4fc;
+            --indigo-soft: rgba(99, 102, 241, 0.18);
+            --indigo-border: rgba(129, 140, 248, 0.45);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.16);
+            --rose-border: rgba(251, 113, 133, 0.45);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --emerald-border: rgba(52, 211, 153, 0.45);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --amber-border: rgba(251, 191, 36, 0.45);
+            --sky: #38bdf8;
+            --sky-soft: rgba(14, 165, 233, 0.16);
+            --sky-border: rgba(56, 189, 248, 0.45);
+            --violet: #a78bfa;
+            --violet-soft: rgba(139, 92, 246, 0.18);
+            --violet-border: rgba(167, 139, 250, 0.45);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip;
+            min-height: 100vh;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        button, input { font-family: inherit; }
+        svg { display: block; flex-shrink: 0; }
+        .icon-xs { width: 14px; height: 14px; }
+        .icon-sm { width: 16px; height: 16px; }
+        .icon-md { width: 20px; height: 20px; }
+        .hidden { display: none !important; }
+        .mono {
+            font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Monaco,
+                Consolas, "Liberation Mono", monospace;
+        }
+
+        /* 通用按钮、徽章、卡片、Toast */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 12px;
+            min-height: 36px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+            user-select: none;
+            text-decoration: none;
+        }
+        .btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--border-med); color: var(--text-main); }
+        .btn:active:not(:disabled) { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-sm { min-height: 32px; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+        .btn-icon { padding: 7px; width: 36px; }
+        .btn-primary {
+            background: #4f46e5;
+            border-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+        .btn-primary:hover:not(:disabled) { background: #4338ca; border-color: #4338ca; color: #ffffff; }
+        .btn-soft { background: var(--indigo-soft); border-color: var(--indigo-border); color: var(--indigo); }
+        .btn-soft:hover:not(:disabled) { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+        .btn-play { min-width: 104px; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            min-width: 0;
+        }
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .card-title {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .card-body { padding: 14px 16px; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 100;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        [data-theme="dark"] .toast { background: #f8fafc; color: #0f172a; }
+
+        /* 嵌入预览横幅 */
+        .embed-preview-banner {
+            background: var(--indigo-soft);
+            border-bottom: 1px solid var(--indigo-border);
+            color: var(--indigo);
+            padding: 7px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* 顶部吸顶栏 */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-header);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+        }
+        .header-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .header-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+            flex-shrink: 0;
+        }
+        .brand-title { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+        .brand-subtitle { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+
+        .preset-area { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+        .preset-group {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+        .preset-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 4px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+        }
+        .preset-btn:hover { color: var(--text-main); }
+        .preset-btn.active { background: var(--bg-card); color: var(--indigo); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+        .custom-input-wrap { display: flex; align-items: center; gap: 6px; }
+        .custom-input {
+            width: 170px;
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid var(--border-med);
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            outline: none;
+        }
+        .custom-input:focus { border-color: var(--indigo); background: var(--bg-card); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+
+        .header-row-controls {
+            padding-top: 8px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .control-buttons { display: flex; align-items: center; gap: 6px; }
+        .progress-wrap { display: flex; align-items: center; gap: 10px; flex: 1 1 180px; max-width: 420px; min-width: 160px; }
+        .step-counter { font-size: 12px; font-weight: 600; color: var(--text-sub); white-space: nowrap; min-width: 82px; }
+        .progress-slider { width: 100%; height: 6px; accent-color: #4f46e5; cursor: pointer; }
+        .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+        .speed-group { display: flex; background: var(--bg-muted); padding: 3px; border-radius: 9px; }
+        .speed-btn { border: none; background: transparent; color: var(--text-sub); font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+        .speed-btn.active { background: var(--bg-card); color: var(--indigo); box-shadow: var(--shadow-sm); }
+
+        .error-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: var(--rose-soft);
+            border: 1px solid var(--rose-border);
+            color: var(--rose);
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .error-close { border: none; background: transparent; color: var(--rose); font-weight: 700; cursor: pointer; font-size: 14px; }
+
+        /* 工作区布局 */
+        .main-container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+        .left-col, .right-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+        /* 图例 */
+        .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11px; color: var(--text-sub); }
+        .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+        /* 统一可视化舞台块样式 */
+        .viz-stack { display: flex; flex-direction: column; gap: 14px; }
+        .viz-block-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .viz-scroll { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+
+        /* 通用状态色调 */
+        .st-active, .st-indigo { background: var(--indigo-soft) !important; border-color: var(--indigo) !important; color: var(--indigo) !important; }
+        .st-amber, .st-current, .st-ptr { background: var(--amber-soft) !important; border-color: var(--amber) !important; color: var(--amber) !important; }
+        .st-rose, .st-bad, .st-pop, .st-evict, .st-conflict, .st-zero, .st-rotten { background: var(--rose-soft) !important; border-color: var(--rose) !important; color: var(--rose) !important; }
+        .st-emerald, .st-match, .st-best, .st-found, .st-done, .st-new, .st-fresh { background: var(--emerald-soft) !important; border-color: var(--emerald) !important; color: var(--emerald) !important; }
+        .st-sky, .st-water, .st-visited, .st-left, .st-info { background: var(--sky-soft) !important; border-color: var(--sky) !important; color: var(--sky) !important; }
+        .st-violet, .st-queen, .st-pivot, .st-special { background: var(--violet-soft) !important; border-color: var(--violet) !important; color: var(--violet) !important; }
+        .st-muted, .st-dim, .st-wall, .st-skip { opacity: 0.48; background: var(--bg-muted) !important; border-color: var(--border-light) !important; }
+        .st-path { background: var(--indigo-soft) !important; border-color: var(--indigo) !important; }
+        .st-dep { background: var(--amber-soft) !important; border-color: var(--amber) !important; }
+
+        /* 1) Timeline 操作时间轴 */
+        .tl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .tl-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            transition: all 0.18s ease;
+        }
+        .tl-pill.is-done { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+        .tl-pill.is-active { background: #4f46e5; border-color: #4f46e5; color: #fff; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); transform: translateY(-1px); }
+        .tl-res { font-size: 11px; opacity: 0.9; padding-left: 3px; }
+
+        /* 2) Bars 柱状图 */
+        .bars-stage { position: relative; min-width: 280px; padding: 0 6px 0 36px; }
+        .bars-ptr-lane { display: flex; height: 24px; margin-bottom: 4px; }
+        .bars-ptr-slot { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .bars-plot { position: relative; height: 196px; border-bottom: 2px solid var(--axis-line); }
+        .bars-grid-line { position: absolute; left: -36px; right: 0; border-top: 1px dashed var(--grid-line); pointer-events: none; }
+        .bars-grid-lbl { position: absolute; left: 0; top: -8px; width: 30px; text-align: right; font-size: 10px; line-height: 1; color: var(--text-muted); }
+        .bars-row { position: relative; z-index: 2; display: flex; align-items: flex-end; height: 100%; }
+        .bar-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4px; position: relative; }
+        .bar-rect {
+            width: 100%;
+            min-height: 4px;
+            border-radius: 6px 6px 0 0;
+            background: var(--bar-default);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+            transition: height 0.25s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+        .bar-val { font-size: 11px; font-weight: 700; color: var(--text-sub); position: absolute; top: -17px; white-space: nowrap; }
+        .bars-idx-row { display: flex; margin-top: 5px; }
+        .bars-idx-cell { flex: 1; text-align: center; font-size: 11px; color: var(--text-muted); }
+        .bar-overlay {
+            position: absolute;
+            bottom: 0;
+            z-index: 3;
+            border-radius: 6px 6px 0 0;
+            pointer-events: none;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+        .bar-overlay-best { border: 2px dashed var(--emerald); background: rgba(16, 185, 129, 0.14); }
+        .bar-overlay-active { border: 2px solid var(--rose); background: rgba(244, 63, 94, 0.18); }
+        .bar-overlay-tag { margin-top: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-light); white-space: nowrap; }
+
+        /* 3) Arrays 数组 / 字符条 / 窗口 */
+        .arr-wrap { position: relative; display: inline-flex; flex-direction: column; min-width: max-content; padding: 4px 4px 2px; }
+        .arr-ptr-row { display: flex; gap: 6px; min-height: 22px; margin-bottom: 4px; }
+        .arr-ptr-cell { min-width: 46px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; flex-wrap: wrap; }
+        .ptr-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            line-height: 1.25;
+            white-space: nowrap;
+            color: #fff;
+            background: var(--indigo);
+        }
+        .ptr-indigo { background: #4f46e5; }
+        .ptr-amber { background: #d97706; }
+        .ptr-rose { background: #e11d48; }
+        .ptr-emerald { background: #059669; }
+        .ptr-sky { background: #0284c7; }
+        .ptr-violet { background: #7c3aed; }
+        .arr-cells-track { position: relative; display: flex; gap: 6px; }
+        .arr-cell {
+            min-width: 46px;
+            height: 46px;
+            padding: 0 6px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+        .arr-cell-sub { font-size: 9.5px; font-weight: 600; color: var(--text-muted); line-height: 1.1; margin-top: 1px; }
+        .arr-win {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            border-radius: 12px;
+            border: 2px solid var(--indigo);
+            background: rgba(99, 102, 241, 0.08);
+            z-index: 1;
+            pointer-events: none;
+            transition: all 0.22s ease;
+        }
+        .arr-win-rose { border-color: var(--rose); background: rgba(244, 63, 94, 0.1); }
+        .arr-win-emerald { border-color: var(--emerald); background: rgba(16, 185, 129, 0.1); }
+        .arr-win-amber { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+        .arr-win-tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-light); color: var(--indigo); white-space: nowrap; }
+        .arr-idx-row { display: flex; gap: 6px; margin-top: 4px; }
+        .arr-idx-cell { min-width: 46px; text-align: center; font-size: 10.5px; color: var(--text-muted); }
+        .arr-best-bar { height: 4px; border-radius: 999px; background: var(--emerald); margin-top: 4px; position: relative; }
+
+        /* 4) Matrix 矩阵 / DP 表 / 棋盘 */
+        .mat-table { border-collapse: separate; border-spacing: 4px; }
+        .mat-hdr { font-size: 11px; font-weight: 700; color: var(--text-muted); text-align: center; padding: 2px 6px; min-width: 34px; }
+        .mat-cell {
+            min-width: 44px;
+            height: 44px;
+            padding: 3px 6px;
+            text-align: center;
+            vertical-align: middle;
+            border-radius: 9px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 700;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .mat-cell-sub { display: block; font-size: 9px; font-weight: 600; color: var(--text-muted); line-height: 1.1; margin-top: 1px; }
+        .mat-ptr { position: absolute; top: -7px; right: -4px; font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 5px; background: #4f46e5; color: #fff; line-height: 1.2; z-index: 3; }
+
+        /* 5) Linked List 链表 */
+        .ll-wrap { display: flex; flex-direction: column; gap: 6px; }
+        .ll-track { display: inline-flex; align-items: center; gap: 4px; padding: 22px 6px 14px; min-width: max-content; position: relative; }
+        .ll-node-col { display: flex; flex-direction: column; align-items: center; position: relative; }
+        .ll-ptr-top { position: absolute; top: -22px; display: flex; gap: 3px; flex-wrap: nowrap; }
+        .ll-node {
+            min-width: 54px;
+            height: 46px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-med);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        .ll-node-sub { font-size: 9.5px; color: var(--text-muted); font-weight: 600; margin-top: 1px; }
+        .ll-arrow { display: flex; align-items: center; color: var(--text-muted); padding: 0 1px; }
+        .ll-null { font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 4px 8px; border-radius: 7px; border: 1px dashed var(--border-med); }
+        .ll-meta-chip { font-size: 10px; font-weight: 600; color: var(--violet); margin-top: 4px; white-space: nowrap; }
+
+        /* 6) Tree & Graph SVG 画布 */
+        .svg-stage {
+            width: 100%;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        /* 7) Intervals 区间甘特图 */
+        .iv-wrap { display: flex; flex-direction: column; gap: 7px; padding: 4px 0; }
+        .iv-row { display: flex; align-items: center; gap: 10px; }
+        .iv-label { width: 72px; font-size: 11.5px; font-weight: 600; color: var(--text-sub); text-align: right; flex-shrink: 0; }
+        .iv-track { position: relative; flex: 1; height: 26px; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 7px; overflow: hidden; }
+        .iv-bar {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            border-radius: 5px;
+            background: var(--indigo-soft);
+            border: 1.5px solid var(--indigo);
+            color: var(--indigo);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+        .iv-axis { display: flex; justify-content: space-between; margin-left: 82px; font-size: 10.5px; color: var(--text-muted); }
+
+        /* 8) Pascal 杨辉三角 */
+        .pascal-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
+        .pascal-row { display: flex; gap: 6px; }
+        .pascal-cell {
+            min-width: 38px;
+            height: 36px;
+            padding: 0 6px;
+            border-radius: 9px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        /* 9) Structures (stack/queue/heap/hashmap/set/results) */
+        .struct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+        .struct-box {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            padding: 10px 12px;
+            min-width: 0;
+        }
+        .struct-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; display: flex; justify-content: space-between; gap: 6px; }
+        .struct-items { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
+        .struct-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--border-med);
+            background: var(--bg-card);
+            color: var(--text-main);
+            transition: all 0.18s ease;
+        }
+        .struct-empty { font-size: 11.5px; color: var(--text-muted); font-style: italic; }
+
+        /* 10) Metrics 指标卡片 */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+        .metric-card {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            min-width: 0;
+        }
+        .metric-label { font-size: 10.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .metric-val { font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 2px; line-height: 1.2; word-break: break-all; }
+        .tone-indigo { background: var(--indigo-soft); border-color: var(--indigo-border); }
+        .tone-indigo .metric-val { color: var(--indigo); }
+        .tone-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); }
+        .tone-emerald .metric-val { color: var(--emerald); }
+        .tone-rose { background: var(--rose-soft); border-color: var(--rose-border); }
+        .tone-rose .metric-val { color: var(--rose); }
+        .tone-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+        .tone-amber .metric-val { color: var(--amber); }
+        .tone-sky { background: var(--sky-soft); border-color: var(--sky-border); }
+        .tone-sky .metric-val { color: var(--sky); }
+
+        /* 右栏代码卡片（严格原版 Python3 + 单次分词高亮） */
+        .code-card { background: var(--bg-code); border-color: #1e293b; color: #e2e8f0; }
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .window-dots { display: flex; align-items: center; gap: 6px; }
+        .dot-r, .dot-y, .dot-g { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-r { background: #ef4444; }
+        .dot-y { background: #f59e0b; }
+        .dot-g { background: #10b981; }
+        .code-file { font-size: 11.5px; color: #94a3b8; margin-left: 6px; }
+        .code-copy-btn {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .code-copy-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+        .code-body {
+            padding: 10px 0;
+            font-size: 12.5px;
+            line-height: 1.72;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 440px;
+        }
+        .code-line {
+            display: flex;
+            align-items: flex-start;
+            padding: 1px 14px 1px 10px;
+            border-left: 3px solid transparent;
+            white-space: pre;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .code-line.active {
+            background: rgba(99, 102, 241, 0.24);
+            border-left-color: #818cf8;
+        }
+        .line-no {
+            display: inline-block;
+            width: 26px;
+            margin-right: 10px;
+            text-align: right;
+            color: #64748b;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        .code-line.active .line-no { color: #a5b4fc; font-weight: 700; }
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-builtin { color: #38bdf8; }
+        .tok-def { color: #fde047; font-weight: 600; }
+        .tok-num { color: #fb923c; }
+        .tok-str { color: #86efac; }
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-dec { color: #f472b6; }
+
+        /* 步骤解说卡片 */
+        .explain-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+        .badge-init { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+        .badge-scan, .badge-step { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+        .badge-pop, .badge-check, .badge-conflict { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+        .badge-done, .badge-ans, .badge-best { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+        .badge-push, .badge-update { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+        .explain-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--text-main); }
+        .explain-desc { margin: 0; font-size: 13px; color: var(--text-sub); line-height: 1.68; }
+        .condition-box, .formula-box {
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+        .condition-box { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--text-main); }
+        .formula-box { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--text-main); }
+        .shortcut-hint {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        kbd {
+            display: inline-block;
+            padding: 1px 5px;
+            font-size: 10.5px;
+            font-family: "JetBrains Mono", Menlo, monospace;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-med);
+            border-radius: 4px;
+            color: var(--text-sub);
+        }
+
+        /* 底部 3 个核心理解卡片 */
+        .tips-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .tip-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 15px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .tip-card h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+        .tip-card p { margin: 0; font-size: 12.5px; color: var(--text-sub); line-height: 1.68; }
+        .tip-card code {
+            background: var(--bg-muted);
+            color: var(--indigo);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: "JetBrains Mono", Menlo, monospace;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid, .tips-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .header-inner { padding: 8px 12px; }
+            .main-container { padding: 12px; }
+            .card-body { padding: 12px; }
+            .custom-input { width: 130px; }
+            .btn { padding: 6px 10px; font-size: 12px; }
+            .btn-play { min-width: 88px; }
+            .speed-label { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="embed-preview-banner" class="embed-preview-banner hidden">
+        <span>当前为 Notion /embed 纯净嵌入预览效果（已自动隐藏题库导航与底部说明）</span>
+        <button type="button" id="btn-exit-embed-preview" class="btn btn-sm">退出嵌入预览</button>
+    </div>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-row-top">
+                <div class="brand">
+                    <a id="btn-back-library" href="./" class="btn btn-sm" title="返回刷题动画库">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>题库</span>
+                    </a>
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg class="icon-md" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20v-6h3v6m3 0V8h3v12m3 0v-9h3v9" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">121. 买卖股票的最佳时机</h1>
+                        <p class="brand-subtitle">一次遍历贪心 · 维护历史最低买入价 min_price（Python3 同步源码演示）</p>
+                    </div>
+                </div>
+
+                <div class="preset-area">
+                    <div id="preset-group" class="preset-group" role="group" aria-label="预设测试用例"></div>
+                    <div class="custom-input-wrap">
+                        <input id="customInput" class="custom-input mono" type="text" placeholder="7,1,5,3,6,4">
+                        <button type="button" id="btn-apply" class="btn btn-sm">应用</button>
+                    </div>
+                    <button type="button" id="btn-preview-embed" class="btn btn-sm">嵌入预览</button>
+                    <button type="button" id="btn-copy-this-embed" class="btn btn-soft btn-sm">复制 /embed</button>
+                    <button type="button" id="btn-theme-toggle" class="btn btn-sm" title="切换浅色/深色模式">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span id="theme-label">深色模式</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="header-row-controls">
+                <div class="control-buttons">
+                    <button type="button" id="btn-reset" class="btn btn-icon" title="重置 (R)" aria-label="重置">
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M5.64 15.36A9 9 0 1018.36 5.64L20 7" />
+                        </svg>
+                    </button>
+                    <button type="button" id="btn-prev" class="btn" title="上一步 (←)">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>上一步</span>
+                    </button>
+                    <button type="button" id="btn-play" class="btn btn-primary btn-play" title="自动播放/暂停 (Space)">
+                        <svg id="play-icon" class="icon-xs" width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <span id="play-label">自动播放</span>
+                    </button>
+                    <button type="button" id="btn-next" class="btn" title="下一步 (→)">
+                        <span>下一步</span>
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="progress-wrap">
+                    <span id="step-counter" class="step-counter mono">步骤 1 / 1</span>
+                    <input id="progress-slider" class="progress-slider" type="range" min="0" max="0" value="0" aria-label="播放进度">
+                </div>
+
+                <div class="speed-wrap">
+                    <span class="speed-label">倍速</span>
+                    <div class="speed-group" role="group" aria-label="播放速度">
+                        <button type="button" class="speed-btn" data-speed="1800">0.5x</button>
+                        <button type="button" class="speed-btn active" data-speed="1050">1x</button>
+                        <button type="button" class="speed-btn" data-speed="520">2x</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="error-banner" class="error-banner hidden" role="alert">
+                <span id="error-text"></span>
+                <button type="button" id="error-close" class="error-close" aria-label="关闭提示">&times;</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="workspace-grid">
+            <section class="left-col">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">交互可视化舞台</h2>
+                        <div id="legend-bar" class="legend"></div>
+                    </div>
+                    <div class="card-body">
+                        <div id="viz-root" class="viz-stack"></div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="right-col">
+                <div class="card code-card">
+                    <div class="code-header">
+                        <div style="display:flex;align-items:center;">
+                            <div class="window-dots" aria-hidden="true">
+                                <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+                            </div>
+                            <span class="code-file mono">lc121.py (Python3)</span>
+                        </div>
+                        <button type="button" id="btn-copy-code" class="code-copy-btn">复制代码</button>
+                    </div>
+                    <div id="code-body" class="code-body mono"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span id="explain-badge" class="explain-badge badge-init">初始化</span>
+                        <span id="explain-line" class="mono" style="font-size:12px;color:var(--text-muted);">Line 1</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 id="explain-title" class="explain-title">准备开始</h3>
+                        <p id="explain-desc" class="explain-desc"></p>
+                        <div id="condition-box" class="condition-box hidden"></div>
+                        <div id="formula-box" class="formula-box hidden"></div>
+                        <div class="shortcut-hint">
+                            <span><kbd>&larr;</kbd> 上一步</span>
+                            <span><kbd>&rarr;</kbd> 下一步</span>
+                            <span><kbd>Space</kbd> 播放/暂停</span>
+                            <span><kbd>R</kbd> 重置</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section id="tips-section" class="tips-grid" aria-label="核心原理解析"><article class="tip-card"><h3>1. 为什么先更新 ans 再更新 min_price？</h3><p>因为题目规定必须先买后卖，先用今天的 <code>p</code> 减「今天之前的最低价」，再把 <code>p</code> 纳入最低价，不过今天允许同日买卖利润为 0 也不影响结果。</p></article>
+<article class="tip-card"><h3>2. 本质是维护前缀最小值</h3><p>如果枚举卖出日 <code>j</code>，最优买入日一定是 <code>0..j-1</code> 中价格最低的那天，无需二次循环。</p></article>
+<article class="tip-card"><h3>3. 全程递减会返回什么？</h3><p>每天 <code>p - min_price</code> 都 ≤ 0，<code>ans</code> 保持初始值 0，代表不进行任何交易。</p></article></section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const PROBLEM_FILE = "lc121_best_time_to_buy_and_sell_stock.html";
+            const CODE_LINES = [{"num": 1, "text": "class Solution:"}, {"num": 2, "text": "    def maxProfit(self, prices: List[int]) -> int:"}, {"num": 3, "text": "        ans = 0"}, {"num": 4, "text": "        min_price = prices[0]"}, {"num": 5, "text": "        for p in prices:"}, {"num": 6, "text": "            ans = max(ans, p - min_price)"}, {"num": 7, "text": "            min_price = min(min_price, p)"}, {"num": 8, "text": "        return ans"}];
+
+            window.LC_SPEC = {
+  subtitle: '一次遍历贪心 · 维护历史最低买入价 min_price（Python3 同步源码演示）',
+  summary: '每天假设今天卖出，用 p - min_price 更新最大利润 ans，再把今天的股价纳入历史最低价 min_price。',
+  pattern: 'greedy',
+  timeComplexity: 'O(n)',
+  spaceComplexity: 'O(1)',
+  inputPlaceholder: '7,1,5,3,6,4',
+  presets: [
+    { label: '示例 1', input: '7,1,5,3,6,4', expected: 5 },
+    { label: '示例 2', input: '7,6,4,3,1', expected: 0 },
+    { label: 'V 型反弹', input: '5,4,1,8,2,6', expected: 7 },
+    { label: '单调上涨', input: '1,2,3,4,5', expected: 4 }
+  ],
+  parseInput(raw) {
+    const prices = String(raw || '').split(',').map(s => s.trim()).filter(Boolean).map(Number);
+    if (prices.length < 1 || prices.length > 14 || prices.some(x => !Number.isInteger(x) || x < 0)) {
+      return { ok: false, error: 'prices 需为 1~14 个非负整数，以逗号分隔' };
+    }
+    return { ok: true, value: { prices } };
+  },
+  generateSteps({ prices }) {
+    const steps = [];
+    let ans = 0;
+    let minPrice = prices[0];
+    let minIdx = 0;
+    let bestBuy = 0;
+    let bestSell = 0;
+    const maxV = Math.max(1, ...prices);
+    const legend = [
+      { color: '#0284c7', label: '历史最低价 min_price' },
+      { color: '#f59e0b', label: '当前股价 p' },
+      { color: '#10b981', label: '最佳买 / 卖日' }
+    ];
+
+    const makeBars = (curIdx, isBestUpdate, isDone) => {
+      const states = {};
+      prices.forEach((_, idx) => {
+        if (isDone && ans > 0 && (idx === bestBuy || idx === bestSell)) states[idx] = 'emerald';
+        else if (idx === curIdx) states[idx] = isBestUpdate ? 'emerald' : 'amber';
+        else if (idx === minIdx) states[idx] = 'sky';
+      });
+      const ptrs = [];
+      if (isDone && ans > 0) {
+        ptrs.push({ idx: bestBuy, label: '买', color: 'emerald' });
+        ptrs.push({ idx: bestSell, label: '卖', color: 'emerald' });
+      } else {
+        if (curIdx >= 0) ptrs.push({ idx: curIdx, label: 'p', color: isBestUpdate ? 'emerald' : 'amber' });
+        if (minIdx !== curIdx) ptrs.push({ idx: minIdx, label: 'min', color: 'sky' });
+        else if (curIdx >= 0) ptrs.push({ idx: minIdx, label: 'min', color: 'sky' });
+      }
+      return {
+        title: '每日股价走势与 min_price 参考线',
+        values: prices,
+        labels: prices.map((_, i) => `D${i}`),
+        maxVal: maxV,
+        minVal: 0,
+        states,
+        pointers: ptrs,
+        guides: [{ val: minPrice, label: `min=${minPrice}`, color: '#0284c7' }]
+      };
+    };
+
+    steps.push({
+      line: 4, badge: '初始化', badgeClass: 'badge-init',
+      title: `ans = 0, min_price = prices[0] = ${minPrice}`,
+      desc: '假设第 0 天作为初始最低买入价，逐日扫描并尝试在当天卖出。',
+      visual: {
+        legend,
+        bars: makeBars(0, false, false),
+        metrics: [
+          { label: '当前股价 p', value: prices[0] },
+          { label: 'min_price', value: minPrice, tone: 'sky' },
+          { label: '当日利润', value: 0 },
+          { label: '最大利润 ans', value: 0, tone: 'emerald' }
+        ]
+      }
+    });
+
+    for (let i = 0; i < prices.length; i++) {
+      const p = prices[i];
+      const oldAns = ans;
+      const profit = p - minPrice;
+      const improved = profit > ans;
+      if (improved) {
+        ans = profit;
+        bestBuy = minIdx;
+        bestSell = i;
+      }
+      steps.push({
+        line: 6, badge: improved ? '刷新利润' : '计算利润', badgeClass: improved ? 'badge-ans' : 'badge-scan',
+        title: improved
+          ? `第 ${i} 天卖出获利 ${p} - ${minPrice} = ${profit}（新高！）`
+          : `第 ${i} 天：p - min_price = ${p} - ${minPrice} = ${profit}`,
+        desc: improved
+          ? `最佳方案更新为：第 ${bestBuy} 天(${prices[bestBuy]})买入 → 第 ${bestSell} 天(${prices[bestSell]})卖出。`
+          : `未超过当前最大利润 ans = ${ans}。`,
+        formula: `<code>ans = max(${oldAns}, ${p} - ${minPrice}) = ${ans}</code>`,
+        visual: {
+          legend,
+          bars: makeBars(i, improved, false),
+          metrics: [
+            { label: `D${i} 股价 p`, value: p, tone: 'amber' },
+            { label: 'min_price', value: minPrice, tone: 'sky' },
+            { label: '当日利润', value: profit, tone: improved ? 'emerald' : 'default' },
+            { label: '最大利润 ans', value: ans, tone: 'emerald' }
+          ]
+        }
+      });
+
+      if (p < minPrice) {
+        const oldMin = minPrice;
+        minPrice = p;
+        minIdx = i;
+        steps.push({
+          line: 7, badge: '刷新最低价', badgeClass: 'badge-push',
+          title: `更新 min_price：${oldMin} → ${minPrice}`,
+          desc: `发现更低的买入机会（第 ${i} 天，价格 ${minPrice}），供后续天数计算更高利润。`,
+          formula: `<code>min_price = min(${oldMin}, ${p}) = ${minPrice}</code>`,
+          visual: {
+            legend,
+            bars: makeBars(i, false, false),
+            metrics: [
+              { label: `D${i} 股价 p`, value: p, tone: 'sky' },
+              { label: '新 min_price', value: minPrice, tone: 'sky' },
+              { label: '最大利润 ans', value: ans, tone: 'emerald' }
+            ]
+          }
+        });
+      }
+    }
+
+    steps.push({
+      line: 8, badge: '完成', badgeClass: 'badge-done',
+      title: `返回最大利润 ans = ${ans}`,
+      desc: ans > 0
+        ? `最佳策略：第 ${bestBuy} 天(${prices[bestBuy]})买入，第 ${bestSell} 天(${prices[bestSell]})卖出，利润 ${ans}。`
+        : '股价一路走低，不交易最为明智，返回 0。',
+      formula: `<code>return ${ans}</code>`,
+      result: ans,
+      visual: {
+        legend,
+        bars: makeBars(-1, false, true),
+        metrics: [
+          { label: '最大利润 ans', value: ans, tone: 'emerald' },
+          { label: '最佳买入日', value: ans > 0 ? `D${bestBuy} (${prices[bestBuy]})` : '-', tone: 'emerald' },
+          { label: '最佳卖出日', value: ans > 0 ? `D${bestSell} (${prices[bestSell]})` : '-', tone: 'emerald' }
+        ]
+      }
+    });
+    return steps;
+  },
+  tips: [
+    { title: '1. 为什么先更新 ans 再更新 min_price？', html: '因为题目规定必须先买后卖，先用今天的 <code>p</code> 减「今天之前的最低价」，再把 <code>p</code> 纳入最低价，不过今天允许同日买卖利润为 0 也不影响结果。' },
+    { title: '2. 本质是维护前缀最小值', html: '如果枚举卖出日 <code>j</code>，最优买入日一定是 <code>0..j-1</code> 中价格最低的那天，无需二次循环。' },
+    { title: '3. 全程递减会返回什么？', html: '每天 <code>p - min_price</code> 都 ≤ 0，<code>ans</code> 保持初始值 0，代表不进行任何交易。' }
+  ]
+};
+if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
+
+
+            const SPEC = window.LC_SPEC;
+
+            const state = {
+                steps: [],
+                currentIndex: 0,
+                isPlaying: false,
+                speedMs: 1050,
+                timer: null,
+                theme: 'light',
+                isRealEmbed: false,
+                isPreviewEmbed: false,
+                activePresetIdx: 0,
+                toastTimer: null
+            };
+
+            function escapeHtml(str) {
+                return String(str === null || str === undefined ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function safeGetStorage(k, fb) {
+                try { const v = window.localStorage.getItem(k); return v !== null ? v : fb; }
+                catch (e) { return fb; }
+            }
+            function safeSetStorage(k, v) {
+                try { window.localStorage.setItem(k, v); } catch (e) {}
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                if (state.toastTimer) clearTimeout(state.toastTimer);
+                state.toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+            }
+
+            function copyText(text, okMsg) {
+                const fb = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus(); ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(ok ? (okMsg || '已复制') : '复制受限，请手动复制');
+                };
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(() => showToast(okMsg || '已复制'), fb);
+                    } else fb();
+                } catch (e) { fb(); }
+            }
+
+            // 单次分词扫描 Python 语法高亮（绝不误伤 HTML 属性）
+            function highlightPython(code) {
+                const re = /(#[^\n]*)|(\x22\x22\x22[\s\S]*?\x22\x22\x22|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(@[A-Za-z_]\w*)|\b(class|def|for|in|while|if|elif|else|and|or|not|is|return|continue|break|pass|None|True|False|lambda|nonlocal|global|from|import|as|with|try|except|yield)\b|\b(enumerate|len|max|min|sum|abs|range|list|dict|set|tuple|int|str|float|bool|append|pop|popleft|insert|clear|keys|values|items|sort|sorted|reversed|zip|Counter|defaultdict|deque|heappush|heappop|heapify|bisect_left|bisect_right|cache|lru_cache|inf|randint|reduce|isalpha|isdigit|isalnum)\b|\b([A-Za-z_]\w*)(?=\s*\()|\b(\d+(?:\.\d+)?)\b/g;
+                let html = '';
+                let last = 0;
+                let m;
+                while ((m = re.exec(code)) !== null) {
+                    if (m.index > last) html += escapeHtml(code.slice(last, m.index));
+                    const safe = escapeHtml(m[0]);
+                    if (m[1]) html += `<span class="tok-cmt">${safe}</span>`;
+                    else if (m[2]) html += `<span class="tok-str">${safe}</span>`;
+                    else if (m[3]) html += `<span class="tok-dec">${safe}</span>`;
+                    else if (m[4]) html += `<span class="tok-kw">${safe}</span>`;
+                    else if (m[5]) html += `<span class="tok-builtin">${safe}</span>`;
+                    else if (m[6]) html += `<span class="tok-def">${safe}</span>`;
+                    else if (m[7]) html += `<span class="tok-num">${safe}</span>`;
+                    else html += safe;
+                    last = re.lastIndex;
+                }
+                if (last < code.length) html += escapeHtml(code.slice(last));
+                return html;
+            }
+
+            function stateClass(s) {
+                if (!s) return '';
+                return 'st-' + String(s).replace(/[^a-z0-9_-]/gi, '');
+            }
+
+            function ptrColorClass(c) {
+                const allowed = { indigo: 1, amber: 1, rose: 1, emerald: 1, sky: 1, violet: 1 };
+                return 'ptr-' + (allowed[c] ? c : 'indigo');
+            }
+
+            // ========== 声明式多类型渲染器 ==========
+            function renderTimeline(tl) {
+                if (!tl || !Array.isArray(tl.items)) return '';
+                const html = tl.items.map((it, idx) => {
+                    const cls = ['tl-pill'];
+                    if (idx === tl.activeIdx || it.state === 'active') cls.push('is-active');
+                    else if (it.state === 'done' || (typeof tl.activeIdx === 'number' && idx < tl.activeIdx)) cls.push('is-done');
+                    const res = it.result !== undefined && it.result !== null && it.result !== ''
+                        ? `<span class="tl-res mono">→${escapeHtml(it.result)}</span>` : '';
+                    return `<span class="${cls.join(' ')} mono">${escapeHtml(it.label)}${res}</span>`;
+                }).join('');
+                return `<div><div class="viz-block-title"><span>操作序列</span></div><div class="tl-row">${html}</div></div>`;
+            }
+
+            function renderBars(b) {
+                if (!b || !Array.isArray(b.values) || b.values.length === 0) return '';
+                const vals = b.values;
+                const n = vals.length;
+                const maxV = b.maxVal !== undefined ? b.maxVal : Math.max(1, ...vals.map(v => Math.max(0, Number(v) || 0)));
+                const minV = b.minVal !== undefined ? b.minVal : Math.min(0, ...vals.map(v => Number(v) || 0));
+                const span = Math.max(1, maxV - minV);
+                const maxH = 166;
+                const states = b.states || {};
+                const ptrMap = {};
+                (b.pointers || []).forEach(p => {
+                    if (p.idx >= 0 && p.idx < n) (ptrMap[p.idx] = ptrMap[p.idx] || []).push(p);
+                });
+
+                const ptrRow = `<div class="bars-ptr-lane">${vals.map((_, i) =>
+                    `<div class="bars-ptr-slot">${(ptrMap[i] || []).map(p =>
+                        `<span class="ptr-badge ${ptrColorClass(p.color)} mono">${escapeHtml(p.label)}</span>`
+                    ).join('')}</div>`
+                ).join('')}</div>`;
+
+                const guides = (b.guides || []).map(g => {
+                    const y = Math.round(((g.val - minV) / span) * maxH);
+                    const color = g.color || '#6366f1';
+                    return `<div class="bars-grid-line" style="bottom:${y}px;border-top-color:${escapeHtml(color)};"><span class="bars-grid-lbl mono" style="color:${escapeHtml(color)};">${escapeHtml(g.label || g.val)}</span></div>`;
+                });
+                if (!b.guides || b.guides.length === 0) {
+                    [0, 0.5, 1].forEach(r => {
+                        const gv = Math.round(minV + span * r);
+                        const y = Math.round(r * maxH);
+                        guides.push(`<div class="bars-grid-line" style="bottom:${y}px;"><span class="bars-grid-lbl mono">${gv}</span></div>`);
+                    });
+                }
+
+                const overlays = (b.overlays || []).map(ov => {
+                    const lPct = (ov.l / n) * 100;
+                    const wPct = ((ov.r - ov.l + 1) / n) * 100;
+                    const hPx = Math.max(6, Math.round(((ov.h - minV) / span) * maxH));
+                    const cls = ov.style === 'active' ? 'bar-overlay bar-overlay-active' : 'bar-overlay bar-overlay-best';
+                    const tag = ov.tag ? `<span class="bar-overlay-tag mono">${escapeHtml(ov.tag)}</span>` : '';
+                    return `<div class="${cls}" style="left:${lPct}%;width:${wPct}%;height:${hPx}px;">${tag}</div>`;
+                }).join('');
+
+                const cols = vals.map((v, i) => {
+                    const hPx = Math.max(4, Math.round(((Number(v) - minV) / span) * maxH));
+                    const st = stateClass(states[i] || states[String(i)]);
+                    return `<div class="bar-col"><div class="bar-rect ${st}" style="height:${hPx}px;"><span class="bar-val mono">${escapeHtml(v)}</span></div></div>`;
+                }).join('');
+
+                const idxs = vals.map((_, i) => `<div class="bars-idx-cell mono">${escapeHtml(b.labels ? b.labels[i] : i)}</div>`).join('');
+                const title = b.title ? `<div class="viz-block-title"><span>${escapeHtml(b.title)}</span></div>` : '';
+                return `<div>${title}<div class="viz-scroll"><div class="bars-stage">${ptrRow}<div class="bars-plot">${guides.join('')}${overlays}<div class="bars-row">${cols}</div></div><div class="bars-idx-row">${idxs}</div></div></div></div>`;
+            }
+
+            function renderArrays(arrays) {
+                if (!Array.isArray(arrays) || arrays.length === 0) return '';
+                return arrays.map(arr => {
+                    const items = arr.items || [];
+                    const n = items.length;
+                    const ptrMap = {};
+                    (arr.pointers || []).forEach(p => {
+                        if (p.idx >= 0 && p.idx < n) (ptrMap[p.idx] = ptrMap[p.idx] || []).push(p);
+                    });
+
+                    const ptrRow = `<div class="arr-ptr-row">${items.map((_, i) =>
+                        `<div class="arr-ptr-cell">${(ptrMap[i] || []).map(p =>
+                            `<span class="ptr-badge ${ptrColorClass(p.color)} mono">${escapeHtml(p.label)}</span>`
+                        ).join('')}</div>`
+                    ).join('')}</div>`;
+
+                    const stepPx = 52;
+                    const wins = (arr.windows || []).map(w => {
+                        if (w.l > w.r || w.l < 0 || w.r >= n) return '';
+                        const left = w.l * stepPx - 4;
+                        const width = (w.r - w.l + 1) * stepPx - 6 + 8;
+                        const cls = w.style ? `arr-win arr-win-${escapeHtml(w.style)}` : 'arr-win';
+                        const tag = w.label ? `<span class="arr-win-tag mono">${escapeHtml(w.label)}</span>` : '';
+                        return `<div class="${cls}" style="left:${left}px;width:${width}px;">${tag}</div>`;
+                    }).join('');
+
+                    const cells = items.map(it => {
+                        const obj = (it !== null && typeof it === 'object') ? it : { val: it };
+                        const st = stateClass(obj.state);
+                        const sub = obj.sub !== undefined && obj.sub !== '' ? `<span class="arr-cell-sub mono">${escapeHtml(obj.sub)}</span>` : '';
+                        return `<div class="arr-cell ${st} mono"><span>${escapeHtml(obj.val)}</span>${sub}</div>`;
+                    }).join('');
+
+                    const idxs = items.map((_, i) => `<div class="arr-idx-cell mono">${i}</div>`).join('');
+                    let bestHtml = '';
+                    if (arr.bestRange && arr.bestRange.l <= arr.bestRange.r && arr.bestRange.r < n) {
+                        const bl = arr.bestRange.l * stepPx;
+                        const bw = (arr.bestRange.r - arr.bestRange.l + 1) * stepPx - 6;
+                        bestHtml = `<div style="position:relative;height:18px;margin-top:2px;"><div class="arr-best-bar" style="left:${bl}px;width:${bw}px;"></div>${arr.bestRange.label ? `<span class="mono" style="position:absolute;left:${bl}px;top:6px;font-size:10px;font-weight:700;color:var(--emerald);white-space:nowrap;">${escapeHtml(arr.bestRange.label)}</span>` : ''}</div>`;
+                    }
+                    const title = arr.name ? `<div class="viz-block-title"><span>${escapeHtml(arr.name)}</span></div>` : '';
+                    return `<div>${title}<div class="viz-scroll"><div class="arr-wrap">${ptrRow}<div class="arr-cells-track">${wins}${cells}</div><div class="arr-idx-row">${idxs}</div>${bestHtml}</div></div></div>`;
+                }).join('');
+            }
+
+            function renderMatrix(m) {
+                if (!m || !Array.isArray(m.grid) || m.grid.length === 0) return '';
+                const grid = m.grid;
+                const cols = grid[0].length;
+                const states = m.states || {};
+                const ptrs = m.pointers || {};
+                const subs = m.cellSub || {};
+                let thead = '';
+                if (m.colHeaders) {
+                    const corner = m.rowHeaders ? '<th class="mat-hdr"></th>' : '';
+                    thead = `<tr>${corner}${m.colHeaders.map(h => `<th class="mat-hdr mono">${escapeHtml(h)}</th>`).join('')}</tr>`;
+                }
+                const rowsHtml = grid.map((row, r) => {
+                    const rh = m.rowHeaders ? `<th class="mat-hdr mono">${escapeHtml(m.rowHeaders[r] !== undefined ? m.rowHeaders[r] : r)}</th>` : '';
+                    const tds = row.map((v, c) => {
+                        const key = `${r},${c}`;
+                        const st = stateClass(states[key]);
+                        const ptr = ptrs[key] ? `<span class="mat-ptr mono">${escapeHtml(ptrs[key])}</span>` : '';
+                        const sub = subs[key] !== undefined && subs[key] !== '' ? `<span class="mat-cell-sub mono">${escapeHtml(subs[key])}</span>` : '';
+                        const disp = v === null || v === undefined ? '' : (v === Infinity || v === 'inf' ? '∞' : v);
+                        return `<td class="mat-cell ${st} mono">${ptr}${escapeHtml(disp)}${sub}</td>`;
+                    }).join('');
+                    return `<tr>${rh}${tds}</tr>`;
+                }).join('');
+                const title = m.title ? `<div class="viz-block-title"><span>${escapeHtml(m.title)}</span></div>` : '';
+                return `<div>${title}<div class="viz-scroll"><table class="mat-table">${thead}${rowsHtml}</table></div></div>`;
+            }
+
+            function renderLinkedLists(lists) {
+                if (!Array.isArray(lists) || lists.length === 0) return '';
+                return lists.map(ll => {
+                    const nodes = ll.nodes || [];
+                    const ptrMap = {};
+                    (ll.pointers || []).forEach(p => {
+                        (ptrMap[p.nodeId] = ptrMap[p.nodeId] || []).push(p);
+                    });
+                    const pieces = nodes.map((nd, idx) => {
+                        const ptrs = (ptrMap[nd.id] || []).map(p =>
+                            `<span class="ptr-badge ${ptrColorClass(p.color)} mono">${escapeHtml(p.label)}</span>`
+                        ).join('');
+                        const sub = nd.sub !== undefined && nd.sub !== '' ? `<span class="ll-node-sub mono">${escapeHtml(nd.sub)}</span>` : '';
+                        const rand = nd.randTo !== undefined && nd.randTo !== null ? `<span class="ll-meta-chip mono">rand→${escapeHtml(nd.randTo)}</span>` : '';
+                        const arrow = idx < nodes.length - 1
+                            ? `<span class="ll-arrow" aria-hidden="true"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2 8h15m-4-4l4 4-4 4"/></svg></span>`
+                            : '';
+                        return `<div class="ll-node-col"><div class="ll-ptr-top">${ptrs}</div><div class="ll-node ${stateClass(nd.state)} mono"><span>${escapeHtml(nd.val)}</span>${sub}</div>${rand}</div>${arrow}`;
+                    }).join('');
+
+                    let tail = '';
+                    if (ll.cycleTo !== undefined && ll.cycleTo !== null) {
+                        tail = `<span class="ll-arrow" aria-hidden="true"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="#e11d48" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2 8h15m-4-4l4 4-4 4"/></svg></span><span class="ll-null mono" style="border-color:var(--rose);color:var(--rose);">↺ 环回 ${escapeHtml(ll.cycleTo)}</span>`;
+                    } else if (ll.isCircular) {
+                        tail = `<span class="ll-arrow" aria-hidden="true"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2 8h15m-4-4l4 4-4 4"/></svg></span><span class="ll-null mono">↺ head</span>`;
+                    } else {
+                        tail = `<span class="ll-arrow" aria-hidden="true"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2 8h15m-4-4l4 4-4 4"/></svg></span><span class="ll-null mono">None</span>`;
+                    }
+                    const title = ll.name ? `<div class="viz-block-title"><span>${escapeHtml(ll.name)}</span></div>` : '';
+                    return `<div class="ll-wrap">${title}<div class="viz-scroll"><div class="ll-track">${nodes.length ? pieces + tail : '<span class="ll-null mono">空链表 (None)</span>'}</div></div></div>`;
+                }).join('');
+            }
+
+            function nodeToneColors(st) {
+                const isDark = state.theme === 'dark';
+                const map = {
+                    active: [isDark ? '#312e81' : '#eef2ff', '#6366f1', isDark ? '#c7d2fe' : '#3730a3'],
+                    indigo: [isDark ? '#312e81' : '#eef2ff', '#6366f1', isDark ? '#c7d2fe' : '#3730a3'],
+                    amber: [isDark ? '#451a03' : '#fffbeb', '#f59e0b', isDark ? '#fde68a' : '#92400e'],
+                    current: [isDark ? '#451a03' : '#fffbeb', '#f59e0b', isDark ? '#fde68a' : '#92400e'],
+                    rose: [isDark ? '#4c0519' : '#fff1f2', '#f43f5e', isDark ? '#fecdd3' : '#9f1239'],
+                    bad: [isDark ? '#4c0519' : '#fff1f2', '#f43f5e', isDark ? '#fecdd3' : '#9f1239'],
+                    emerald: [isDark ? '#064e3b' : '#ecfdf5', '#10b981', isDark ? '#a7f3d0' : '#065f46'],
+                    match: [isDark ? '#064e3b' : '#ecfdf5', '#10b981', isDark ? '#a7f3d0' : '#065f46'],
+                    best: [isDark ? '#064e3b' : '#ecfdf5', '#10b981', isDark ? '#a7f3d0' : '#065f46'],
+                    done: [isDark ? '#064e3b' : '#ecfdf5', '#10b981', isDark ? '#a7f3d0' : '#065f46'],
+                    sky: [isDark ? '#0c4a6e' : '#f0f9ff', '#0ea5e9', isDark ? '#bae6fd' : '#075985'],
+                    visited: [isDark ? '#0c4a6e' : '#f0f9ff', '#0ea5e9', isDark ? '#bae6fd' : '#075985'],
+                    violet: [isDark ? '#2e1065' : '#f5f3ff', '#8b5cf6', isDark ? '#ddd6fe' : '#5b21b6'],
+                };
+                return map[st] || [isDark ? '#2a2a2a' : '#ffffff', isDark ? '#52525b' : '#cbd5e1', isDark ? '#f1f5f9' : '#0f172a'];
+            }
+
+            function renderTree(t) {
+                if (!t || !Array.isArray(t.nodes) || t.nodes.length === 0) return '';
+                const map = {};
+                t.nodes.forEach(nd => { map[nd.id] = nd; });
+                const root = map[t.rootId !== undefined ? t.rootId : t.nodes[0].id];
+                if (!root) return '';
+
+                // 中序分配 x 坐标，保证永不重叠
+                const pos = {};
+                let nextX = 0;
+                let maxDepth = 0;
+                const seen = new Set();
+                function layout(id, depth) {
+                    if (id === undefined || id === null || !map[id] || seen.has(id)) return;
+                    seen.add(id);
+                    maxDepth = Math.max(maxDepth, depth);
+                    layout(map[id].left, depth + 1);
+                    pos[id] = { x: nextX++, y: depth };
+                    layout(map[id].right, depth + 1);
+                }
+                layout(root.id, 0);
+                t.nodes.forEach(nd => {
+                    if (!pos[nd.id]) pos[nd.id] = { x: nextX++, y: maxDepth + 1 };
+                });
+
+                const count = Math.max(1, nextX);
+                const xStep = count <= 7 ? 72 : (count <= 11 ? 58 : 48);
+                const yStep = 64;
+                const padX = 42;
+                const padY = 34;
+                const W = Math.max(320, count * xStep + padX * 2);
+                const H = Math.max(130, (maxDepth + 1) * yStep + padY * 2);
+
+                const px = id => padX + pos[id].x * xStep + xStep / 2;
+                const py = id => padY + pos[id].y * yStep;
+                const edgeStroke = state.theme === 'dark' ? '#475569' : '#cbd5e1';
+
+                let edgesSvg = '';
+                t.nodes.forEach(nd => {
+                    ['left', 'right'].forEach(side => {
+                        const cid = nd[side];
+                        if (cid !== undefined && cid !== null && map[cid] && pos[cid]) {
+                            edgesSvg += `<line x1="${px(nd.id)}" y1="${py(nd.id)}" x2="${px(cid)}" y2="${py(cid)}" stroke="${edgeStroke}" stroke-width="2" />`;
+                        }
+                    });
+                });
+                (t.extraEdges || []).forEach(e => {
+                    if (!pos[e.from] || !pos[e.to]) return;
+                    const x1 = px(e.from), y1 = py(e.from), x2 = px(e.to), y2 = py(e.to);
+                    const mx = (x1 + x2) / 2 + 24;
+                    const my = (y1 + y2) / 2 - 20;
+                    const col = e.style === 'highlight' ? '#10b981' : '#f59e0b';
+                    edgesSvg += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 4" />`;
+                    if (e.label) {
+                        edgesSvg += `<text x="${mx}" y="${my}" fill="${col}" font-size="10" font-weight="700" text-anchor="middle">${escapeHtml(e.label)}</text>`;
+                    }
+                });
+
+                const nodesSvg = t.nodes.map(nd => {
+                    const [fill, stroke, text] = nodeToneColors(nd.state);
+                    const cx = px(nd.id), cy = py(nd.id);
+                    const sub = nd.sub !== undefined && nd.sub !== ''
+                        ? `<text x="${cx}" y="${cy + 30}" fill="#64748b" font-size="10" font-weight="700" text-anchor="middle">${escapeHtml(nd.sub)}</text>` : '';
+                    return `<g><circle cx="${cx}" cy="${cy}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="2.2" /><text x="${cx}" y="${cy + 4.5}" fill="${text}" font-size="13" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">${escapeHtml(nd.val)}</text>${sub}</g>`;
+                }).join('');
+
+                const title = t.title ? `<div class="viz-block-title"><span>${escapeHtml(t.title)}</span></div>` : '';
+                return `<div>${title}<div class="svg-stage"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" aria-label="二叉树可视化">${edgesSvg}${nodesSvg}</svg></div></div>`;
+            }
+
+            function renderGraph(g) {
+                if (!g || !Array.isArray(g.nodes) || g.nodes.length === 0) return '';
+                const W = 560;
+                const H = g.height || 260;
+                const coords = {};
+                const n = g.nodes.length;
+                if (g.nodes.every(nd => nd.x !== undefined && nd.y !== undefined)) {
+                    g.nodes.forEach(nd => { coords[nd.id] = { x: nd.x, y: nd.y }; });
+                } else {
+                    const cx = W / 2, cy = H / 2;
+                    const rx = Math.min(200, W * 0.36);
+                    const ry = Math.min(92, H * 0.36);
+                    g.nodes.forEach((nd, i) => {
+                        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n);
+                        coords[nd.id] = { x: Math.round(cx + rx * Math.cos(ang)), y: Math.round(cy + ry * Math.sin(ang)) };
+                    });
+                }
+
+                const markerId = 'arr-' + Math.random().toString(36).slice(2, 7);
+                const defColor = state.theme === 'dark' ? '#64748b' : '#94a3b8';
+                let edgesSvg = '';
+                (g.edges || []).forEach(e => {
+                    const p1 = coords[e.from], p2 = coords[e.to];
+                    if (!p1 || !p2) return;
+                    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                    const len = Math.max(1, Math.hypot(dx, dy));
+                    const r = 20;
+                    const x1 = p1.x + (dx / len) * r;
+                    const y1 = p1.y + (dy / len) * r;
+                    const x2 = p2.x - (dx / len) * (e.directed ? r + 5 : r);
+                    const y2 = p2.y - (dy / len) * (e.directed ? r + 5 : r);
+                    const col = e.state === 'active' ? '#6366f1' : (e.state === 'bad' || e.state === 'rose' ? '#e11d48' : (e.state === 'done' || e.state === 'emerald' ? '#10b981' : defColor));
+                    const sw = e.state ? 2.6 : 1.8;
+                    const marker = e.directed ? ` marker-end="url(#${markerId})"` : '';
+                    edgesSvg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${sw}"${marker} />`;
+                    if (e.label) {
+                        edgesSvg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${((y1 + y2) / 2 - 5).toFixed(1)}" fill="${col}" font-size="11" font-weight="700" text-anchor="middle">${escapeHtml(e.label)}</text>`;
+                    }
+                });
+
+                const nodesSvg = g.nodes.map(nd => {
+                    const p = coords[nd.id];
+                    const [fill, stroke, text] = nodeToneColors(nd.state);
+                    const sub = nd.sub !== undefined && nd.sub !== ''
+                        ? `<text x="${p.x}" y="${p.y + 31}" fill="#64748b" font-size="10" font-weight="700" text-anchor="middle">${escapeHtml(nd.sub)}</text>` : '';
+                    return `<g><circle cx="${p.x}" cy="${p.y}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="2.2" /><text x="${p.x}" y="${p.y + 4.5}" fill="${text}" font-size="12.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">${escapeHtml(nd.label !== undefined ? nd.label : nd.id)}</text>${sub}</g>`;
+                }).join('');
+
+                const title = g.title ? `<div class="viz-block-title"><span>${escapeHtml(g.title)}</span></div>` : '';
+                return `<div>${title}<div class="svg-stage"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" aria-label="图结构可视化"><defs><marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${defColor}"/></marker></defs>${edgesSvg}${nodesSvg}</svg></div></div>`;
+            }
+
+            function renderIntervals(iv) {
+                if (!iv || !Array.isArray(iv.items) || iv.items.length === 0) return '';
+                const lo = iv.range ? iv.range[0] : Math.min(...iv.items.map(x => x.l));
+                const hi = iv.range ? iv.range[1] : Math.max(...iv.items.map(x => x.r));
+                const span = Math.max(1, hi - lo);
+                const rows = iv.items.map(it => {
+                    const leftPct = ((it.l - lo) / span) * 100;
+                    const widthPct = Math.max(3, ((it.r - it.l) / span) * 100);
+                    return `<div class="iv-row"><span class="iv-label mono">${escapeHtml(it.label || `[${it.l},${it.r}]`)}</span><div class="iv-track"><div class="iv-bar ${stateClass(it.state)} mono" style="left:${leftPct}%;width:${widthPct}%;">[${it.l}, ${it.r}]</div></div></div>`;
+                }).join('');
+                const ticks = [lo, Math.round((lo + hi) / 2), hi].map(t => `<span class="mono">${t}</span>`).join('');
+                const title = iv.title ? `<div class="viz-block-title"><span>${escapeHtml(iv.title)}</span></div>` : '';
+                return `<div>${title}<div class="iv-wrap">${rows}<div class="iv-axis">${ticks}</div></div></div>`;
+            }
+
+            function renderPascal(ps) {
+                if (!ps || !Array.isArray(ps.rows)) return '';
+                const html = ps.rows.map((row, r) =>
+                    `<div class="pascal-row">${row.map((cell, c) => {
+                        const obj = (cell !== null && typeof cell === 'object') ? cell : { val: cell };
+                        const act = ps.activeCell && ps.activeCell[0] === r && ps.activeCell[1] === c ? 'st-amber' : '';
+                        return `<div class="pascal-cell ${stateClass(obj.state)} ${act} mono">${escapeHtml(obj.val)}</div>`;
+                    }).join('')}</div>`
+                ).join('');
+                const title = ps.title ? `<div class="viz-block-title"><span>${escapeHtml(ps.title)}</span></div>` : '';
+                return `<div>${title}<div class="pascal-wrap">${html}</div></div>`;
+            }
+
+            function renderStructures(structs) {
+                if (!Array.isArray(structs) || structs.length === 0) return '';
+                const boxes = structs.map(sb => {
+                    const items = sb.items || [];
+                    const inner = items.length === 0
+                        ? '<span class="struct-empty">空</span>'
+                        : items.map(it => {
+                            if (it === null || typeof it !== 'object') {
+                                return `<span class="struct-chip mono">${escapeHtml(it)}</span>`;
+                            }
+                            const text = it.label !== undefined
+                                ? it.label
+                                : (it.key !== undefined ? `${it.key}: ${it.value}` : (it.val !== undefined ? it.val : JSON.stringify(it)));
+                            return `<span class="struct-chip ${stateClass(it.state)} mono">${escapeHtml(text)}</span>`;
+                        }).join('');
+                    const count = `<span class="mono">${items.length}</span>`;
+                    return `<div class="struct-box"><div class="struct-title"><span>${escapeHtml(sb.title || sb.type || '状态')}</span>${count}</div><div class="struct-items">${inner}</div></div>`;
+                }).join('');
+                return `<div class="struct-grid">${boxes}</div>`;
+            }
+
+            function renderMetrics(metrics) {
+                if (!Array.isArray(metrics) || metrics.length === 0) return '';
+                return `<div class="metrics-grid">${metrics.map(m =>
+                    `<div class="metric-card ${m.tone ? 'tone-' + escapeHtml(m.tone) : ''}"><div class="metric-label">${escapeHtml(m.label)}</div><div class="metric-val mono">${escapeHtml(m.value)}</div></div>`
+                ).join('')}</div>`;
+            }
+
+            function renderCodePanel(activeLine) {
+                const body = document.getElementById('code-body');
+                if (!body) return;
+                if (body.children.length === 0) {
+                    body.innerHTML = CODE_LINES.map(l =>
+                        `<div class="code-line" data-line="${l.num}"><span class="line-no">${l.num}</span><span>${highlightPython(l.text) || '&nbsp;'}</span></div>`
+                    ).join('');
+                }
+                let activeEl = null;
+                body.querySelectorAll('.code-line').forEach(el => {
+                    const isAct = Number(el.getAttribute('data-line')) === activeLine;
+                    el.classList.toggle('active', isAct);
+                    if (isAct) activeEl = el;
+                });
+                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
+                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+
+            function renderAll() {
+                const total = state.steps.length;
+                if (total === 0) return;
+                const step = state.steps[state.currentIndex];
+                const v = step.visual || {};
+
+                // 图例
+                const legendBar = document.getElementById('legend-bar');
+                if (legendBar) {
+                    legendBar.innerHTML = (v.legend || []).map(l =>
+                        `<span class="legend-item"><span class="legend-dot" style="background:${escapeHtml(l.color)};"></span>${escapeHtml(l.label)}</span>`
+                    ).join('');
+                }
+
+                // 舞台各组件
+                const parts = [];
+                if (v.timeline) parts.push(renderTimeline(v.timeline));
+                if (v.bars) parts.push(renderBars(v.bars));
+                if (v.arrays) parts.push(renderArrays(v.arrays));
+                if (v.matrix) parts.push(renderMatrix(v.matrix));
+                if (v.linkedLists) parts.push(renderLinkedLists(v.linkedLists));
+                if (v.tree) parts.push(renderTree(v.tree));
+                if (v.graph) parts.push(renderGraph(v.graph));
+                if (v.intervals) parts.push(renderIntervals(v.intervals));
+                if (v.pascal) parts.push(renderPascal(v.pascal));
+                if (v.structures) parts.push(renderStructures(v.structures));
+                if (v.metrics) parts.push(renderMetrics(v.metrics));
+                document.getElementById('viz-root').innerHTML = parts.join('');
+
+                // 右栏源码与解说
+                renderCodePanel(step.line);
+                const badge = document.getElementById('explain-badge');
+                badge.textContent = step.badge || '执行中';
+                badge.className = 'explain-badge ' + (step.badgeClass || 'badge-init');
+                document.getElementById('explain-line').textContent = `Line ${step.line}`;
+                document.getElementById('explain-title').textContent = step.title || '';
+                document.getElementById('explain-desc').textContent = step.desc || '';
+
+                const condBox = document.getElementById('condition-box');
+                if (step.condition) { condBox.innerHTML = step.condition; condBox.classList.remove('hidden'); }
+                else condBox.classList.add('hidden');
+
+                const formBox = document.getElementById('formula-box');
+                if (step.formula) { formBox.innerHTML = step.formula; formBox.classList.remove('hidden'); }
+                else formBox.classList.add('hidden');
+
+                // 控制条同步
+                document.getElementById('step-counter').textContent = `步骤 ${state.currentIndex + 1} / ${total}`;
+                const slider = document.getElementById('progress-slider');
+                slider.max = String(total - 1);
+                slider.value = String(state.currentIndex);
+                document.getElementById('btn-prev').disabled = state.currentIndex <= 0;
+                document.getElementById('btn-next').disabled = state.currentIndex >= total - 1;
+            }
+
+            function pause() {
+                state.isPlaying = false;
+                if (state.timer) { clearInterval(state.timer); state.timer = null; }
+                document.getElementById('play-label').textContent = '自动播放';
+                document.getElementById('play-icon').innerHTML = '<path d="M8 5v14l11-7z" />';
+            }
+
+            function play() {
+                if (state.currentIndex >= state.steps.length - 1) state.currentIndex = 0;
+                state.isPlaying = true;
+                document.getElementById('play-label').textContent = '暂停播放';
+                document.getElementById('play-icon').innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z" />';
+                if (state.timer) clearInterval(state.timer);
+                state.timer = setInterval(() => {
+                    if (state.currentIndex < state.steps.length - 1) {
+                        state.currentIndex++;
+                        renderAll();
+                    } else {
+                        pause();
+                    }
+                }, state.speedMs);
+            }
+
+            function togglePlay() { state.isPlaying ? pause() : play(); }
+            function nextStep() { pause(); if (state.currentIndex < state.steps.length - 1) { state.currentIndex++; renderAll(); } }
+            function prevStep() { pause(); if (state.currentIndex > 0) { state.currentIndex--; renderAll(); } }
+            function reset() { pause(); state.currentIndex = 0; renderAll(); }
+
+            function showError(msg) {
+                document.getElementById('error-text').textContent = msg;
+                document.getElementById('error-banner').classList.remove('hidden');
+            }
+            function hideError() { document.getElementById('error-banner').classList.add('hidden'); }
+
+            function loadInput(raw, presetIdx) {
+                const parsed = SPEC.parseInput(raw);
+                if (!parsed || !parsed.ok) {
+                    showError((parsed && parsed.error) || '输入格式不正确');
+                    return;
+                }
+                hideError();
+                pause();
+                state.steps = SPEC.generateSteps(parsed.value);
+                state.currentIndex = 0;
+                state.activePresetIdx = presetIdx !== undefined ? presetIdx : -1;
+                document.getElementById('customInput').value = raw;
+                document.querySelectorAll('.preset-btn').forEach((b, i) => {
+                    b.classList.toggle('active', i === state.activePresetIdx);
+                });
+                renderAll();
+            }
+
+            function applyTheme(t) {
+                state.theme = t === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                safeSetStorage('lc_anim_theme', state.theme);
+                document.getElementById('theme-label').textContent = state.theme === 'dark' ? '浅色模式' : '深色模式';
+                if (state.steps.length) renderAll();
+            }
+
+            function syncEmbedChrome() {
+                const compact = state.isRealEmbed || state.isPreviewEmbed;
+                document.getElementById('btn-back-library').classList.toggle('hidden', compact);
+                document.getElementById('btn-preview-embed').classList.toggle('hidden', compact);
+                document.getElementById('btn-copy-this-embed').classList.toggle('hidden', state.isRealEmbed);
+                document.getElementById('tips-section').classList.toggle('hidden', compact);
+                document.getElementById('embed-preview-banner').classList.toggle('hidden', !(state.isPreviewEmbed && !state.isRealEmbed));
+            }
+
+            function getEmbedUrl() {
+                let base;
+                try {
+                    const loc = window.location;
+                    if (loc && /^https?:$/.test(loc.protocol) && loc.hostname) {
+                        base = `${loc.origin}${loc.pathname}`;
+                    }
+                } catch (e) {}
+                if (!base) base = `https://zhaugust.github.io/leetcode-animations/${PROBLEM_FILE}`;
+                const p = new URLSearchParams();
+                p.set('embed', '1');
+                if (state.theme === 'dark') p.set('theme', 'dark');
+                return `${base}?${p.toString()}`;
+            }
+
+            function init() {
+                const params = new URLSearchParams(window.location.search || '');
+                state.isRealEmbed = params.get('embed') === '1';
+                const urlTheme = params.get('theme');
+                const savedTheme = safeGetStorage('lc_anim_theme', 'light');
+                applyTheme(urlTheme === 'dark' || urlTheme === 'light' ? urlTheme : savedTheme);
+                syncEmbedChrome();
+
+                const pg = document.getElementById('preset-group');
+                pg.innerHTML = SPEC.presets.map((pr, idx) =>
+                    `<button type="button" class="preset-btn ${idx === 0 ? 'active' : ''}" data-pidx="${idx}">${escapeHtml(pr.label)}</button>`
+                ).join('');
+                pg.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = Number(btn.getAttribute('data-pidx'));
+                        loadInput(SPEC.presets[i].input, i);
+                    });
+                });
+
+                document.getElementById('btn-apply').addEventListener('click', () => loadInput(document.getElementById('customInput').value, -1));
+                document.getElementById('customInput').addEventListener('keydown', e => {
+                    if (e.key === 'Enter') loadInput(document.getElementById('customInput').value, -1);
+                });
+                document.getElementById('error-close').addEventListener('click', hideError);
+                document.getElementById('btn-reset').addEventListener('click', reset);
+                document.getElementById('btn-prev').addEventListener('click', prevStep);
+                document.getElementById('btn-play').addEventListener('click', togglePlay);
+                document.getElementById('btn-next').addEventListener('click', nextStep);
+                document.getElementById('progress-slider').addEventListener('input', e => {
+                    pause(); state.currentIndex = Number(e.target.value) || 0; renderAll();
+                });
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.speedMs = Number(btn.getAttribute('data-speed')) || 1050;
+                        document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn));
+                        if (state.isPlaying) { pause(); play(); }
+                    });
+                });
+                document.getElementById('btn-theme-toggle').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+                document.getElementById('btn-preview-embed').addEventListener('click', () => { state.isPreviewEmbed = true; syncEmbedChrome(); showToast('已切换为 Notion /embed 纯净预览'); });
+                document.getElementById('btn-exit-embed-preview').addEventListener('click', () => { state.isPreviewEmbed = false; syncEmbedChrome(); });
+                document.getElementById('btn-copy-this-embed').addEventListener('click', () => copyText(getEmbedUrl(), '已复制 Notion /embed 链接'));
+                document.getElementById('btn-copy-code').addEventListener('click', () => copyText(CODE_LINES.map(l => l.text).join('\n'), '已复制 Python 源代码'));
+
+                document.addEventListener('keydown', e => {
+                    const tag = document.activeElement ? document.activeElement.tagName : '';
+                    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                    if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
+                    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+                    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+                    else if (e.key === 'r' || e.key === 'R') { reset(); }
+                });
+
+                loadInput(SPEC.presets[0].input, 0);
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+    </script>
+</body>
+</html>
