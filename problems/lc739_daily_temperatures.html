@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>739. 每日温度 · 单调递减栈交互动画</title>
+    <style>
+        /* ==========================================
+           1. 设计变量与深浅主题（与 LC 84 保持一致，零外部 CDN 依赖）
+           ========================================== */
+        :root,
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-page: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --bg-code: #0f172a;
+            --border-light: #e2e8f0;
+            --border-med: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --bar-default: #cbd5e1;
+            --bar-text: #1e293b;
+            --axis-line: #334155;
+            --grid-line: #e2e8f0;
+            --indigo: #4f46e5;
+            --indigo-hover: #4338ca;
+            --indigo-soft: #eef2ff;
+            --indigo-border: #c7d2fe;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --rose-border: #fecdd3;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --amber-border: #fde68a;
+            --sky: #0284c7;
+            --sky-soft: #f0f9ff;
+            --sky-border: #bae6fd;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* 专为 Notion 深色模式优化的配色 */
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-page: #191919;
+            --bg-header: rgba(25, 25, 25, 0.96);
+            --bg-card: #222222;
+            --bg-subtle: #2a2a2a;
+            --bg-muted: #2f2f2f;
+            --bg-code: #141821;
+            --border-light: #333333;
+            --border-med: #444444;
+            --text-main: #f1f5f9;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --bar-default: #475569;
+            --bar-text: #f8fafc;
+            --axis-line: #64748b;
+            --grid-line: #334155;
+            --indigo: #6366f1;
+            --indigo-hover: #818cf8;
+            --indigo-soft: rgba(99, 102, 241, 0.18);
+            --indigo-border: rgba(129, 140, 248, 0.45);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.16);
+            --rose-border: rgba(251, 113, 133, 0.45);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --emerald-border: rgba(52, 211, 153, 0.45);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --amber-border: rgba(251, 191, 36, 0.45);
+            --sky: #38bdf8;
+            --sky-soft: rgba(14, 165, 233, 0.16);
+            --sky-border: rgba(56, 189, 248, 0.45);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip;
+            min-height: 100vh;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .icon-xs { width: 14px; height: 14px; }
+        .icon-sm { width: 16px; height: 16px; }
+        .icon-md { width: 20px; height: 20px; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mono {
+            font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Monaco,
+                Consolas, "Liberation Mono", monospace;
+        }
+
+        /* ==========================================
+           2. 通用按钮、卡片、Toast
+           ========================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 12px;
+            min-height: 36px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+            user-select: none;
+            text-decoration: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            border-color: var(--border-med);
+            color: var(--text-main);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            min-height: 32px;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-icon {
+            padding: 7px;
+            width: 36px;
+        }
+
+        .btn-primary {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--indigo-hover);
+            border-color: var(--indigo-hover);
+            color: #ffffff;
+        }
+
+        .btn-soft {
+            background: var(--indigo-soft);
+            border-color: var(--indigo-border);
+            color: var(--indigo);
+        }
+
+        .btn-soft:hover:not(:disabled) {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+        }
+
+        .btn-play {
+            min-width: 104px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-body {
+            padding: 14px 16px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 100;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        [data-theme="dark"] .toast {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* ==========================================
+           3. 嵌入预览条与顶部吸顶栏
+           ========================================== */
+        .embed-preview-banner {
+            background: var(--indigo-soft);
+            border-bottom: 1px solid var(--indigo-border);
+            color: var(--indigo);
+            padding: 7px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-header);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .brand-subtitle {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .preset-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preset-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 10px;
+        }
+
+        .preset-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .preset-btn:hover {
+            color: var(--text-main);
+        }
+
+        .preset-btn.active {
+            background: var(--bg-card);
+            color: var(--indigo);
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .custom-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .custom-input {
+            width: 168px;
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid var(--border-med);
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: var(--indigo);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .error-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: var(--rose-soft);
+            border: 1px solid var(--rose-border);
+            color: var(--rose);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .error-close {
+            border: none;
+            background: transparent;
+            color: var(--rose);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            font-size: 14px;
+        }
+
+        .header-row-controls {
+            padding-top: 8px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 180px;
+            max-width: 420px;
+            min-width: 160px;
+        }
+
+        .step-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            white-space: nowrap;
+            min-width: 82px;
+        }
+
+        .progress-slider {
+            width: 100%;
+            height: 6px;
+            accent-color: var(--indigo);
+            cursor: pointer;
+        }
+
+        .speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .speed-group {
+            display: flex;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 9px;
+        }
+
+        .speed-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .speed-btn.active {
+            background: var(--bg-card);
+            color: var(--indigo);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ==========================================
+           4. 主体布局与温度柱状图舞台
+           ========================================== */
+        .main-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .left-col, .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .chart-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .chart-stage {
+            position: relative;
+            width: 100%;
+            min-width: 300px;
+            padding: 0 4px 0 38px;
+            user-select: none;
+        }
+
+        /* 指针徽章通道：i (amber) 和 j (rose) */
+        .pointer-lane {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 28px;
+            margin-bottom: 2px;
+        }
+
+        .pointer-slot {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .ptr-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            line-height: 1.2;
+            white-space: nowrap;
+            animation: badgePop 0.2s ease;
+        }
+
+        .ptr-i { background: var(--amber); color: #ffffff; }
+        .ptr-j { background: var(--rose); color: #ffffff; }
+
+        @keyframes badgePop {
+            0% { transform: scale(0.75); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 水平等待天数跨度括号通道（连接 j → i） */
+        .span-lane {
+            position: relative;
+            width: 100%;
+            height: 36px;
+            margin-bottom: 4px;
+        }
+
+        .wait-span-bracket {
+            position: absolute;
+            bottom: 0;
+            height: 22px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            pointer-events: none;
+            animation: spanReveal 0.24s ease;
+        }
+
+        .wait-span-bracket::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 12px;
+            border-top: 2.5px solid var(--rose);
+            border-left: 2.5px solid var(--rose);
+            border-right: 2.5px solid var(--rose);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .wait-span-bracket.is-settled::before {
+            border-top-color: var(--emerald);
+            border-left-color: var(--emerald);
+            border-right-color: var(--emerald);
+            border-width: 2.5px;
+        }
+
+        .wait-span-bracket.is-preview::before {
+            border-top-style: dashed;
+            border-left-style: dashed;
+            border-right-style: dashed;
+        }
+
+        .wait-span-pill {
+            position: relative;
+            z-index: 2;
+            transform: translateY(-2px);
+            background: var(--rose-soft);
+            color: var(--rose);
+            border: 1.5px solid var(--rose-border);
+            border-radius: 999px;
+            padding: 1px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.35;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .wait-span-bracket.is-settled .wait-span-pill {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border-color: var(--emerald-border);
+        }
+
+        @keyframes spanReveal {
+            0% { opacity: 0; transform: translateY(5px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 柱状图绘图区 */
+        .plot-area {
+            position: relative;
+            height: 220px;
+            width: 100%;
+            border-bottom: 2px solid var(--axis-line);
+        }
+
+        .grid-line {
+            position: absolute;
+            left: -38px;
+            right: 0;
+            border-top: 1px dashed var(--grid-line);
+            pointer-events: none;
+        }
+
+        .grid-label {
+            position: absolute;
+            left: 0;
+            top: -8px;
+            width: 32px;
+            text-align: right;
+            font-size: 10px;
+            line-height: 1;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .span-bg-band {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            z-index: 1;
+            background: rgba(225, 29, 72, 0.08);
+            border-left: 1.5px dashed rgba(225, 29, 72, 0.55);
+            border-right: 1.5px dashed rgba(225, 29, 72, 0.55);
+            pointer-events: none;
+            animation: bandFade 0.22s ease;
+        }
+
+        .span-bg-band.is-settled {
+            background: rgba(16, 185, 129, 0.11);
+            border-left-color: rgba(5, 150, 105, 0.65);
+            border-right-color: rgba(5, 150, 105, 0.65);
+        }
+
+        @keyframes bandFade {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .bars-row {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            width: 100%;
+            height: 100%;
+        }
+
+        .bar-col {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 5px;
+            position: relative;
+        }
+
+        .bar-rect {
+            width: 100%;
+            border-radius: 7px 7px 0 0;
+            background: var(--bar-default);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+            transition: height 0.28s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .bar-rect.in-stack {
+            background: var(--indigo-soft);
+            border-color: var(--indigo);
+        }
+
+        .bar-rect.is-resolved {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .bar-rect.is-current {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+        }
+
+        .bar-rect.is-top-compare {
+            background: var(--sky-soft);
+            border-color: var(--sky);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .bar-rect.is-popped {
+            background: var(--rose-soft);
+            border-color: var(--rose);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
+        }
+
+        .bar-rect.is-just-settled {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+        }
+
+        .bar-val {
+            position: absolute;
+            top: -20px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .bar-rect.is-current .bar-val { color: var(--amber); }
+        .bar-rect.is-top-compare .bar-val { color: var(--sky); }
+        .bar-rect.is-popped .bar-val { color: var(--rose); }
+        .bar-rect.is-just-settled .bar-val { color: var(--emerald); }
+        .bar-rect.in-stack .bar-val { color: var(--indigo); }
+
+        .bar-wait-chip {
+            margin-top: 6px;
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: var(--bg-card);
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald);
+            line-height: 1.25;
+            white-space: nowrap;
+            opacity: 0.92;
+        }
+
+        .index-row {
+            display: flex;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .index-cell {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 2px 0;
+        }
+
+        /* ==========================================
+           5. ans 结果数组行（位于图表下方）
+           ========================================== */
+        .ans-section {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .ans-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .ans-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ans-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .ans-row {
+            display: flex;
+            width: 100%;
+            gap: 6px;
+            padding: 2px 2px 4px;
+            transition: opacity 0.25s ease;
+        }
+
+        .ans-row.is-uninit {
+            opacity: 0.42;
+        }
+
+        .ans-cell {
+            flex: 1;
+            min-width: 34px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            padding: 6px 4px 5px;
+            text-align: center;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .ans-cell.is-current-i {
+            border-color: var(--amber-border);
+            background: var(--amber-soft);
+        }
+
+        .ans-cell.is-settled {
+            border-color: var(--emerald-border);
+            background: var(--emerald-soft);
+        }
+
+        .ans-cell.is-updated {
+            border-color: var(--emerald);
+            background: var(--emerald-soft);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+            animation: ansPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ans-cell.is-final-zero {
+            border-style: dashed;
+            border-color: var(--border-med);
+        }
+
+        @keyframes ansPop {
+            0% { transform: scale(0.76); }
+            55% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        .ans-val {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        .ans-cell.is-settled .ans-val,
+        .ans-cell.is-updated .ans-val {
+            color: var(--emerald);
+        }
+
+        .ans-cell.is-current-i .ans-val {
+            color: var(--amber);
+        }
+
+        .ans-idx {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ==========================================
+           6. 实时变量与单调递减栈卡片
+           ========================================== */
+        .vars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .var-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 7px 10px;
+            text-align: center;
+        }
+
+        .var-box.highlight-ans {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .var-box.highlight-pop {
+            background: var(--rose-soft);
+            border-color: var(--rose-border);
+        }
+
+        .var-box.highlight-i {
+            background: var(--amber-soft);
+            border-color: var(--amber-border);
+        }
+
+        .var-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .var-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .var-box.highlight-ans .var-value { color: var(--emerald); }
+        .var-box.highlight-pop .var-value { color: var(--rose); }
+        .var-box.highlight-i .var-value { color: var(--amber); }
+
+        .stack-track-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            background: var(--bg-subtle);
+            border: 1px dashed var(--border-med);
+            border-radius: 12px;
+            padding: 10px 12px;
+            overflow-x: auto;
+        }
+
+        .stack-tag {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 4px;
+            border-radius: 6px;
+            background: var(--bg-muted);
+            flex-shrink: 0;
+        }
+
+        .stack-tag-top {
+            background: var(--indigo-soft);
+            color: var(--indigo);
+            border: 1px solid var(--indigo-border);
+        }
+
+        .stack-items {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 58px;
+        }
+
+        .stack-empty {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 4px 8px;
+        }
+
+        .stack-chip {
+            min-width: 72px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--indigo-border);
+            background: var(--bg-card);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .stack-chip.is-top {
+            border-color: var(--indigo);
+            background: var(--indigo-soft);
+        }
+
+        .stack-chip.is-pushed {
+            animation: chipIn 0.26s ease;
+        }
+
+        .stack-chip.is-popped-ghost {
+            border-style: dashed;
+            border-color: var(--rose);
+            background: var(--rose-soft);
+            animation: badgePop 0.22s ease;
+        }
+
+        @keyframes chipIn {
+            0% { transform: translateX(14px) scale(0.88); opacity: 0.2; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        .chip-idx { font-size: 12px; font-weight: 700; color: var(--text-main); }
+        .chip-t { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .stack-arrow { color: var(--text-muted); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+        /* ==========================================
+           7. 右栏代码卡片与步骤解释卡片
+           ========================================== */
+        .code-card {
+            background: var(--bg-code);
+            border: 1px solid #1e293b;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .code-filename {
+            margin-left: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover { background: #334155; }
+
+        .code-body {
+            padding: 10px 0;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.75;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 1px 14px 1px 8px;
+            border-left: 4px solid transparent;
+            opacity: 0.78;
+            transition: background 0.18s ease, opacity 0.18s ease;
+        }
+
+        .code-line.active {
+            background: rgba(99, 102, 241, 0.28);
+            border-left-color: #818cf8;
+            opacity: 1;
+        }
+
+        .line-no {
+            width: 28px;
+            text-align: right;
+            padding-right: 12px;
+            color: #64748b;
+            font-size: 12px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .code-line.active .line-no { color: #c7d2fe; font-weight: 700; }
+        .code-text { margin: 0; color: #f1f5f9; white-space: pre; font-family: inherit; }
+
+        .tok-comment { color: #64748b; font-style: italic; }
+        .tok-str { color: #a3e635; }
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-builtin { color: #38bdf8; }
+        .tok-def { color: #fbbf24; font-weight: 600; }
+        .tok-num { color: #34d399; }
+
+        .explain-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .badge-init { background: var(--bg-muted); color: var(--text-sub); border-color: var(--border-med); }
+        .badge-loop { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+        .badge-compare { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+        .badge-pop { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+        .badge-ans { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+        .badge-push { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+        .badge-done { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+
+        .explain-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+        .explain-desc {
+            margin: 8px 0 0;
+            font-size: 13.5px;
+            color: var(--text-sub);
+            line-height: 1.68;
+        }
+
+        .explain-desc code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 12.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        .formula-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            font-size: 13px;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .formula-box.updated {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .formula-main { font-weight: 700; font-size: 13.5px; color: var(--emerald); }
+
+        .condition-box {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-sub);
+        }
+
+        .condition-box.pass { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+        .condition-box.fail { background: var(--sky-soft); border-color: var(--sky-border); color: var(--sky); }
+
+        .shortcut-hint {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        kbd {
+            display: inline-block;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            background: var(--bg-muted);
+            border: 1px solid var(--border-med);
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        /* ==========================================
+           8. 底部 3 个核心原理解析卡片
+           ========================================== */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .tip-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tip-card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--indigo); }
+        .tip-card p { margin: 0; font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
+        .tip-card code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* ==========================================
+           9. 响应式适配
+           ========================================== */
+        @media (max-width: 1024px) {
+            .workspace-grid,
+            .tips-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-inner { padding: 8px 12px; gap: 8px; }
+            .main-container { padding: 12px; }
+            .card-body { padding: 12px; }
+            .plot-area { height: 190px; }
+            .btn { padding: 6px 10px; font-size: 12px; }
+            .btn-play { min-width: 90px; }
+            .speed-label { display: none; }
+            .code-body { font-size: 12px; }
+            .custom-input { width: 132px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 仅在「嵌入预览」模式下显示退出条，真实 ?embed=1 嵌入 Notion 时自动隐藏 -->
+    <div id="embed-preview-banner" class="embed-preview-banner hidden">
+        <span>当前为 Notion /embed 纯净嵌入预览效果（已自动隐藏题库导航与底部说明）</span>
+        <button type="button" id="btn-exit-embed-preview" class="btn btn-sm">退出嵌入预览</button>
+    </div>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <!-- 第一行：返回/标题 + 测试用例与主题控制 -->
+            <div class="header-row-top">
+                <div class="brand">
+                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>题库</span>
+                    </a>
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg class="icon-md" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">739. 每日温度</h1>
+                        <p class="brand-subtitle">单调递减栈（Python3 同步源码演示）</p>
+                    </div>
+                </div>
+
+                <div class="preset-area">
+                    <div class="preset-group" role="group" aria-label="预设测试用例">
+                        <button type="button" class="preset-btn active" data-preset="73,74,75,71,69,72,76,73">示例 1</button>
+                        <button type="button" class="preset-btn" data-preset="30,40,50,60">示例 2</button>
+                        <button type="button" class="preset-btn" data-preset="30,60,90">示例 3</button>
+                        <button type="button" class="preset-btn" data-preset="80,75,70,65,60">递减</button>
+                    </div>
+                    <div class="custom-input-wrap">
+                        <input id="customInput" class="custom-input mono" type="text" value="73, 74, 75, 71, 69, 72, 76, 73"
+                            placeholder="如: 73,74,75,71,69,72,76,73" aria-label="自定义每日温度数组">
+                        <button type="button" id="btn-apply" class="btn btn-primary btn-sm">应用</button>
+                    </div>
+                    <a id="btn-leetcode-link" href="https://leetcode.cn/problems/daily-temperatures/" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="前往力扣原题">
+                        <span>力扣原题</span>
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3" />
+                        </svg>
+                    </a>
+                    <button type="button" id="btn-preview-embed" class="btn btn-soft btn-sm" title="预览在 Notion /embed 中的纯净显示效果">
+                        嵌入预览
+                    </button>
+                    <button type="button" id="btn-copy-embed" class="btn btn-sm" title="复制本题的 Notion /embed 链接">
+                        复制 /embed
+                    </button>
+                    <button type="button" id="btn-theme-toggle" class="btn btn-sm" title="切换浅色/深色模式">
+                        <span id="theme-label">深色模式</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 内联错误提示 -->
+            <div id="error-banner" class="error-banner hidden" role="alert">
+                <span id="error-text"></span>
+                <button type="button" id="error-close" class="error-close" aria-label="关闭提示">&times;</button>
+            </div>
+
+            <!-- 第二行：吸顶播放控制栏 -->
+            <div class="header-row-controls">
+                <div class="control-buttons">
+                    <button type="button" id="btn-reset" class="btn btn-icon" title="重置 (R)" aria-label="重置">
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                    <button type="button" id="btn-prev" class="btn" title="上一步 (←)">
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>上一步</span>
+                    </button>
+                    <button type="button" id="btn-play" class="btn btn-primary btn-play" title="自动播放/暂停 (Space)">
+                        <svg id="icon-play" class="icon-sm" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <svg id="icon-pause" class="icon-sm hidden" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                        <span id="text-play">自动播放</span>
+                    </button>
+                    <button type="button" id="btn-next" class="btn" title="下一步 (→)">
+                        <span>下一步</span>
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="progress-wrap">
+                    <span id="step-counter" class="step-counter mono">步骤 0 / 0</span>
+                    <input id="progress-slider" class="progress-slider" type="range" min="0" max="0" value="0" aria-label="动画进度">
+                </div>
+
+                <div class="speed-wrap">
+                    <span class="speed-label">速度:</span>
+                    <div class="speed-group" role="group" aria-label="播放速度">
+                        <button type="button" class="speed-btn" data-speed="1650">0.5x</button>
+                        <button type="button" class="speed-btn active" data-speed="1050">1x</button>
+                        <button type="button" class="speed-btn" data-speed="550">2x</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="workspace-grid">
+            <!-- 左栏：温度柱状图 + ans 结果行 + 单调递减栈 -->
+            <section class="left-col">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">每日温度曲线与等待跨度</h2>
+                        <div class="legend">
+                            <span class="legend-item"><i class="legend-dot" style="background:#6366f1;"></i>待升温栈内</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:#d97706;"></i>当前 i</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:#0284c7;"></i>比较栈顶</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:#e11d48;"></i>弹出 j</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:#059669;"></i>已结算 ans</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-scroll">
+                            <div id="chart-stage" class="chart-stage"></div>
+                        </div>
+
+                        <!-- ans 结果数组行 -->
+                        <div class="ans-section">
+                            <div class="ans-header">
+                                <div class="ans-label">
+                                    <span>结果数组</span>
+                                    <span class="mono" style="color:var(--emerald);">ans</span>
+                                </div>
+                                <span id="ans-status-note" class="ans-sub">等待更高温度的天数（默认 0）</span>
+                            </div>
+                            <div class="chart-scroll">
+                                <div id="ans-row" class="ans-row"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">单调递减栈 <span class="mono" style="color:var(--indigo);">st</span> 与实时变量</h2>
+                        <span style="font-size:11.5px;color:var(--text-muted);">栈内存放下标，对应温度非严格递减</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="vars-grid" class="vars-grid"></div>
+                        <div class="stack-track-wrap">
+                            <div class="stack-tag">栈底</div>
+                            <div id="stack-items" class="stack-items"></div>
+                            <div class="stack-tag stack-tag-top">栈顶 st[-1]</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右栏：原版 Python 代码 + 当前步骤解说 -->
+            <aside class="right-col">
+                <div class="code-card">
+                    <div class="code-topbar">
+                        <div class="code-dots">
+                            <span class="dot" style="background:#ef4444;"></span>
+                            <span class="dot" style="background:#f59e0b;"></span>
+                            <span class="dot" style="background:#10b981;"></span>
+                            <span class="code-filename mono">solution.py (Python3)</span>
+                        </div>
+                        <button type="button" id="btn-copy-code" class="copy-btn">复制代码</button>
+                    </div>
+                    <div id="code-container" class="code-body mono" aria-label="Python 源代码"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span id="explain-badge" class="explain-badge badge-init">初始化</span>
+                        <span id="explain-line" class="mono" style="font-size:12px;color:var(--text-muted);">Line 3</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 id="explain-title" class="explain-title">准备开始</h3>
+                        <p id="explain-desc" class="explain-desc"></p>
+                        <div id="condition-box" class="condition-box hidden"></div>
+                        <div id="formula-box" class="formula-box hidden"></div>
+                        <div class="shortcut-hint">
+                            <span><kbd>&larr;</kbd> 上一步</span>
+                            <span><kbd>&rarr;</kbd> 下一步</span>
+                            <span><kbd>Space</kbd> 播放/暂停</span>
+                            <span><kbd>R</kbd> 重置</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 底部 3 个核心理解卡片（?embed=1 或嵌入预览时隐藏） -->
+        <section id="tips-section" class="tips-grid" aria-label="核心原理解析">
+            <article class="tip-card">
+                <h3>1. 为什么栈里存下标，而不是温度值？</h3>
+                <p>本题要求的是<strong>等待天数</strong> <code>i - j</code>，并且需要把答案精确写入 <code>ans[j]</code>。只存温度值会丢失天数位置信息；存下标 <code>j</code> 后，既能直接算差值 <code>i - j</code>，也能随时通过 <code>temperatures[j]</code> O(1) 读取温度。</p>
+            </article>
+            <article class="tip-card">
+                <h3>2. 为什么栈内温度保持单调递减？</h3>
+                <p>栈里每个下标都代表“尚未等到更高温度”的那一天。一旦遇到更高温度 <code>t</code>，就会把栈顶所有比 <code>t</code> 低的日子依次弹出结算，因此栈底到栈顶的温度始终保持非递增。每个下标最多入栈、出栈各一次，时间复杂度 <code>O(n)</code>。</p>
+            </article>
+            <article class="tip-card">
+                <h3>3. 为什么相等温度不弹栈（严格 <code>&gt;</code>）？</h3>
+                <p>题目要求的是“温度<strong>更高</strong>”的一天。当 <code>t == temperatures[st[-1]]</code> 时温度没有升高，所以 <code>st[-1]</code> 必须留在栈里继续等待之后真正更高的气温；如果后续一直没有，<code>ans</code> 就保持初始值 <code>0</code>。</p>
+            </article>
+        </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ==========================================
+            // 1. 源码定义（逐字保持 Python 3 原始版本）
+            // ==========================================
+            const PYTHON_CODE_LINES = [
+                'class Solution:',
+                '    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:',
+                '        n = len(temperatures)',
+                '        ans = [0] * n',
+                '        st = []',
+                '        for i, t in enumerate(temperatures):',
+                '            while st and t > temperatures[st[-1]]:',
+                '                j = st.pop()',
+                '                ans[j] = i - j',
+                '            st.append(i)',
+                '        return ans'
+            ];
+
+            const DEFAULT_TEMPS = [73, 74, 75, 71, 69, 72, 76, 73];
+            const DEFAULT_EMBED_FALLBACK = 'https://zhaugust.github.io/leetcode-animations/problems/lc739_daily_temperatures.html';
+
+            const state = {
+                theme: 'light',
+                isRealEmbed: false,
+                isPreviewEmbed: false,
+                temps: DEFAULT_TEMPS.slice(),
+                steps: [],
+                currentIndex: 0,
+                isPlaying: false,
+                timerId: null,
+                speedMs: 1050
+            };
+
+            let toastTimer = null;
+
+            // ==========================================
+            // 2. 通用工具函数
+            // ==========================================
+            function safeGetStorage(key, fallback) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val === null ? fallback : val;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            function safeSetStorage(key, val) {
+                try {
+                    localStorage.setItem(key, val);
+                } catch (err) {
+                    // 忽略无痕模式或 iframe 存储限制
+                }
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.classList.remove('show');
+                }, 2200);
+            }
+
+            function copyText(text, okMsg) {
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast(okMsg || '已复制到剪贴板');
+                    } catch (err) {
+                        showToast('复制失败，请手动复制');
+                    }
+                    document.body.removeChild(ta);
+                };
+
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(
+                            () => showToast(okMsg || '已复制到剪贴板'),
+                            () => fallbackCopy()
+                        );
+                    } else {
+                        fallbackCopy();
+                    }
+                } catch (err) {
+                    fallbackCopy();
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // 单遍词法高亮（避免多次 replace 破坏 HTML 属性）
+            function highlightPython(code) {
+                const tokenRegex = /(#.*$)|("[^"]*"|'[^']*')|\b(class|def|for|in|while|and|or|not|return|if|else|elif|True|False|None)\b|\b(enumerate|len|list|int|range|append|pop|List)\b|\b(Solution|dailyTemperatures)\b|(-?\b\d+\b)/g;
+                let html = '';
+                let lastIndex = 0;
+                let match;
+
+                while ((match = tokenRegex.exec(code)) !== null) {
+                    if (match.index > lastIndex) {
+                        html += escapeHtml(code.slice(lastIndex, match.index));
+                    }
+                    const safe = escapeHtml(match[0]);
+                    if (match[1]) html += `<span class="tok-comment">${safe}</span>`;
+                    else if (match[2]) html += `<span class="tok-str">${safe}</span>`;
+                    else if (match[3]) html += `<span class="tok-kw">${safe}</span>`;
+                    else if (match[4]) html += `<span class="tok-builtin">${safe}</span>`;
+                    else if (match[5]) html += `<span class="tok-def">${safe}</span>`;
+                    else if (match[6]) html += `<span class="tok-num">${safe}</span>`;
+                    else html += safe;
+                    lastIndex = tokenRegex.lastIndex;
+                }
+
+                if (lastIndex < code.length) {
+                    html += escapeHtml(code.slice(lastIndex));
+                }
+                return html;
+            }
+
+            // ==========================================
+            // 3. 主题与 Notion /embed 链接支持
+            // ==========================================
+            function applyTheme(theme) {
+                state.theme = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                safeSetStorage('lc_anim_theme', state.theme);
+                const label = document.getElementById('theme-label');
+                if (label) {
+                    label.textContent = state.theme === 'dark' ? '浅色模式' : '深色模式';
+                }
+            }
+
+            function buildEmbedUrl() {
+                let base = DEFAULT_EMBED_FALLBACK;
+                try {
+                    const loc = window.location;
+                    if (loc && loc.protocol !== 'file:' && /^https?:$/.test(loc.protocol)) {
+                        base = `${loc.origin}${loc.pathname}`;
+                    }
+                } catch (err) {
+                    base = DEFAULT_EMBED_FALLBACK;
+                }
+                const params = new URLSearchParams();
+                params.set('embed', '1');
+                if (state.theme === 'dark') params.set('theme', 'dark');
+                return `${base}?${params.toString()}`;
+            }
+
+            function syncEmbedChrome() {
+                const compact = state.isRealEmbed || state.isPreviewEmbed;
+                const backBtn = document.getElementById('btn-back-library');
+                const previewBtn = document.getElementById('btn-preview-embed');
+                const copyEmbedBtn = document.getElementById('btn-copy-embed');
+                const tipsSection = document.getElementById('tips-section');
+                const previewBanner = document.getElementById('embed-preview-banner');
+
+                if (backBtn) backBtn.classList.toggle('hidden', compact);
+                if (previewBtn) previewBtn.classList.toggle('hidden', compact);
+                if (copyEmbedBtn) copyEmbedBtn.classList.toggle('hidden', state.isRealEmbed);
+                if (tipsSection) tipsSection.classList.toggle('hidden', compact);
+                if (previewBanner) {
+                    previewBanner.classList.toggle('hidden', !(state.isPreviewEmbed && !state.isRealEmbed));
+                }
+            }
+
+            // ==========================================
+            // 4. 步骤模拟器（与 Python 源码逐行对齐）
+            // ==========================================
+            function generateSteps(temps) {
+                const n = temps.length;
+                const ans = new Array(n).fill(0);
+                const st = [];
+                const settled = new Set();
+                const steps = [];
+
+                const pushStep = (payload) => {
+                    steps.push({
+                        line: payload.line,
+                        badgeClass: payload.badgeClass,
+                        badgeLabel: payload.badgeLabel,
+                        title: payload.title,
+                        desc: payload.desc,
+                        i: payload.i !== undefined ? payload.i : null,
+                        t: payload.t !== undefined ? payload.t : null,
+                        j: payload.j !== undefined ? payload.j : null,
+                        compareTop: payload.compareTop !== undefined ? payload.compareTop : null,
+                        st: st.slice(),
+                        ans: ans.slice(),
+                        ansReady: payload.ansReady !== undefined ? payload.ansReady : true,
+                        updatedAnsIdx: payload.updatedAnsIdx !== undefined ? payload.updatedAnsIdx : null,
+                        settled: Array.from(settled),
+                        pushedIdx: payload.pushedIdx !== undefined ? payload.pushedIdx : null,
+                        poppedItem: payload.poppedItem || null,
+                        span: payload.span || null,
+                        condition: payload.condition || null,
+                        formula: payload.formula || null,
+                        isFinal: Boolean(payload.isFinal)
+                    });
+                };
+
+                // Line 3: n = len(temperatures)
+                pushStep({
+                    line: 3,
+                    badgeClass: 'badge-init',
+                    badgeLabel: '初始化',
+                    title: '获取数组长度 n',
+                    desc: `读取每日温度数组长度 <code>n = ${n}</code>，共有 <code>${n}</code> 天（下标 <code>0</code> 到 <code>${n - 1}</code>）。`,
+                    ansReady: false
+                });
+
+                // Line 4: ans = [0] * n
+                pushStep({
+                    line: 4,
+                    badgeClass: 'badge-init',
+                    badgeLabel: '初始化',
+                    title: '初始化结果数组 ans',
+                    desc: `创建长度为 <code>${n}</code> 的结果数组 <code>ans = [${ans.join(', ')}]</code>。默认填 <code>0</code> 表示若之后没有更高温度，等待天数为 <code>0</code>。`,
+                    ansReady: true
+                });
+
+                // Line 5: st = []
+                pushStep({
+                    line: 5,
+                    badgeClass: 'badge-init',
+                    badgeLabel: '初始化',
+                    title: '初始化单调递减栈 st',
+                    desc: `创建空栈 <code>st = []</code>，用于存放“还没等到更高温度”的日子下标。`,
+                    ansReady: true
+                });
+
+                // Line 6..10: 主循环
+                for (let i = 0; i < n; i++) {
+                    const t = temps[i];
+                    pushStep({
+                        line: 6,
+                        badgeClass: 'badge-loop',
+                        badgeLabel: '遍历',
+                        title: `来到第 ${i} 天：气温 ${t}°`,
+                        desc: `取出 <code>i = ${i}</code>、<code>t = ${t}°</code>，准备检查栈顶是否有比 <code>${t}°</code> 更低的日子。`,
+                        i,
+                        t
+                    });
+
+                    while (true) {
+                        if (st.length === 0) {
+                            pushStep({
+                                line: 7,
+                                badgeClass: 'badge-compare',
+                                badgeLabel: '条件判断',
+                                title: '栈为空，跳过 while 循环',
+                                desc: `<code>st</code> 当前为空，没有待比较的历史日期，直接跳到 <code>st.append(${i})</code>。`,
+                                i,
+                                t,
+                                condition: {
+                                    passed: false,
+                                    text: 'while st and t > temperatures[st[-1]] → st 为空，条件不成立'
+                                }
+                            });
+                            break;
+                        }
+
+                        const top = st[st.length - 1];
+                        const topTemp = temps[top];
+
+                        if (t > topTemp) {
+                            pushStep({
+                                line: 7,
+                                badgeClass: 'badge-compare',
+                                badgeLabel: '条件成立',
+                                title: `气温升高：${t}° > ${topTemp}°`,
+                                desc: `今天（<code>i = ${i}</code>，<code>${t}°</code>）比栈顶第 <code>${top}</code> 天（<code>${topTemp}°</code>）更高，可以结算第 <code>${top}</code> 天的等待天数！`,
+                                i,
+                                t,
+                                compareTop: top,
+                                condition: {
+                                    passed: true,
+                                    text: `st 非空（栈顶 ${top}），且 ${t}° > ${topTemp}° → 成立，进入循环`
+                                }
+                            });
+
+                            const j = st.pop();
+                            const diff = i - j;
+                            pushStep({
+                                line: 8,
+                                badgeClass: 'badge-pop',
+                                badgeLabel: '弹栈',
+                                title: `弹出栈顶下标 j = ${j}`,
+                                desc: `执行 <code>j = st.pop()</code>，将第 <code>${j}</code> 天（<code>${temps[j]}°</code>）移出栈，准备计算它到第 <code>${i}</code> 天的跨度。`,
+                                i,
+                                t,
+                                j,
+                                poppedItem: { j, temp: temps[j] },
+                                span: { from: j, to: i, diff, settled: false }
+                            });
+
+                            ans[j] = diff;
+                            settled.add(j);
+                            pushStep({
+                                line: 9,
+                                badgeClass: 'badge-ans',
+                                badgeLabel: '结算 ans',
+                                title: `写入 ans[${j}] = ${diff}`,
+                                desc: `第 <code>${j}</code> 天（<code>${temps[j]}°</code>）等到了第 <code>${i}</code> 天（<code>${t}°</code>），相差 <code>${diff}</code> 天，更新 <code>ans[${j}] = ${diff}</code>。`,
+                                i,
+                                t,
+                                j,
+                                updatedAnsIdx: j,
+                                poppedItem: { j, temp: temps[j] },
+                                span: { from: j, to: i, diff, settled: true },
+                                formula: {
+                                    j,
+                                    i,
+                                    diff,
+                                    prevTemp: temps[j],
+                                    curTemp: t
+                                }
+                            });
+                        } else {
+                            const cmpOp = t === topTemp ? '==' : '<';
+                            const reason = t === topTemp
+                                ? '温度相等不算更高，不弹栈'
+                                : '温度未升高，不弹栈';
+                            pushStep({
+                                line: 7,
+                                badgeClass: 'badge-compare',
+                                badgeLabel: '结束比较',
+                                title: `未超越栈顶：${t}° ${cmpOp} ${topTemp}°`,
+                                desc: `今天 <code>${t}°</code> 没有严格高于栈顶第 <code>${top}</code> 天的 <code>${topTemp}°</code>（${reason}），退出 <code>while</code> 循环。`,
+                                i,
+                                t,
+                                compareTop: top,
+                                condition: {
+                                    passed: false,
+                                    text: `${t}° ${cmpOp} ${topTemp}°（${reason}）→ 条件不成立，退出 while`
+                                }
+                            });
+                            break;
+                        }
+                    }
+
+                    st.push(i);
+                    pushStep({
+                        line: 10,
+                        badgeClass: 'badge-push',
+                        badgeLabel: '入栈',
+                        title: `下标 i = ${i} 入栈`,
+                        desc: `执行 <code>st.append(${i})</code>，第 <code>${i}</code> 天（<code>${t}°</code>）加入待升温队列，栈内温度仍保持非严格递减。`,
+                        i,
+                        t,
+                        pushedIdx: i
+                    });
+                }
+
+                // Line 11: return ans
+                const pendingStr = st.length > 0
+                    ? `仍在栈中的下标 <code>[${st.join(', ')}]</code> 之后没有更高气温，保持默认值 <code>0</code>。`
+                    : `所有下标都已找到更高气温并完成结算。`;
+                pushStep({
+                    line: 11,
+                    badgeClass: 'badge-done',
+                    badgeLabel: '完成',
+                    title: `返回最终结果 [${ans.join(', ')}]`,
+                    desc: `遍历结束，${pendingStr}函数返回 <code>ans = [${ans.join(', ')}]</code>。`,
+                    isFinal: true
+                });
+
+                return steps;
+            }
+
+            // ==========================================
+            // 5. 图表、ans 数组、单调栈、代码、解说渲染
+            // ==========================================
+            function computeBarHeights(temps, maxBarPx, minBarPx) {
+                const minT = Math.min.apply(null, temps);
+                const maxT = Math.max.apply(null, temps);
+                if (maxT === minT) {
+                    const mid = Math.round((maxBarPx + minBarPx) * 0.58);
+                    return temps.map(() => mid);
+                }
+                const span = maxT - minT;
+                const floorVal = Math.max(0, minT - span * 0.25);
+                const ceilVal = maxT;
+                const range = Math.max(1, ceilVal - floorVal);
+                return temps.map(val => {
+                    const ratio = (val - floorVal) / range;
+                    return Math.round(minBarPx + ratio * (maxBarPx - minBarPx));
+                });
+            }
+
+            function renderChart(step) {
+                const stage = document.getElementById('chart-stage');
+                if (!stage) return;
+
+                const temps = state.temps;
+                const n = temps.length;
+                const isNarrow = window.innerWidth <= 640;
+                const plotHeight = isNarrow ? 190 : 220;
+                const maxBarPx = plotHeight - 44; // 预留上方温度标签与净空
+                const minBarPx = 38;
+                const heights = computeBarHeights(temps, maxBarPx, minBarPx);
+
+                // 动态最小宽度，防止柱子多时挤压重叠
+                stage.style.minWidth = `${Math.max(300, n * 48)}px`;
+
+                // 1) 顶部指针徽章通道 i (amber) / j (rose)
+                let ptrHtml = '<div class="pointer-lane">';
+                for (let k = 0; k < n; k++) {
+                    const badges = [];
+                    if (step.j === k) badges.push('<span class="ptr-badge ptr-j mono">j</span>');
+                    if (step.i === k) badges.push('<span class="ptr-badge ptr-i mono">i</span>');
+                    ptrHtml += `<div class="pointer-slot">${badges.join('')}</div>`;
+                }
+                ptrHtml += '</div>';
+
+                // 2) 水平等待跨度括号通道（连接 j → i，标明 +diff 天）
+                let spanLaneHtml = '<div class="span-lane">';
+                let bgBandHtml = '';
+                if (step.span) {
+                    const leftPct = ((step.span.from + 0.5) / n) * 100;
+                    const widthPct = ((step.span.to - step.span.from) / n) * 100;
+                    const spanCls = step.span.settled ? 'is-settled' : 'is-preview';
+                    spanLaneHtml += `
+                        <div class="wait-span-bracket ${spanCls}" style="left:${leftPct}%;width:${widthPct}%;">
+                            <span class="wait-span-pill mono">+${step.span.diff} 天</span>
+                        </div>
+                    `;
+                    bgBandHtml = `
+                        <div class="span-bg-band ${step.span.settled ? 'is-settled' : ''}" style="left:${leftPct}%;width:${widthPct}%;"></div>
+                    `;
+                }
+                spanLaneHtml += '</div>';
+
+                // 3) 背景参考虚线（最高 / 中位 / 最低温度）
+                const minT = Math.min.apply(null, temps);
+                const maxT = Math.max.apply(null, temps);
+                const gridRefs = maxT === minT
+                    ? [{ val: maxT, h: heights[0] }]
+                    : [
+                        { val: maxT, h: maxBarPx },
+                        { val: Math.round((maxT + minT) / 2), h: Math.round((maxBarPx + minBarPx) / 2) },
+                        { val: minT, h: minBarPx }
+                    ];
+                const gridHtml = gridRefs.map(ref => `
+                    <div class="grid-line" style="bottom:${ref.h}px;">
+                        <span class="grid-label mono">${ref.val}°</span>
+                    </div>
+                `).join('');
+
+                // 4) 柱子列
+                const inStackSet = new Set(step.st);
+                const settledSet = new Set(step.settled);
+                let barsHtml = '<div class="bars-row">';
+                for (let k = 0; k < n; k++) {
+                    const classes = ['bar-rect'];
+                    if (step.updatedAnsIdx === k) {
+                        classes.push('is-just-settled');
+                    } else if (step.j === k) {
+                        classes.push('is-popped');
+                    } else if (step.i === k) {
+                        classes.push('is-current');
+                    } else if (step.compareTop === k) {
+                        classes.push('is-top-compare');
+                    } else if (inStackSet.has(k)) {
+                        classes.push('in-stack');
+                    } else if (settledSet.has(k)) {
+                        classes.push('is-resolved');
+                    }
+
+                    const waitBadge = settledSet.has(k) && step.ans[k] > 0 && heights[k] >= 44
+                        ? `<span class="bar-wait-chip mono">+${step.ans[k]}</span>`
+                        : '';
+
+                    barsHtml += `
+                        <div class="bar-col">
+                            <div class="${classes.join(' ')}" style="height:${heights[k]}px;">
+                                <span class="bar-val mono">${temps[k]}°</span>
+                                ${waitBadge}
+                            </div>
+                        </div>
+                    `;
+                }
+                barsHtml += '</div>';
+
+                // 5) 底部天数下标 0..n-1
+                let idxHtml = '<div class="index-row">';
+                for (let k = 0; k < n; k++) {
+                    idxHtml += `<div class="index-cell mono">${k}</div>`;
+                }
+                idxHtml += '</div>';
+
+                stage.innerHTML = `
+                    ${ptrHtml}
+                    ${spanLaneHtml}
+                    <div class="plot-area" style="height:${plotHeight}px;">
+                        ${gridHtml}
+                        ${bgBandHtml}
+                        ${barsHtml}
+                    </div>
+                    ${idxHtml}
+                `;
+            }
+
+            function renderAnsRow(step) {
+                const row = document.getElementById('ans-row');
+                const note = document.getElementById('ans-status-note');
+                if (!row) return;
+
+                const n = state.temps.length;
+                const settledSet = new Set(step.settled);
+
+                row.style.minWidth = `${Math.max(300, n * 48)}px`;
+                row.classList.toggle('is-uninit', !step.ansReady);
+
+                if (note) {
+                    if (!step.ansReady) {
+                        note.textContent = '即将初始化为全 0 数组';
+                    } else if (step.isFinal) {
+                        note.textContent = `全部完成：ans = [${step.ans.join(', ')}]`;
+                    } else {
+                        note.textContent = `已结算 ${step.settled.length} / ${n} 天`;
+                    }
+                }
+
+                row.innerHTML = step.ans.map((val, k) => {
+                    const cls = ['ans-cell'];
+                    if (step.updatedAnsIdx === k) {
+                        cls.push('is-updated');
+                    } else if (settledSet.has(k)) {
+                        cls.push('is-settled');
+                    } else if (step.isFinal && val === 0) {
+                        cls.push('is-final-zero');
+                    } else if (step.i === k) {
+                        cls.push('is-current-i');
+                    }
+                    return `
+                        <div class="${cls.join(' ')}">
+                            <div class="ans-val mono">${val}</div>
+                            <div class="ans-idx mono">[${k}]</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderVarsAndStack(step) {
+                const varsGrid = document.getElementById('vars-grid');
+                const stackWrap = document.getElementById('stack-items');
+                const temps = state.temps;
+
+                if (varsGrid) {
+                    const topIdx = step.st.length > 0 ? step.st[step.st.length - 1] : null;
+                    const diffVal = step.formula ? step.formula.diff : (step.span ? step.span.diff : '—');
+                    const vars = [
+                        { name: 'n', val: temps.length, cls: '' },
+                        { name: 'i', val: step.i !== null ? step.i : '—', cls: step.i !== null ? 'highlight-i' : '' },
+                        { name: 't = T[i]', val: step.t !== null ? `${step.t}°` : '—', cls: '' },
+                        { name: 'j', val: step.j !== null ? step.j : '—', cls: step.j !== null ? 'highlight-pop' : '' },
+                        { name: 'st[-1]', val: topIdx !== null ? `${topIdx} (${temps[topIdx]}°)` : '空', cls: '' },
+                        { name: 'i - j', val: diffVal !== '—' ? `${diffVal} 天` : '—', cls: step.formula ? 'highlight-ans' : '' }
+                    ];
+
+                    varsGrid.innerHTML = vars.map(v => `
+                        <div class="var-box ${v.cls}">
+                            <div class="var-name mono">${v.name}</div>
+                            <div class="var-value mono">${v.val}</div>
+                        </div>
+                    `).join('');
+                }
+
+                if (stackWrap) {
+                    let chipsHtml = '';
+                    if (step.st.length === 0) {
+                        chipsHtml = '<div class="stack-empty mono">空栈 st = []</div>';
+                    } else {
+                        chipsHtml = step.st.map((idx, pos) => {
+                            const isTop = pos === step.st.length - 1;
+                            const isPushed = step.pushedIdx === idx && isTop;
+                            const cls = ['stack-chip'];
+                            if (isTop) cls.push('is-top');
+                            if (isPushed) cls.push('is-pushed');
+                            return `
+                                <div class="${cls.join(' ')}">
+                                    <div class="chip-idx mono">下标 ${idx}</div>
+                                    <div class="chip-t mono">${temps[idx]}°</div>
+                                </div>
+                            `;
+                        }).join('<span class="stack-arrow">&rarr;</span>');
+                    }
+
+                    let ghostHtml = '';
+                    if (step.poppedItem) {
+                        ghostHtml = `
+                            <span class="stack-arrow" style="color:var(--rose);">弹出</span>
+                            <div class="stack-chip is-popped-ghost">
+                                <div class="chip-idx mono" style="color:var(--rose);">下标 ${step.poppedItem.j}</div>
+                                <div class="chip-t mono" style="color:var(--rose);">${step.poppedItem.temp}°</div>
+                            </div>
+                        `;
+                    }
+                    stackWrap.innerHTML = chipsHtml + ghostHtml;
+                }
+            }
+
+            function renderCode(activeLine) {
+                const container = document.getElementById('code-container');
+                if (!container) return;
+                container.innerHTML = PYTHON_CODE_LINES.map((text, idx) => {
+                    const num = idx + 1;
+                    return `
+                        <div class="code-line ${num === activeLine ? 'active' : ''}">
+                            <span class="line-no">${num}</span>
+                            <pre class="code-text">${highlightPython(text)}</pre>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderExplain(step) {
+                const badge = document.getElementById('explain-badge');
+                const lineTag = document.getElementById('explain-line');
+                const title = document.getElementById('explain-title');
+                const desc = document.getElementById('explain-desc');
+                const condBox = document.getElementById('condition-box');
+                const formulaBox = document.getElementById('formula-box');
+
+                if (badge) {
+                    badge.className = `explain-badge ${step.badgeClass}`;
+                    badge.textContent = step.badgeLabel;
+                }
+                if (lineTag) lineTag.textContent = `Line ${step.line}`;
+                if (title) title.textContent = step.title;
+                if (desc) desc.innerHTML = step.desc;
+
+                if (condBox) {
+                    if (step.condition) {
+                        condBox.classList.remove('hidden', 'pass', 'fail');
+                        condBox.classList.add(step.condition.passed ? 'pass' : 'fail');
+                        condBox.textContent = step.condition.text;
+                    } else {
+                        condBox.classList.add('hidden');
+                    }
+                }
+
+                if (formulaBox) {
+                    if (step.formula) {
+                        const f = step.formula;
+                        formulaBox.classList.remove('hidden');
+                        formulaBox.classList.add('updated');
+                        formulaBox.innerHTML = `
+                            <div class="formula-main mono">ans[${f.j}] = i - j = ${f.i} - ${f.j} = ${f.diff}</div>
+                            <div>第 ${f.j} 天（${f.prevTemp}°）等待 <strong>${f.diff} 天</strong>后升温至 ${f.curTemp}°</div>
+                        `;
+                    } else {
+                        formulaBox.classList.add('hidden');
+                    }
+                }
+            }
+
+            function renderControls() {
+                const total = state.steps.length;
+                const idx = state.currentIndex;
+                const counter = document.getElementById('step-counter');
+                const slider = document.getElementById('progress-slider');
+                const btnPrev = document.getElementById('btn-prev');
+                const btnNext = document.getElementById('btn-next');
+                const iconPlay = document.getElementById('icon-play');
+                const iconPause = document.getElementById('icon-pause');
+                const textPlay = document.getElementById('text-play');
+
+                if (counter) counter.textContent = `步骤 ${idx + 1} / ${total}`;
+                if (slider) {
+                    slider.max = Math.max(0, total - 1);
+                    slider.value = idx;
+                }
+                if (btnPrev) btnPrev.disabled = idx <= 0;
+                if (btnNext) btnNext.disabled = idx >= total - 1;
+
+                if (iconPlay && iconPause && textPlay) {
+                    if (state.isPlaying) {
+                        iconPlay.classList.add('hidden');
+                        iconPause.classList.remove('hidden');
+                        textPlay.textContent = '暂停';
+                    } else {
+                        iconPlay.classList.remove('hidden');
+                        iconPause.classList.add('hidden');
+                        textPlay.textContent = idx >= total - 1 ? '重新播放' : '自动播放';
+                    }
+                }
+            }
+
+            function renderAll() {
+                const step = state.steps[state.currentIndex];
+                if (!step) return;
+                renderChart(step);
+                renderAnsRow(step);
+                renderVarsAndStack(step);
+                renderCode(step.line);
+                renderExplain(step);
+                renderControls();
+            }
+
+            // ==========================================
+            // 6. 播放控制与输入校验
+            // ==========================================
+            function showError(msg) {
+                const banner = document.getElementById('error-banner');
+                const text = document.getElementById('error-text');
+                if (text) text.textContent = msg;
+                if (banner) banner.classList.remove('hidden');
+            }
+
+            function hideError() {
+                const banner = document.getElementById('error-banner');
+                if (banner) banner.classList.add('hidden');
+            }
+
+            function pausePlay() {
+                if (state.timerId !== null) {
+                    clearInterval(state.timerId);
+                    state.timerId = null;
+                }
+                state.isPlaying = false;
+                renderControls();
+            }
+
+            function startPlay() {
+                pausePlay();
+                if (state.currentIndex >= state.steps.length - 1) {
+                    state.currentIndex = 0;
+                }
+                state.isPlaying = true;
+                renderAll();
+                state.timerId = setInterval(() => {
+                    if (state.currentIndex < state.steps.length - 1) {
+                        state.currentIndex++;
+                        renderAll();
+                    } else {
+                        pausePlay();
+                    }
+                }, state.speedMs);
+            }
+
+            function togglePlay() {
+                if (state.isPlaying) pausePlay();
+                else startPlay();
+            }
+
+            function prevStep() {
+                pausePlay();
+                if (state.currentIndex > 0) {
+                    state.currentIndex--;
+                    renderAll();
+                }
+            }
+
+            function nextStep() {
+                pausePlay();
+                if (state.currentIndex < state.steps.length - 1) {
+                    state.currentIndex++;
+                    renderAll();
+                }
+            }
+
+            function resetAnim() {
+                pausePlay();
+                state.currentIndex = 0;
+                renderAll();
+            }
+
+            function setSpeed(ms) {
+                state.speedMs = ms;
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.classList.toggle('active', Number(btn.getAttribute('data-speed')) === ms);
+                });
+                if (state.isPlaying) startPlay();
+            }
+
+            function loadTemps(arr, presetKey) {
+                pausePlay();
+                hideError();
+                state.temps = arr.slice();
+                state.steps = generateSteps(arr);
+                state.currentIndex = 0;
+
+                const input = document.getElementById('customInput');
+                if (input) input.value = arr.join(', ');
+
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-preset') === presetKey);
+                });
+
+                renderAll();
+            }
+
+            function applyCustomInput() {
+                const input = document.getElementById('customInput');
+                const raw = (input ? input.value : '').trim();
+                const cleaned = raw.replace(/^\[|\]$/g, '').trim();
+                if (!cleaned) {
+                    showError('请输入 1 ~ 15 个整数温度值（范围 1 ~ 150），例如：73, 74, 75, 71, 69, 72, 76, 73');
+                    return;
+                }
+                const parts = cleaned.split(/[,，\s]+/).filter(Boolean);
+                if (parts.length < 1 || parts.length > 15) {
+                    showError('数组长度请保持在 1 ~ 15 之间，方便动画清晰展示。');
+                    return;
+                }
+                try {
+                    const parsed = parts.map(token => {
+                        if (!/^\d+$/.test(token)) {
+                            throw new Error(`发现无效输入 "${token}"，请只输入正整数。`);
+                        }
+                        const val = Number(token);
+                        if (!Number.isSafeInteger(val) || val < 1 || val > 150) {
+                            throw new Error(`温度值 "${token}" 超出范围（支持 1 ~ 150）。`);
+                        }
+                        return val;
+                    });
+                    loadTemps(parsed, parsed.join(','));
+                } catch (err) {
+                    showError(err && err.message ? err.message : '解析输入失败，请检查格式。');
+                }
+            }
+
+            // ==========================================
+            // 7. 初始化与事件绑定
+            // ==========================================
+            function init() {
+                const savedTheme = safeGetStorage('lc_anim_theme', 'light');
+                const params = new URLSearchParams(window.location.search || '');
+                const urlEmbed = params.get('embed') === '1';
+                const urlTheme = params.get('theme');
+
+                state.isRealEmbed = urlEmbed;
+                applyTheme(urlTheme === 'dark' || urlTheme === 'light' ? urlTheme : savedTheme);
+                syncEmbedChrome();
+
+                document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+                    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                });
+
+                document.getElementById('btn-preview-embed').addEventListener('click', () => {
+                    state.isPreviewEmbed = true;
+                    syncEmbedChrome();
+                    showToast('已切换为 Notion /embed 纯净预览');
+                });
+
+                document.getElementById('btn-exit-embed-preview').addEventListener('click', () => {
+                    state.isPreviewEmbed = false;
+                    syncEmbedChrome();
+                });
+
+                document.getElementById('btn-copy-embed').addEventListener('click', () => {
+                    copyText(buildEmbedUrl(), '已复制 Notion /embed 链接');
+                });
+
+                document.getElementById('btn-copy-code').addEventListener('click', () => {
+                    copyText(PYTHON_CODE_LINES.join('\n'), '已复制 Python 源代码');
+                });
+
+                document.getElementById('btn-reset').addEventListener('click', resetAnim);
+                document.getElementById('btn-prev').addEventListener('click', prevStep);
+                document.getElementById('btn-play').addEventListener('click', togglePlay);
+                document.getElementById('btn-next').addEventListener('click', nextStep);
+                document.getElementById('btn-apply').addEventListener('click', applyCustomInput);
+                document.getElementById('error-close').addEventListener('click', hideError);
+
+                document.getElementById('customInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') applyCustomInput();
+                });
+
+                document.getElementById('progress-slider').addEventListener('input', (e) => {
+                    pausePlay();
+                    state.currentIndex = Number(e.target.value) || 0;
+                    renderAll();
+                });
+
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.getAttribute('data-preset');
+                        loadTemps(key.split(',').map(Number), key);
+                    });
+                });
+
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        setSpeed(Number(btn.getAttribute('data-speed')) || 1050);
+                    });
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    const tag = document.activeElement ? document.activeElement.tagName : '';
+                    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+                    if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        nextStep();
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        prevStep();
+                    } else if (e.key === ' ') {
+                        e.preventDefault();
+                        togglePlay();
+                    } else if (e.key === 'r' || e.key === 'R') {
+                        resetAnim();
+                    }
+                });
+
+                let resizeRaf = null;
+                window.addEventListener('resize', () => {
+                    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+                    resizeRaf = requestAnimationFrame(() => renderChart(state.steps[state.currentIndex]));
+                });
+
+                loadTemps(DEFAULT_TEMPS, '73,74,75,71,69,72,76,73');
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
