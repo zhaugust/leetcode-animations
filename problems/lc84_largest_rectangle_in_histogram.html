@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LC 84. 柱状图中最大的矩形 · 交互式算法动画</title>
+    <style>
+        /* ==========================================
+           1. 设计变量与深浅主题（零外部 CDN 依赖）
+           ========================================== */
+        :root,
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-page: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --bg-code: #0f172a;
+            --border-light: #e2e8f0;
+            --border-med: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --bar-default: #cbd5e1;
+            --bar-text: #1e293b;
+            --axis-line: #334155;
+            --grid-line: #e2e8f0;
+            --indigo: #4f46e5;
+            --indigo-hover: #4338ca;
+            --indigo-soft: #eef2ff;
+            --indigo-border: #c7d2fe;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --rose-border: #fecdd3;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --amber-border: #fde68a;
+            --sky: #0284c7;
+            --sky-soft: #f0f9ff;
+            --sky-border: #bae6fd;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* 专为 Notion 深色模式优化的配色 */
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-page: #191919;
+            --bg-header: rgba(25, 25, 25, 0.96);
+            --bg-card: #222222;
+            --bg-subtle: #2a2a2a;
+            --bg-muted: #2f2f2f;
+            --bg-code: #141821;
+            --border-light: #333333;
+            --border-med: #444444;
+            --text-main: #f1f5f9;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --bar-default: #475569;
+            --bar-text: #f8fafc;
+            --axis-line: #64748b;
+            --grid-line: #334155;
+            --indigo: #6366f1;
+            --indigo-hover: #818cf8;
+            --indigo-soft: rgba(99, 102, 241, 0.18);
+            --indigo-border: rgba(129, 140, 248, 0.45);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.16);
+            --rose-border: rgba(251, 113, 133, 0.45);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --emerald-border: rgba(52, 211, 153, 0.45);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --amber-border: rgba(251, 191, 36, 0.45);
+            --sky: #38bdf8;
+            --sky-soft: rgba(14, 165, 233, 0.16);
+            --sky-border: rgba(56, 189, 248, 0.45);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip;
+            min-height: 100vh;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        /* 兜底限制 SVG 尺寸，彻底防止图标异常撑大 */
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .icon-xs { width: 14px; height: 14px; }
+        .icon-sm { width: 16px; height: 16px; }
+        .icon-md { width: 20px; height: 20px; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mono {
+            font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Monaco,
+                Consolas, "Liberation Mono", monospace;
+        }
+
+        /* ==========================================
+           2. 通用按钮、徽章、卡片、Toast
+           ========================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 12px;
+            min-height: 36px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+            user-select: none;
+            text-decoration: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            border-color: var(--border-med);
+            color: var(--text-main);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            min-height: 32px;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-icon {
+            padding: 7px;
+            width: 36px;
+        }
+
+        .btn-primary {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--indigo-hover);
+            border-color: var(--indigo-hover);
+            color: #ffffff;
+        }
+
+        .btn-soft {
+            background: var(--indigo-soft);
+            border-color: var(--indigo-border);
+            color: var(--indigo);
+        }
+
+        .btn-soft:hover:not(:disabled) {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+        }
+
+        .btn-play {
+            min-width: 104px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-body {
+            padding: 14px 16px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .pill-hard { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+        .pill-medium { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+        .pill-ready { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+        .pill-planned { background: var(--bg-muted); color: var(--text-muted); border-color: var(--border-light); }
+        .pill-tag { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+
+        /* 悬浮轻量提示条（替代 alert） */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 100;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        [data-theme="dark"] .toast {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* ==========================================
+           3. 顶部吸顶栏
+           ========================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-header);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .brand-subtitle {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ==========================================
+           4. 题库大厅视图（Library Hub）
+           ========================================== */
+        .main-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* GitHub Pages & Notion /embed 配置面板 */
+        .host-config-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 7px 10px;
+            font-size: 12.5px;
+            border: 1px solid var(--border-med);
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .text-input:focus {
+            border-color: var(--indigo);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .url-preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .url-preview-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+        }
+
+        .url-preview-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .url-preview-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .url-preview-val {
+            font-size: 12px;
+            color: var(--indigo);
+            word-break: break-all;
+            margin-top: 2px;
+        }
+
+        .deploy-steps {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .deploy-steps h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .deploy-steps ol {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 12.5px;
+            color: var(--text-sub);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .deploy-steps code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* 筛选与搜索栏 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .tag-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-chip {
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-chip:hover {
+            border-color: var(--indigo-border);
+            color: var(--indigo);
+        }
+
+        .filter-chip.active {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+        }
+
+        .search-wrap {
+            position: relative;
+            width: 240px;
+            max-width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 7px 10px 7px 32px;
+            font-size: 12.5px;
+            border: 1px solid var(--border-med);
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* 题库卡片网格 */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 14px;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--indigo-border);
+        }
+
+        .problem-card.is-featured {
+            border-color: var(--indigo-border);
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.1);
+        }
+
+        .problem-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .problem-num {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--indigo);
+        }
+
+        .problem-name {
+            margin: 2px 0 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .problem-summary {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .problem-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .problem-actions {
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Notion 嵌入预览提示条 */
+        .embed-preview-banner {
+            background: var(--indigo-soft);
+            border-bottom: 1px solid var(--indigo-border);
+            color: var(--indigo);
+            padding: 7px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* ==========================================
+           5. LC 84 动画工作区样式（保持原风格）
+           ========================================== */
+        .preset-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preset-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 10px;
+        }
+
+        .preset-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .preset-btn:hover {
+            color: var(--text-main);
+        }
+
+        .preset-btn.active {
+            background: var(--bg-card);
+            color: var(--indigo);
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .custom-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .custom-input {
+            width: 142px;
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid var(--border-med);
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: var(--indigo);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .header-row-controls {
+            padding-top: 8px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 180px;
+            max-width: 420px;
+            min-width: 160px;
+        }
+
+        .step-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            white-space: nowrap;
+            min-width: 78px;
+        }
+
+        .progress-slider {
+            width: 100%;
+            height: 6px;
+            accent-color: var(--indigo);
+            cursor: pointer;
+        }
+
+        .speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .speed-group {
+            display: flex;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 9px;
+        }
+
+        .speed-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .speed-btn.active {
+            background: var(--bg-card);
+            color: var(--indigo);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .error-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: var(--rose-soft);
+            border: 1px solid var(--rose-border);
+            color: var(--rose);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .error-close {
+            border: none;
+            background: transparent;
+            color: var(--rose);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            font-size: 14px;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .left-col, .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .chart-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .chart-stage {
+            position: relative;
+            width: 100%;
+            min-width: 300px;
+            padding: 0 4px;
+            user-select: none;
+        }
+
+        .pointer-lane {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 28px;
+            margin-bottom: 4px;
+        }
+
+        .pointer-slot {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .ptr-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            line-height: 1.2;
+            white-space: nowrap;
+            animation: badgePop 0.2s ease;
+        }
+
+        .ptr-i { background: var(--amber); color: #ffffff; }
+        .ptr-j { background: var(--rose); color: #ffffff; }
+        .ptr-left { background: var(--sky); color: #ffffff; }
+
+        @keyframes badgePop {
+            0% { transform: scale(0.75); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .plot-area {
+            position: relative;
+            height: 220px;
+            width: 100%;
+            border-bottom: 2px solid var(--axis-line);
+        }
+
+        .grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed var(--grid-line);
+            pointer-events: none;
+        }
+
+        .grid-label {
+            position: absolute;
+            left: 2px;
+            top: -15px;
+            font-size: 10px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .bars-row {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            width: 100%;
+            height: 100%;
+        }
+
+        .bar-col {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 4px;
+            position: relative;
+        }
+
+        .bar-rect {
+            width: 100%;
+            border-radius: 7px 7px 0 0;
+            background: var(--bar-default);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+            transition: height 0.28s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .bar-rect.zero-bar {
+            height: 6px !important;
+            border-radius: 4px 4px 0 0;
+            background: #94a3b8;
+        }
+
+        .bar-rect.in-stack {
+            background: var(--indigo-soft);
+            border-color: var(--indigo);
+        }
+
+        .bar-rect.is-current {
+            background: var(--amber-soft);
+            border-color: var(--amber);
+        }
+
+        .bar-rect.is-left-bound {
+            background: var(--sky-soft);
+            border-color: var(--sky);
+        }
+
+        .bar-rect.is-popped {
+            background: var(--rose-soft);
+            border-color: var(--rose);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
+        }
+
+        .bar-val {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--bar-text);
+            line-height: 1;
+            padding-top: 6px;
+            pointer-events: none;
+        }
+
+        .bar-val.above {
+            position: absolute;
+            top: -18px;
+            padding-top: 0;
+            color: var(--text-sub);
+        }
+
+        .left-sentinel-pillar {
+            width: 100%;
+            height: 100%;
+            border-right: 1px dashed var(--border-med);
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(148, 163, 184, 0.14),
+                rgba(148, 163, 184, 0.14) 5px,
+                rgba(148, 163, 184, 0.05) 5px,
+                rgba(148, 163, 184, 0.05) 10px
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-muted);
+            writing-mode: vertical-rl;
+            letter-spacing: 2px;
+            border-radius: 6px 0 0 0;
+        }
+
+        .rect-best {
+            position: absolute;
+            bottom: 0;
+            z-index: 3;
+            border: 2px dashed rgba(5, 150, 105, 0.78);
+            background: rgba(16, 185, 129, 0.14);
+            border-radius: 6px 6px 0 0;
+            pointer-events: none;
+            transition: all 0.28s ease;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .rect-best.final-highlight {
+            border-style: solid;
+            border-width: 3px;
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.28);
+            z-index: 5;
+        }
+
+        .rect-best-tag {
+            margin-top: 6px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--emerald);
+            background: var(--bg-card);
+            border: 1px solid var(--emerald-border);
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .rect-active {
+            position: absolute;
+            bottom: 0;
+            z-index: 4;
+            background: rgba(225, 29, 72, 0.24);
+            border: 2.5px solid var(--rose);
+            border-radius: 6px 6px 0 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.22s ease;
+            animation: rectPulse 0.28s ease;
+        }
+
+        .rect-active.is-new-best {
+            background: rgba(5, 150, 105, 0.28);
+            border-color: var(--emerald);
+        }
+
+        @keyframes rectPulse {
+            0% { opacity: 0.3; transform: scaleY(0.92); transform-origin: bottom; }
+            100% { opacity: 1; transform: scaleY(1); transform-origin: bottom; }
+        }
+
+        .rect-label-pill {
+            background: var(--bg-card);
+            color: var(--rose);
+            border: 1.5px solid var(--rose-border);
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+        }
+
+        .rect-active.is-new-best .rect-label-pill {
+            color: var(--emerald);
+            border-color: var(--emerald-border);
+        }
+
+        .boundary-line {
+            position: absolute;
+            top: -8px;
+            bottom: 0;
+            width: 0;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .boundary-left { border-left: 2px dashed var(--sky); }
+        .boundary-right { border-left: 2px dashed var(--amber); }
+
+        .neg-zone {
+            display: flex;
+            width: 100%;
+            height: 38px;
+            align-items: flex-start;
+        }
+
+        .neg-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            justify-content: center;
+            padding: 0 4px;
+            height: 100%;
+        }
+
+        .sentinel-neg-bar {
+            width: 100%;
+            height: 28px;
+            border: 2px dashed var(--border-med);
+            border-top: none;
+            border-radius: 0 0 7px 7px;
+            background: var(--bg-muted);
+            color: var(--text-sub);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .sentinel-neg-bar.active-i {
+            border-color: var(--amber);
+            background: var(--amber-soft);
+            color: var(--amber);
+        }
+
+        .sentinel-neg-bar.active-left {
+            border-color: var(--sky);
+            background: var(--sky-soft);
+            color: var(--sky);
+        }
+
+        .sentinel-neg-bar.pending {
+            opacity: 0.3;
+            border-style: dotted;
+        }
+
+        .index-row {
+            display: flex;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .index-cell {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 2px 0;
+        }
+
+        .index-cell.is-sentinel-idx {
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .vars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .var-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 7px 10px;
+            text-align: center;
+        }
+
+        .var-box.highlight-ans {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .var-box.highlight-pop {
+            background: var(--rose-soft);
+            border-color: var(--rose-border);
+        }
+
+        .var-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .var-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .var-box.highlight-ans .var-value { color: var(--emerald); }
+        .var-box.highlight-pop .var-value { color: var(--rose); }
+
+        .stack-track-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            background: var(--bg-subtle);
+            border: 1px dashed var(--border-med);
+            border-radius: 12px;
+            padding: 10px 12px;
+            overflow-x: auto;
+        }
+
+        .stack-tag {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 4px;
+            border-radius: 6px;
+            background: var(--bg-muted);
+            flex-shrink: 0;
+        }
+
+        .stack-tag-top {
+            background: var(--indigo-soft);
+            color: var(--indigo);
+            border: 1px solid var(--indigo-border);
+        }
+
+        .stack-items {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 58px;
+        }
+
+        .stack-chip {
+            min-width: 58px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--indigo-border);
+            background: var(--bg-card);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .stack-chip.is-sentinel {
+            border-style: dashed;
+            border-color: var(--border-med);
+            background: var(--bg-muted);
+        }
+
+        .stack-chip.is-top {
+            border-color: var(--indigo);
+            background: var(--indigo-soft);
+        }
+
+        .stack-chip.is-pushed { animation: chipIn 0.26s ease; }
+
+        .stack-chip.is-popped-ghost {
+            border-style: dashed;
+            border-color: var(--rose);
+            background: var(--rose-soft);
+            animation: badgePop 0.22s ease;
+        }
+
+        @keyframes chipIn {
+            0% { transform: translateX(14px) scale(0.88); opacity: 0.2; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        .chip-idx { font-size: 12px; font-weight: 700; color: var(--text-main); }
+        .chip-h { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .stack-arrow { color: var(--text-muted); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+        .code-card {
+            background: var(--bg-code);
+            border: 1px solid #1e293b;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .code-filename {
+            margin-left: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover { background: #334155; }
+
+        .code-body {
+            padding: 10px 0;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.75;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 1px 14px 1px 8px;
+            border-left: 4px solid transparent;
+            opacity: 0.78;
+            transition: background 0.18s ease, opacity 0.18s ease;
+        }
+
+        .code-line.active {
+            background: rgba(99, 102, 241, 0.28);
+            border-left-color: #818cf8;
+            opacity: 1;
+        }
+
+        .line-no {
+            width: 28px;
+            text-align: right;
+            padding-right: 12px;
+            color: #64748b;
+            font-size: 12px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .code-line.active .line-no { color: #c7d2fe; font-weight: 700; }
+        .code-text { margin: 0; color: #f1f5f9; white-space: pre; font-family: inherit; }
+
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-builtin { color: #38bdf8; }
+        .tok-def { color: #fbbf24; font-weight: 600; }
+        .tok-num { color: #34d399; }
+
+        .explain-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .badge-init { background: var(--bg-muted); color: var(--text-sub); border-color: var(--border-med); }
+        .badge-sentinel { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+        .badge-loop { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+        .badge-pop { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+        .badge-area { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+        .badge-push { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+        .badge-done { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+
+        .explain-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+        .explain-desc {
+            margin: 8px 0 0;
+            font-size: 13.5px;
+            color: var(--text-sub);
+            line-height: 1.68;
+        }
+
+        .explain-desc code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 12.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        .formula-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            font-size: 13px;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .formula-box.updated {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .formula-main { font-weight: 700; font-size: 13.5px; }
+
+        .condition-box {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-sub);
+        }
+
+        .condition-box.pass { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+        .condition-box.fail { background: var(--sky-soft); border-color: var(--sky-border); color: var(--sky); }
+
+        .shortcut-hint {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        kbd {
+            display: inline-block;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            background: var(--bg-muted);
+            border: 1px solid var(--border-med);
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .tip-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tip-card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--indigo); }
+        .tip-card p { margin: 0; font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
+        .tip-card code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* 弹窗：扩展新题模板指引 */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 560px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+        }
+
+        .modal-code {
+            margin: 10px 0 0;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--bg-code);
+            color: #e2e8f0;
+            font-size: 12px;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        /* ==========================================
+           6. 响应式适配
+           ========================================== */
+        @media (max-width: 1024px) {
+            .workspace-grid,
+            .host-config-grid,
+            .tips-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-inner { padding: 8px 12px; gap: 8px; }
+            .main-container { padding: 12px; }
+            .card-body { padding: 12px; }
+            .form-row { grid-template-columns: minmax(0, 1fr); }
+            .plot-area { height: 190px; }
+            .btn { padding: 6px 10px; font-size: 12px; }
+            .btn-play { min-width: 90px; }
+            .speed-label { display: none; }
+            .code-body { font-size: 12px; }
+            .custom-input { width: 124px; }
+        }
+
+    </style>
+</head>
+<body>
+    <div id="view-lc84">
+        <!-- 仅在「嵌入预览」模式下显示退出条，真实 ?embed=1 嵌入 Notion 时自动隐藏 -->
+        <div id="embed-preview-banner" class="embed-preview-banner hidden">
+            <span>当前为 Notion /embed 纯净嵌入预览效果（已自动隐藏题库导航与底部说明）</span>
+            <button type="button" id="btn-exit-embed-preview" class="btn btn-sm">退出嵌入预览</button>
+        </div>
+
+        <header class="app-header">
+            <div class="header-inner">
+                <!-- 第一行：返回/标题 + 测试用例切换 -->
+                <div class="header-row-top">
+                    <div class="brand">
+                        <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                            <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            <span>题库</span>
+                        </a>
+                        <div class="brand-logo" aria-hidden="true">
+                            <svg class="icon-md" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20v-6h3v6m3 0V8h3v12m3 0v-9h3v9" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="brand-title">84. 柱状图中最大的矩形</h1>
+                            <p class="brand-subtitle">单调递增栈 + 左右哨兵（Python3 同步源码演示）</p>
+                        </div>
+                    </div>
+
+                    <div class="preset-area">
+                        <div class="preset-group" role="group" aria-label="预设测试用例">
+                            <button type="button" class="preset-btn active" data-preset="2,1,5,6,2,3">示例 1</button>
+                            <button type="button" class="preset-btn" data-preset="2,4">示例 2</button>
+                            <button type="button" class="preset-btn" data-preset="4,2,0,3,2,5">含 0 柱子</button>
+                            <button type="button" class="preset-btn" data-preset="1,2,3,4,5">单调递增</button>
+                        </div>
+                        <div class="custom-input-wrap">
+                            <input id="customInput" class="custom-input mono" type="text" value="2, 1, 5, 6, 2, 3"
+                                placeholder="如: 2,1,5,6,2,3" aria-label="自定义柱子高度数组">
+                            <button type="button" id="btn-apply" class="btn btn-primary btn-sm">应用</button>
+                        </div>
+                        <a id="btn-leetcode-link" href="https://leetcode.cn/problems/largest-rectangle-in-histogram/" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="前往力扣原题">
+                            <span>力扣原题</span>
+                            <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3" />
+                            </svg>
+                        </a>
+                        <button type="button" id="btn-preview-embed" class="btn btn-soft btn-sm" title="预览在 Notion /embed 中的纯净显示效果">
+                            嵌入预览
+                        </button>
+                        <button type="button" id="btn-copy-this-embed" class="btn btn-sm" title="复制本题的 Notion /embed 链接">
+                            复制 /embed
+                        </button>
+                        <button type="button" class="btn btn-sm js-theme-toggle" title="切换浅色/深色模式">
+                            <span class="js-theme-label">深色</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 内联错误提示 -->
+                <div id="error-banner" class="error-banner hidden" role="alert">
+                    <span id="error-text"></span>
+                    <button type="button" id="error-close" class="error-close" aria-label="关闭提示">&times;</button>
+                </div>
+
+                <!-- 第二行：吸顶播放控制栏 -->
+                <div class="header-row-controls">
+                    <div class="control-buttons">
+                        <button type="button" id="btn-reset" class="btn btn-icon" title="重置 (R)" aria-label="重置">
+                            <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                        </button>
+                        <button type="button" id="btn-prev" class="btn" title="上一步 (←)">
+                            <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            <span>上一步</span>
+                        </button>
+                        <button type="button" id="btn-play" class="btn btn-primary btn-play" title="自动播放/暂停 (Space)">
+                            <svg id="icon-play" class="icon-sm" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z" />
+                            </svg>
+                            <svg id="icon-pause" class="icon-sm hidden" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                            </svg>
+                            <span id="text-play">自动播放</span>
+                        </button>
+                        <button type="button" id="btn-next" class="btn" title="下一步 (→)">
+                            <span>下一步</span>
+                            <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="progress-wrap">
+                        <span id="step-counter" class="step-counter mono">步骤 0 / 0</span>
+                        <input id="progress-slider" class="progress-slider" type="range" min="0" max="0" value="0" aria-label="动画进度">
+                    </div>
+
+                    <div class="speed-wrap">
+                        <span class="speed-label">速度:</span>
+                        <div class="speed-group" role="group" aria-label="播放速度">
+                            <button type="button" class="speed-btn" data-speed="1650">0.5x</button>
+                            <button type="button" class="speed-btn active" data-speed="1050">1x</button>
+                            <button type="button" class="speed-btn" data-speed="550">2x</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <div class="workspace-grid">
+                <!-- 左栏：柱状图动画 + 单调栈状态 -->
+                <section class="left-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">柱状图与矩形面积扫描</h2>
+                            <div class="legend">
+                                <span class="legend-item"><i class="legend-dot" style="background:#6366f1;"></i>栈内柱子</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#d97706;"></i>当前 i</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#e11d48;"></i>弹出 j</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#0284c7;"></i>左边界 st[-1]</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#059669;"></i>当前最大 ans</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-scroll">
+                                <div id="chart-stage" class="chart-stage"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">单调栈 <span class="mono" style="color:var(--indigo);">st</span> 与实时变量</h2>
+                            <span style="font-size:11.5px;color:var(--text-muted);">栈内存放下标，对应柱高严格递增</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="vars-grid" class="vars-grid"></div>
+                            <div class="stack-track-wrap">
+                                <div class="stack-tag">栈底</div>
+                                <div id="stack-items" class="stack-items"></div>
+                                <div class="stack-tag stack-tag-top">栈顶 st[-1]</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 右栏：原版 Python 代码 + 当前步骤解说 -->
+                <aside class="right-col">
+                    <div class="code-card">
+                        <div class="code-topbar">
+                            <div class="code-dots">
+                                <span class="dot" style="background:#ef4444;"></span>
+                                <span class="dot" style="background:#f59e0b;"></span>
+                                <span class="dot" style="background:#10b981;"></span>
+                                <span class="code-filename mono">solution.py (Python3)</span>
+                            </div>
+                            <button type="button" id="btn-copy-code" class="copy-btn">复制代码</button>
+                        </div>
+                        <div id="code-container" class="code-body mono" aria-label="Python 源代码"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span id="explain-badge" class="explain-badge badge-init">初始化</span>
+                            <span id="explain-line" class="mono" style="font-size:12px;color:var(--text-muted);">Line 3</span>
+                        </div>
+                        <div class="card-body">
+                            <h3 id="explain-title" class="explain-title">准备开始</h3>
+                            <p id="explain-desc" class="explain-desc"></p>
+                            <div id="condition-box" class="condition-box hidden"></div>
+                            <div id="formula-box" class="formula-box hidden"></div>
+                            <div class="shortcut-hint">
+                                <span><kbd>&larr;</kbd> 上一步</span>
+                                <span><kbd>&rarr;</kbd> 下一步</span>
+                                <span><kbd>Space</kbd> 播放/暂停</span>
+                                <span><kbd>R</kbd> 重置</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- 底部 3 个核心理解卡片（真实 ?embed=1 时隐藏以节省高度） -->
+            <section id="lc84-tips" class="tips-grid" aria-label="核心原理解析">
+                <article class="tip-card">
+                    <h3>1. 为什么初始 <code>st = [-1]</code>？</h3>
+                    <p>在下标 <code>-1</code> 放一个虚拟左哨兵：一是不必判空就能写 <code>heights[st[-1]]</code>（配合 <code>len(st) &gt; 1</code>）；二是当最矮的柱子弹出时，公式 <code>i - (-1) - 1</code> 刚好等于宽度 <code>i</code>。</p>
+                </article>
+                <article class="tip-card">
+                    <h3>2. 为什么末尾 <code>heights.append(-1)</code>？</h3>
+                    <p>所有输入柱高都 <code>&gt;= 0</code>，末尾的 <code>-1</code> 比任何柱子都矮。遍历到这里时会触发 <code>while</code> 把栈里剩下的所有真实柱子一次性全部弹空并结算面积，省去循环后的收尾代码。</p>
+                </article>
+                <article class="tip-card">
+                    <h3>3. 为什么 <code>&lt;=</code> 相等也能弹栈？</h3>
+                    <p>如果相邻两根柱子高度相等，虽然先弹出的那根右边界可能被截断（少算了宽度），但后入栈的那根相同高度的柱子向左能延伸到同样的左边界，最终会计算出完整最大宽度，答案绝不会漏掉。</p>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const LC84_CODE_LINES = [
+                { num: 1,  text: 'class Solution:' },
+                { num: 2,  text: '    def largestRectangleArea(self, heights: list[int]) -> int:' },
+                { num: 3,  text: '        st = [-1]' },
+                { num: 4,  text: '        heights.append(-1)' },
+                { num: 5,  text: '        ans = 0' },
+                { num: 6,  text: '        for i, x in enumerate(heights):' },
+                { num: 7,  text: '            while len(st) > 1 and x <= heights[st[-1]]:' },
+                { num: 8,  text: '                j = st.pop()' },
+                { num: 9,  text: '                ans = max(ans, heights[j] * (i - st[-1] - 1))' },
+                { num: 10, text: '            st.append(i)' },
+                { num: 11, text: '        return ans' }
+            ];
+
+            const appState = {
+                view: 'lc84',
+                isRealEmbed: false,
+                isPreviewEmbed: false,
+                theme: 'light',
+                toastTimer: null
+            };
+
+            const lc84State = {
+                rawHeights: [2, 1, 5, 6, 2, 3],
+                steps: [],
+                currentIndex: 0,
+                isPlaying: false,
+                speedMs: 1050,
+                timer: null
+            };
+
+            function safeGetStorage(key, fallback) {
+                try {
+                    const val = window.localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            function safeSetStorage(key, val) {
+                try {
+                    window.localStorage.setItem(key, val);
+                } catch (err) {}
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                if (appState.toastTimer) clearTimeout(appState.toastTimer);
+                appState.toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+            }
+
+            function copyText(text, okMsg) {
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(ok ? (okMsg || '已复制到剪贴板') : '复制受限，请手动选中复制');
+                };
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(() => showToast(okMsg || '已复制到剪贴板'), fallbackCopy);
+                    } else fallbackCopy();
+                } catch (err) { fallbackCopy(); }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function highlightPython(code) {
+                const tokenRegex = /\b(class|def|for|in|while|and|return)\b|\b(enumerate|len|max|list|int|append|pop)\b|\b(Solution|largestRectangleArea)\b|(-1|\b\d+\b)/g;
+                let html = '';
+                let lastIndex = 0;
+                let match;
+                while ((match = tokenRegex.exec(code)) !== null) {
+                    if (match.index > lastIndex) html += escapeHtml(code.slice(lastIndex, match.index));
+                    const safe = escapeHtml(match[0]);
+                    if (match[1]) html += `<span class="tok-kw">${safe}</span>`;
+                    else if (match[2]) html += `<span class="tok-builtin">${safe}</span>`;
+                    else if (match[3]) html += `<span class="tok-def">${safe}</span>`;
+                    else if (match[4]) html += `<span class="tok-num">${safe}</span>`;
+                    else html += safe;
+                    lastIndex = tokenRegex.lastIndex;
+                }
+                if (lastIndex < code.length) html += escapeHtml(code.slice(lastIndex));
+                return html;
+            }
+
+            function getEmbedUrl() {
+                let base;
+                try {
+                    const loc = window.location;
+                    if (loc && /^https?:$/.test(loc.protocol) && loc.hostname) {
+                        base = `${loc.origin}${loc.pathname}`;
+                    }
+                } catch (err) {}
+                if (!base) base = 'https://zhaugust.github.io/leetcode-animations/problems/lc84_largest_rectangle_in_histogram.html';
+                const params = new URLSearchParams();
+                params.set('embed', '1');
+                if (appState.theme === 'dark') params.set('theme', 'dark');
+                return `${base}?${params.toString()}`;
+            }
+
+            function applyTheme(theme) {
+                appState.theme = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', appState.theme);
+                safeSetStorage('lc_anim_theme', appState.theme);
+                document.querySelectorAll('.js-theme-label').forEach(el => {
+                    el.textContent = appState.theme === 'dark' ? '浅色模式' : '深色模式';
+                });
+            }
+
+            function syncEmbedChrome() {
+                const compactEmbed = appState.isRealEmbed || appState.isPreviewEmbed;
+                const backBtn = document.getElementById('btn-back-library');
+                const previewBtn = document.getElementById('btn-preview-embed');
+                const copyEmbedBtn = document.getElementById('btn-copy-this-embed');
+                const tipsSection = document.getElementById('lc84-tips');
+                const previewBanner = document.getElementById('embed-preview-banner');
+                if (backBtn) backBtn.classList.toggle('hidden', compactEmbed);
+                if (previewBtn) previewBtn.classList.toggle('hidden', compactEmbed);
+                if (copyEmbedBtn) copyEmbedBtn.classList.toggle('hidden', appState.isRealEmbed);
+                if (tipsSection) tipsSection.classList.toggle('hidden', compactEmbed);
+                if (previewBanner) previewBanner.classList.toggle('hidden', !(appState.isPreviewEmbed && !appState.isRealEmbed));
+            }
+
+            // ==========================================
+            // 7. LC 84 算法步骤录制与动画渲染
+            // ==========================================
+            function showLc84Error(msg) {
+                const banner = document.getElementById('error-banner');
+                const text = document.getElementById('error-text');
+                if (banner && text) {
+                    text.textContent = msg;
+                    banner.classList.remove('hidden');
+                }
+            }
+
+            function hideLc84Error() {
+                const banner = document.getElementById('error-banner');
+                if (banner) banner.classList.add('hidden');
+            }
+
+            function generateLc84Steps(rawHeights) {
+                const steps = [];
+                const n = rawHeights.length;
+                const heights = rawHeights.slice();
+                const st = [];
+                let ans = 0;
+                let bestRect = null;
+
+                function record(cfg) {
+                    steps.push({
+                        line: cfg.line,
+                        badgeClass: cfg.badgeClass,
+                        badgeLabel: cfg.badgeLabel,
+                        title: cfg.title,
+                        desc: cfg.desc,
+                        heights: heights.slice(),
+                        n: n,
+                        hasSentinelRight: heights.length > n,
+                        stack: st.slice(),
+                        ans: ans,
+                        ansUpdated: Boolean(cfg.ansUpdated),
+                        i: cfg.i !== undefined ? cfg.i : null,
+                        x: cfg.x !== undefined ? cfg.x : null,
+                        j: cfg.j !== undefined ? cfg.j : null,
+                        leftBound: cfg.leftBound !== undefined ? cfg.leftBound : null,
+                        poppedItem: cfg.poppedItem || null,
+                        pushedIdx: cfg.pushedIdx !== undefined ? cfg.pushedIdx : null,
+                        activeRect: cfg.activeRect || null,
+                        bestRect: bestRect ? Object.assign({}, bestRect) : null,
+                        condition: cfg.condition || null,
+                        formula: cfg.formula || null,
+                        isFinal: Boolean(cfg.isFinal)
+                    });
+                }
+
+                st.push(-1);
+                record({
+                    line: 3,
+                    badgeClass: 'badge-sentinel',
+                    badgeLabel: '初始化哨兵',
+                    title: '初始化单调栈 st = [-1]',
+                    desc: '压入左哨兵下标 <code>-1</code>。栈里以后存的是柱子<strong>下标</strong>，且它们对应的高度会保持严格递增。'
+                });
+
+                heights.push(-1);
+                record({
+                    line: 4,
+                    badgeClass: 'badge-sentinel',
+                    badgeLabel: '右哨兵',
+                    title: `末尾追加右哨兵 heights[${n}] = -1`,
+                    desc: `因为所有原始柱高都 <code>>= 0</code>，在下标 <code>${n}</code> 处放一个高度 <code>-1</code> 的极矮柱子，确保遍历结束时栈内所有柱子都会被弹出结算。`
+                });
+
+                record({
+                    line: 5,
+                    badgeClass: 'badge-init',
+                    badgeLabel: '初始化答案',
+                    title: '初始化最大面积 ans = 0',
+                    desc: '后续每次弹栈算出以该柱子为高的最大矩形面积时，都会尝试更新 <code>ans</code>。'
+                });
+
+                for (let i = 0; i < heights.length; i++) {
+                    const x = heights[i];
+                    const isSentinel = i === n;
+
+                    record({
+                        line: 6,
+                        badgeClass: 'badge-loop',
+                        badgeLabel: isSentinel ? '扫描右哨兵' : '循环推进',
+                        title: isSentinel ? `扫描右哨兵：i = ${i}, x = -1` : `向右扫描：i = ${i}, x = ${x}`,
+                        desc: isSentinel
+                            ? '到达末尾右哨兵 <code>x = -1</code>，它将比栈里所有真实柱子都矮，把它们全部弹出清算！'
+                            : `当前考察第 <code>${i}</code> 根柱子，高度 <code>x = ${x}</code>。接下来检查它是否破坏栈的单调递增性。`,
+                        i: i,
+                        x: x
+                    });
+
+                    while (true) {
+                        const topIdx = st[st.length - 1];
+                        const hasReal = st.length > 1;
+                        const topH = hasReal ? heights[topIdx] : null;
+                        const pass = hasReal && x <= topH;
+
+                        if (pass) {
+                            record({
+                                line: 7,
+                                badgeClass: 'badge-pop',
+                                badgeLabel: '条件成立',
+                                title: `x (${x}) <= 栈顶高度 (${topH})，准备弹栈`,
+                                desc: `当前柱子 <code>x = ${x}</code> 不高于栈顶下标 <code>${topIdx}</code> 的高度 <code>${topH}</code>，说明下标 <code>${topIdx}</code> 往右最多只能延伸到 <code>i - 1 = ${i - 1}</code>。`,
+                                i: i,
+                                x: x,
+                                condition: {
+                                    passed: true,
+                                    text: `len(st) = ${st.length} > 1 且 x (${x}) <= heights[${topIdx}] (${topH}) → True（进入循环体）`
+                                }
+                            });
+
+                            const j = st.pop();
+                            const h = heights[j];
+                            const newLeft = st[st.length - 1];
+
+                            record({
+                                line: 8,
+                                badgeClass: 'badge-pop',
+                                badgeLabel: '弹栈',
+                                title: `弹出柱子 j = ${j}（高度 ${h}）`,
+                                desc: `把下标 <code>${j}</code> 从栈顶弹出。弹出后，新的栈顶 <code>st[-1] = ${newLeft}</code> 就是左边第一个严格比 <code>${h}</code> 矮的柱子！`,
+                                i: i,
+                                x: x,
+                                j: j,
+                                leftBound: newLeft,
+                                poppedItem: { j: j, h: h }
+                            });
+
+                            const width = i - newLeft - 1;
+                            const area = h * width;
+                            const prevAns = ans;
+                            const updated = area > ans;
+                            const rectObj = { left: newLeft + 1, right: i - 1, height: h, width: width, area: area };
+
+                            if (updated) {
+                                ans = area;
+                                bestRect = Object.assign({}, rectObj);
+                            }
+
+                            record({
+                                line: 9,
+                                badgeClass: 'badge-area',
+                                badgeLabel: updated ? '更新最大面积' : '计算面积',
+                                title: updated
+                                    ? `新最大面积！${h} × ${width} = ${area}`
+                                    : `算出面积 ${h} × ${width} = ${area}（未超过 ${prevAns}）`,
+                                desc: `以弹出柱子 <code>j = ${j}</code>（高 <code>${h}</code>）为矩形高：左边界是 <code>st[-1] = ${newLeft}</code>，右边界是 <code>i = ${i}</code>，中间夹住的下标范围为 <code>[${newLeft + 1} .. ${i - 1}]</code>。`,
+                                i: i,
+                                x: x,
+                                j: j,
+                                leftBound: newLeft,
+                                poppedItem: { j: j, h: h },
+                                activeRect: Object.assign({ isNewBest: updated }, rectObj),
+                                ansUpdated: updated,
+                                formula: { h, i, leftBound: newLeft, width, area, prevAns, newAns: ans, updated }
+                            });
+                        } else {
+                            const reason = !hasReal
+                                ? `len(st) = ${st.length}（只剩左哨兵 -1，无法弹栈）`
+                                : `x (${x}) > heights[${topIdx}] (${topH})`;
+                            record({
+                                line: 7,
+                                badgeClass: 'badge-push',
+                                badgeLabel: '停止弹栈',
+                                title: !hasReal ? '栈中只剩哨兵 -1，退出 while' : `x (${x}) > 栈顶高度 (${topH})，保持递增`,
+                                desc: !hasReal
+                                    ? '左侧没有更高或等高的柱子了，结束 <code>while</code>，准备把当前下标压入栈中。'
+                                    : `当前柱高 <code>${x}</code> 严格大于栈顶柱高 <code>${topH}</code>，单调递增性质未被破坏，退出 <code>while</code>。`,
+                                i: i,
+                                x: x,
+                                condition: { passed: false, text: `${reason} → False（退出循环）` }
+                            });
+                            break;
+                        }
+                    }
+
+                    st.push(i);
+                    record({
+                        line: 10,
+                        badgeClass: 'badge-push',
+                        badgeLabel: '压栈',
+                        title: `将下标 i = ${i} 压入单调栈`,
+                        desc: isSentinel
+                            ? `右哨兵 <code>${i}</code>（高度 <code>-1</code>）压栈后，循环全部完成。`
+                            : `下标 <code>${i}</code>（高度 <code>${x}</code>）入栈。此时栈内所有真实柱子高度保持<strong>严格递增</strong>。`,
+                        i: i,
+                        x: x,
+                        pushedIdx: i
+                    });
+                }
+
+                record({
+                    line: 11,
+                    badgeClass: 'badge-done',
+                    badgeLabel: '执行完毕',
+                    title: `返回最终最大矩形面积：ans = ${ans}`,
+                    desc: bestRect
+                        ? `遍历结束！最大矩形由下标 <code>${bestRect.left} .. ${bestRect.right}</code> 组成，高度 <code>${bestRect.height}</code>，宽度 <code>${bestRect.width}</code>，面积为 <strong>${ans}</strong>。`
+                        : '遍历结束！所有柱子高度均为 <code>0</code>，最大矩形面积为 <strong>0</strong>。',
+                    isFinal: true
+                });
+
+                return steps;
+            }
+
+            function renderLc84Chart(step) {
+                const stage = document.getElementById('chart-stage');
+                if (!stage) return;
+
+                const n = step.n;
+                const totalCols = n + 2;
+                const maxH = Math.max(1, ...step.heights.slice(0, n));
+
+                let pointerHtml = '<div class="pointer-lane">';
+                for (let col = -1; col <= n; col++) {
+                    const badges = [];
+                    if (step.leftBound === col) badges.push('<span class="ptr-badge ptr-left">st[-1]</span>');
+                    if (step.j === col) badges.push('<span class="ptr-badge ptr-j">j</span>');
+                    if (step.i === col) badges.push('<span class="ptr-badge ptr-i">i</span>');
+                    pointerHtml += `<div class="pointer-slot">${badges.join('')}</div>`;
+                }
+                pointerHtml += '</div>';
+
+                const midVal = Math.round(maxH / 2);
+                const gridHtml = `
+                    <div class="grid-line" style="bottom: 100%;"><span class="grid-label mono">${maxH}</span></div>
+                    <div class="grid-line" style="bottom: 50%;"><span class="grid-label mono">${midVal}</span></div>
+                `;
+
+                let bestRectHtml = '';
+                if (step.bestRect && step.bestRect.area > 0) {
+                    const br = step.bestRect;
+                    const show = step.isFinal || !step.activeRect || step.activeRect.area !== br.area || step.activeRect.left !== br.left;
+                    if (show) {
+                        const leftPct = ((br.left + 1) / totalCols) * 100;
+                        const widthPct = ((br.right - br.left + 1) / totalCols) * 100;
+                        const heightPct = (br.height / maxH) * 100;
+                        bestRectHtml = `
+                            <div class="rect-best ${step.isFinal ? 'final-highlight' : ''}"
+                                 style="left: calc(${leftPct}% + 4px); width: calc(${widthPct}% - 8px); height: ${heightPct}%;">
+                                <span class="rect-best-tag">${step.isFinal ? '最大面积 = ' : 'ans = '}${br.area}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                let activeRectHtml = '';
+                if (step.activeRect) {
+                    const ar = step.activeRect;
+                    const leftPct = ((ar.left + 1) / totalCols) * 100;
+                    const widthPct = ((ar.right - ar.left + 1) / totalCols) * 100;
+                    const heightCss = ar.height === 0 ? '4px' : `${(ar.height / maxH) * 100}%`;
+                    const labelText = `${ar.height} × ${ar.width} = ${ar.area}${ar.isNewBest ? ' ★' : ''}`;
+                    activeRectHtml = `
+                        <div class="rect-active ${ar.isNewBest ? 'is-new-best' : ''}"
+                             style="left: calc(${leftPct}% + 4px); width: calc(${widthPct}% - 8px); height: ${heightCss};">
+                            <span class="rect-label-pill mono" style="${ar.height === 0 ? 'transform: translateY(-20px);' : ''}">${labelText}</span>
+                        </div>
+                    `;
+                }
+
+                let boundsHtml = '';
+                if (step.leftBound !== null && step.i !== null) {
+                    const leftEdgePct = ((step.leftBound + 2) / totalCols) * 100;
+                    const rightEdgePct = ((step.i + 1) / totalCols) * 100;
+                    boundsHtml = `
+                        <div class="boundary-line boundary-left" style="left: ${leftEdgePct}%;"></div>
+                        <div class="boundary-line boundary-right" style="left: ${rightEdgePct}%;"></div>
+                    `;
+                }
+
+                let barsHtml = '<div class="bars-row">';
+                for (let col = -1; col <= n; col++) {
+                    if (col === -1) {
+                        barsHtml += `<div class="bar-col"><div class="left-sentinel-pillar">哨兵</div></div>`;
+                        continue;
+                    }
+                    if (col === n) {
+                        barsHtml += `<div class="bar-col"></div>`;
+                        continue;
+                    }
+                    const h = step.heights[col];
+                    const hPct = h === 0 ? 0 : (h / maxH) * 100;
+                    const classes = ['bar-rect'];
+                    if (h === 0) classes.push('zero-bar');
+                    if (step.j === col) classes.push('is-popped');
+                    else if (step.i === col) classes.push('is-current');
+                    else if (step.leftBound === col) classes.push('is-left-bound');
+                    else if (step.stack.indexOf(col) !== -1) classes.push('in-stack');
+
+                    const putAbove = hPct < 22;
+                    barsHtml += `
+                        <div class="bar-col">
+                            <div class="${classes.join(' ')}" style="height: ${hPct}%;">
+                                <span class="bar-val mono ${putAbove ? 'above' : ''}">${h}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                barsHtml += '</div>';
+
+                let negHtml = '<div class="neg-zone">';
+                for (let col = -1; col <= n; col++) {
+                    if (col === -1) {
+                        const cls = ['sentinel-neg-bar'];
+                        if (step.leftBound === -1) cls.push('active-left');
+                        negHtml += `<div class="neg-col"><div class="${cls.join(' ')} mono">-1</div></div>`;
+                    } else if (col === n) {
+                        const cls = ['sentinel-neg-bar'];
+                        if (!step.hasSentinelRight) cls.push('pending');
+                        else if (step.i === n) cls.push('active-i');
+                        negHtml += `<div class="neg-col"><div class="${cls.join(' ')} mono">${step.hasSentinelRight ? '-1' : '待追加'}</div></div>`;
+                    } else {
+                        negHtml += `<div class="neg-col"></div>`;
+                    }
+                }
+                negHtml += '</div>';
+
+                let idxHtml = '<div class="index-row">';
+                for (let col = -1; col <= n; col++) {
+                    const isSen = col === -1 || col === n;
+                    idxHtml += `<div class="index-cell mono ${isSen ? 'is-sentinel-idx' : ''}">${col}</div>`;
+                }
+                idxHtml += '</div>';
+
+                stage.innerHTML =
+                    pointerHtml +
+                    `<div class="plot-area">${gridHtml}${bestRectHtml}${activeRectHtml}${boundsHtml}${barsHtml}</div>` +
+                    negHtml +
+                    idxHtml;
+            }
+
+            function renderLc84VarsAndStack(step) {
+                const varsGrid = document.getElementById('vars-grid');
+                if (varsGrid) {
+                    const topIdx = step.stack.length ? step.stack[step.stack.length - 1] : null;
+                    const widthVal = step.formula ? step.formula.width : '-';
+                    const areaVal = step.formula ? step.formula.area : '-';
+
+                    varsGrid.innerHTML = `
+                        <div class="var-box">
+                            <div class="var-name mono">i</div>
+                            <div class="var-value mono">${step.i !== null ? step.i : '-'}</div>
+                        </div>
+                        <div class="var-box">
+                            <div class="var-name mono">x = h[i]</div>
+                            <div class="var-value mono">${step.x !== null ? step.x : '-'}</div>
+                        </div>
+                        <div class="var-box ${step.j !== null ? 'highlight-pop' : ''}">
+                            <div class="var-name mono">弹出 j</div>
+                            <div class="var-value mono">${step.j !== null ? step.j : '-'}</div>
+                        </div>
+                        <div class="var-box">
+                            <div class="var-name mono">st[-1]</div>
+                            <div class="var-value mono">${topIdx !== null ? topIdx : '-'}</div>
+                        </div>
+                        <div class="var-box">
+                            <div class="var-name mono">宽度 w</div>
+                            <div class="var-value mono">${widthVal}</div>
+                        </div>
+                        <div class="var-box ${step.ansUpdated || step.isFinal ? 'highlight-ans' : ''}">
+                            <div class="var-name mono">ans${areaVal !== '-' ? ` (本次 ${areaVal})` : ''}</div>
+                            <div class="var-value mono">${step.ans}</div>
+                        </div>
+                    `;
+                }
+
+                const stackWrap = document.getElementById('stack-items');
+                if (stackWrap) {
+                    const chips = step.stack.map((idx, pos) => {
+                        const isSentinel = idx === -1;
+                        const isTop = pos === step.stack.length - 1;
+                        const isPushed = step.pushedIdx === idx && isTop;
+                        const hText = isSentinel ? '哨兵' : `h = ${step.heights[idx]}`;
+                        const cls = ['stack-chip'];
+                        if (isSentinel) cls.push('is-sentinel');
+                        if (isTop) cls.push('is-top');
+                        if (isPushed) cls.push('is-pushed');
+
+                        return `
+                            <div class="${cls.join(' ')}">
+                                <div class="chip-idx mono">${idx}</div>
+                                <div class="chip-h mono">${hText}</div>
+                            </div>
+                        `;
+                    }).join('<span class="stack-arrow">&rarr;</span>');
+
+                    let ghostHtml = '';
+                    if (step.poppedItem) {
+                        ghostHtml = `
+                            <span class="stack-arrow" style="color:var(--rose);">弹出</span>
+                            <div class="stack-chip is-popped-ghost">
+                                <div class="chip-idx mono" style="color:var(--rose);">j=${step.poppedItem.j}</div>
+                                <div class="chip-h mono" style="color:var(--rose);">h = ${step.poppedItem.h}</div>
+                            </div>
+                        `;
+                    }
+                    stackWrap.innerHTML = chips + ghostHtml;
+                }
+            }
+
+            function renderLc84Code(activeLine) {
+                const container = document.getElementById('code-container');
+                if (!container) return;
+                container.innerHTML = LC84_CODE_LINES.map(line => `
+                    <div class="code-line ${line.num === activeLine ? 'active' : ''}">
+                        <span class="line-no">${line.num}</span>
+                        <pre class="code-text">${highlightPython(line.text)}</pre>
+                    </div>
+                `).join('');
+            }
+
+            function renderLc84Explain(step) {
+                const badge = document.getElementById('explain-badge');
+                const lineTag = document.getElementById('explain-line');
+                const title = document.getElementById('explain-title');
+                const desc = document.getElementById('explain-desc');
+                const condBox = document.getElementById('condition-box');
+                const formulaBox = document.getElementById('formula-box');
+
+                if (badge) {
+                    badge.className = `explain-badge ${step.badgeClass}`;
+                    badge.textContent = step.badgeLabel;
+                }
+                if (lineTag) lineTag.textContent = `Line ${step.line}`;
+                if (title) title.textContent = step.title;
+                if (desc) desc.innerHTML = step.desc;
+
+                if (condBox) {
+                    if (step.condition) {
+                        condBox.classList.remove('hidden', 'pass', 'fail');
+                        condBox.classList.add(step.condition.passed ? 'pass' : 'fail');
+                        condBox.textContent = step.condition.text;
+                    } else {
+                        condBox.classList.add('hidden');
+                    }
+                }
+
+                if (formulaBox) {
+                    if (step.formula) {
+                        const f = step.formula;
+                        formulaBox.classList.remove('hidden', 'updated');
+                        if (f.updated) formulaBox.classList.add('updated');
+                        formulaBox.innerHTML = `
+                            <div class="formula-main mono">heights[${step.j}] * (${f.i} - (${f.leftBound}) - 1) = ${f.h} * ${f.width} = ${f.area}</div>
+                            <div>${f.updated
+                                ? `大于旧值 ${f.prevAns}，更新 <strong>ans = ${f.newAns}</strong>`
+                                : `未超过当前最大值 ${f.prevAns}，ans 保持 <strong>${f.newAns}</strong>`
+                            }</div>
+                        `;
+                    } else {
+                        formulaBox.classList.add('hidden');
+                    }
+                }
+            }
+
+            function renderLc84Controls() {
+                const total = lc84State.steps.length;
+                const idx = lc84State.currentIndex;
+                const counter = document.getElementById('step-counter');
+                const slider = document.getElementById('progress-slider');
+                const btnPrev = document.getElementById('btn-prev');
+                const btnNext = document.getElementById('btn-next');
+                const iconPlay = document.getElementById('icon-play');
+                const iconPause = document.getElementById('icon-pause');
+                const textPlay = document.getElementById('text-play');
+
+                if (counter) counter.textContent = `步骤 ${idx + 1} / ${total}`;
+                if (slider) {
+                    slider.max = Math.max(0, total - 1);
+                    slider.value = idx;
+                }
+                if (btnPrev) btnPrev.disabled = idx <= 0;
+                if (btnNext) btnNext.disabled = idx >= total - 1;
+
+                if (iconPlay && iconPause && textPlay) {
+                    if (lc84State.isPlaying) {
+                        iconPlay.classList.add('hidden');
+                        iconPause.classList.remove('hidden');
+                        textPlay.textContent = '暂停';
+                    } else {
+                        iconPlay.classList.remove('hidden');
+                        iconPause.classList.add('hidden');
+                        textPlay.textContent = idx >= total - 1 ? '重新播放' : '自动播放';
+                    }
+                }
+            }
+
+            function renderLc84All() {
+                const step = lc84State.steps[lc84State.currentIndex];
+                if (!step) return;
+                renderLc84Chart(step);
+                renderLc84VarsAndStack(step);
+                renderLc84Code(step.line);
+                renderLc84Explain(step);
+                renderLc84Controls();
+            }
+
+            function pauseLc84() {
+                lc84State.isPlaying = false;
+                if (lc84State.timer !== null) {
+                    clearInterval(lc84State.timer);
+                    lc84State.timer = null;
+                }
+                renderLc84Controls();
+            }
+
+            function startLc84Play() {
+                if (lc84State.currentIndex >= lc84State.steps.length - 1) {
+                    lc84State.currentIndex = 0;
+                }
+                lc84State.isPlaying = true;
+                if (lc84State.timer !== null) clearInterval(lc84State.timer);
+                lc84State.timer = setInterval(() => {
+                    if (lc84State.currentIndex < lc84State.steps.length - 1) {
+                        lc84State.currentIndex++;
+                        renderLc84All();
+                    } else {
+                        pauseLc84();
+                    }
+                }, lc84State.speedMs);
+                renderLc84All();
+            }
+
+            function toggleLc84Play() {
+                if (lc84State.isPlaying) pauseLc84();
+                else startLc84Play();
+            }
+
+            function nextLc84Step() {
+                pauseLc84();
+                if (lc84State.currentIndex < lc84State.steps.length - 1) {
+                    lc84State.currentIndex++;
+                    renderLc84All();
+                }
+            }
+
+            function prevLc84Step() {
+                pauseLc84();
+                if (lc84State.currentIndex > 0) {
+                    lc84State.currentIndex--;
+                    renderLc84All();
+                }
+            }
+
+            function resetLc84() {
+                pauseLc84();
+                lc84State.currentIndex = 0;
+                renderLc84All();
+            }
+
+            function setLc84Speed(ms) {
+                lc84State.speedMs = ms;
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.classList.toggle('active', Number(btn.getAttribute('data-speed')) === ms);
+                });
+                if (lc84State.isPlaying) startLc84Play();
+            }
+
+            function loadLc84Heights(arr, presetKey) {
+                pauseLc84();
+                hideLc84Error();
+                lc84State.rawHeights = arr.slice();
+                lc84State.steps = generateLc84Steps(arr);
+                lc84State.currentIndex = 0;
+
+                const input = document.getElementById('customInput');
+                if (input) input.value = arr.join(', ');
+
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-preset') === presetKey);
+                });
+
+                renderLc84All();
+            }
+
+            function applyLc84CustomInput() {
+                try {
+                    const input = document.getElementById('customInput');
+                    const raw = (input ? input.value : '').trim();
+                    const cleaned = raw.replace(/^\[|\]$/g, '').trim();
+                    if (!cleaned) {
+                        showLc84Error('请输入非负整数数组，例如：2, 1, 5, 6, 2, 3');
+                        return;
+                    }
+                    const parts = cleaned.split(/[,，\s]+/).filter(Boolean);
+                    if (parts.length === 0 || parts.length > 15) {
+                        showLc84Error('数组长度请保持在 1 ~ 15 之间，方便动画清晰展示。');
+                        return;
+                    }
+                    const parsed = parts.map(token => {
+                        if (!/^\d+$/.test(token)) {
+                            throw new Error(`发现无效输入 "${token}"，请只输入非负整数。`);
+                        }
+                        const val = Number(token);
+                        if (!Number.isSafeInteger(val) || val > 999) {
+                            throw new Error(`高度值 "${token}" 超出范围（支持 0 ~ 999）。`);
+                        }
+                        return val;
+                    });
+                    loadLc84Heights(parsed, parsed.join(','));
+                } catch (err) {
+                    showLc84Error(err && err.message ? err.message : '解析输入失败，请检查格式。');
+                }
+            }
+
+
+            function init() {
+                try {
+                    const params = new URLSearchParams(window.location.search || '');
+                    appState.isRealEmbed = params.get('embed') === '1';
+                    const urlTheme = params.get('theme');
+                    const savedTheme = safeGetStorage('lc_anim_theme', 'light');
+                    applyTheme(urlTheme === 'dark' || urlTheme === 'light' ? urlTheme : savedTheme);
+                    syncEmbedChrome();
+
+                    document.querySelectorAll('.js-theme-toggle').forEach(btn => {
+                        btn.addEventListener('click', () => applyTheme(appState.theme === 'dark' ? 'light' : 'dark'));
+                    });
+                    document.getElementById('btn-preview-embed').addEventListener('click', () => {
+                        appState.isPreviewEmbed = true;
+                        syncEmbedChrome();
+                        showToast('已切换为 Notion /embed 纯净预览');
+                    });
+                    document.getElementById('btn-exit-embed-preview').addEventListener('click', () => {
+                        appState.isPreviewEmbed = false;
+                        syncEmbedChrome();
+                    });
+                    document.getElementById('btn-copy-this-embed').addEventListener('click', () => {
+                        copyText(getEmbedUrl(), '已复制 LC 84 纯净 /embed 链接');
+                    });
+                    document.getElementById('btn-reset').addEventListener('click', resetLc84);
+                    document.getElementById('btn-prev').addEventListener('click', prevLc84Step);
+                    document.getElementById('btn-play').addEventListener('click', toggleLc84Play);
+                    document.getElementById('btn-next').addEventListener('click', nextLc84Step);
+                    document.getElementById('btn-apply').addEventListener('click', applyLc84CustomInput);
+                    document.getElementById('error-close').addEventListener('click', hideLc84Error);
+                    document.getElementById('btn-copy-code').addEventListener('click', () => {
+                        copyText(LC84_CODE_LINES.map(l => l.text).join('\n'), '已复制 Python 源代码');
+                    });
+                    document.getElementById('customInput').addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') applyLc84CustomInput();
+                    });
+                    document.getElementById('progress-slider').addEventListener('input', (e) => {
+                        pauseLc84();
+                        lc84State.currentIndex = Number(e.target.value) || 0;
+                        renderLc84All();
+                    });
+                    document.querySelectorAll('.preset-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const key = btn.getAttribute('data-preset');
+                            loadLc84Heights(key.split(',').map(Number), key);
+                        });
+                    });
+                    document.querySelectorAll('.speed-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            setLc84Speed(Number(btn.getAttribute('data-speed')) || 1050);
+                        });
+                    });
+                    document.addEventListener('keydown', (e) => {
+                        const tag = document.activeElement ? document.activeElement.tagName : '';
+                        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                        if (e.key === 'ArrowRight') { e.preventDefault(); nextLc84Step(); }
+                        else if (e.key === 'ArrowLeft') { e.preventDefault(); prevLc84Step(); }
+                        else if (e.key === ' ') { e.preventDefault(); toggleLc84Play(); }
+                        else if (e.key === 'r' || e.key === 'R') { resetLc84(); }
+                    });
+
+                    loadLc84Heights([2, 1, 5, 6, 2, 3], '2,1,5,6,2,3');
+                } catch (err) {
+                    showToast('初始化遇到问题：' + (err && err.message ? err.message : '未知错误'));
+                }
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+    </script>
+</body>
+</html>

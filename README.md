@@ -79,5 +79,5 @@ python -m http.server 8000
 
 ## 文件结构
 
-- `index.html`：题库首页（支持专题筛选、难度筛选、实时搜索）及内置 LC 84 动画
-- `problems/lc*.html`：其余 99 道题的独立交互动画页面
+- `index.html`：题库首页（支持专题筛选、难度筛选、实时搜索）
+- `problems/lc*.html`：全部 100 道题的独立交互动画页面
