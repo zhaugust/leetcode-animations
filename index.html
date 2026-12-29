@@ -2818,6 +2818,12 @@
                                 placeholder="如: 2,1,5,6,2,3" aria-label="自定义柱子高度数组">
                             <button type="button" id="btn-apply" class="btn btn-primary btn-sm">应用</button>
                         </div>
+                        <a id="btn-leetcode-link" href="https://leetcode.cn/problems/largest-rectangle-in-histogram/" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="前往力扣原题">
+                            <span>力扣原题</span>
+                            <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3" />
+                            </svg>
+                        </a>
                         <button type="button" id="btn-preview-embed" class="btn btn-soft btn-sm" title="预览在 Notion /embed 中的纯净显示效果">
                             嵌入预览
                         </button>
@@ -3082,7 +3088,8 @@
                         "pattern": "histogram",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "维护单调递增栈与左右 -1 哨兵，在弹栈瞬间同步确定左右边界并计算最大矩形面积。"
+                        "summary": "维护单调递增栈与左右 -1 哨兵，在弹栈瞬间同步确定左右边界并计算最大矩形面积。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/largest-rectangle-in-histogram/"
             },
             {
                         "id": "1",
@@ -3104,7 +3111,8 @@
                         "pattern": "hash",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "遍历数组时用哈希表记录已访问的数值与下标，边查边存以 O(n) 找出和为 target 的两个下标。"
+                        "summary": "遍历数组时用哈希表记录已访问的数值与下标，边查边存以 O(n) 找出和为 target 的两个下标。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/two-sum/"
             },
             {
                         "id": "49",
@@ -3126,7 +3134,8 @@
                         "pattern": "hash",
                         "timeComplexity": "O(n·k log k)",
                         "spaceComplexity": "O(n·k)",
-                        "summary": "把每个字符串按字符排序后的结果作为哈希表键，字母异位词会映射到同一桶中，一次遍历完成分组。"
+                        "summary": "把每个字符串按字符排序后的结果作为哈希表键，字母异位词会映射到同一桶中，一次遍历完成分组。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/group-anagrams/"
             },
             {
                         "id": "128",
@@ -3146,7 +3155,8 @@
                         "pattern": "hash",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "将数组去重放入集合 st，只对满足 x-1 不在集合中的起点 x 向右连续探测，避免重复枚举并带半数剪枝。"
+                        "summary": "将数组去重放入集合 st，只对满足 x-1 不在集合中的起点 x 向右连续探测，避免重复枚举并带半数剪枝。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/longest-consecutive-sequence/"
             },
             {
                         "id": "11",
@@ -3167,7 +3177,8 @@
                         "pattern": "container",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "左右指针相向收缩，每次移动较短的垂线，直观验证容量变化与贪心正确性。"
+                        "summary": "左右指针相向收缩，每次移动较短的垂线，直观验证容量变化与贪心正确性。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/container-with-most-water/"
             },
             {
                         "id": "15",
@@ -3189,7 +3200,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n²)",
                         "spaceComplexity": "O(1)",
-                        "summary": "排序后固定 i，用双指针 j/k 在 [i+1, n-1] 相向逼近和为 0 的组合，配合上下界剪枝与相邻去重避免重复三元组。"
+                        "summary": "排序后固定 i，用双指针 j/k 在 [i+1, n-1] 相向逼近和为 0 的组合，配合上下界剪枝与相邻去重避免重复三元组。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/3sum/"
             },
             {
                         "id": "42",
@@ -3210,7 +3222,8 @@
                         "pattern": "rain",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "按列（相向双指针 + 前后缀最大值）动态累加每个凹槽的积水体积。"
+                        "summary": "按列（相向双指针 + 前后缀最大值）动态累加每个凹槽的积水体积。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/trapping-rain-water/"
             },
             {
                         "id": "283",
@@ -3232,7 +3245,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "维护慢指针 i0 指向下一个非零元素应落位的位置，快指针 i 扫描到非零值即与 i0 原地交换并推进 i0。"
+                        "summary": "维护慢指针 i0 指向下一个非零元素应落位的位置，快指针 i 扫描到非零值即与 i0 原地交换并推进 i0。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/move-zeroes/"
             },
             {
                         "id": "3",
@@ -3253,7 +3267,8 @@
                         "pattern": "window",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(|Σ|)",
-                        "summary": "动态扩展右边界并用 Counter 统计字符频次，出现重复时平滑收缩左边界。"
+                        "summary": "动态扩展右边界并用 Counter 统计字符频次，出现重复时平滑收缩左边界。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/"
             },
             {
                         "id": "438",
@@ -3275,7 +3290,8 @@
                         "pattern": "window",
                         "timeComplexity": "O(|s| + |p|)",
                         "spaceComplexity": "O(|Σ|)",
-                        "summary": "维护目标串 p 的字符频次 cnt，右指针进窗减 1，若 cnt[c] < 0 则持续右移左指针补账，窗口长度等于 len(p) 时记录答案。"
+                        "summary": "维护目标串 p 的字符频次 cnt，右指针进窗减 1，若 cnt[c] < 0 则持续右移左指针补账，窗口长度等于 len(p) 时记录答案。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/find-all-anagrams-in-a-string/"
             },
             {
                         "id": "76",
@@ -3297,7 +3313,8 @@
                         "pattern": "window",
                         "timeComplexity": "O(|s| + |t|)",
                         "spaceComplexity": "O(|Σ|)",
-                        "summary": "用 cnt 记录还需匹配的字符次数、less 记录仍欠缺的字符种类数；less == 0 时窗口已涵盖 t，持续左缩并更新最短区间。"
+                        "summary": "用 cnt 记录还需匹配的字符次数、less 记录仍欠缺的字符种类数；less == 0 时窗口已涵盖 t，持续左缩并更新最短区间。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/minimum-window-substring/"
             },
             {
                         "id": "239",
@@ -3319,7 +3336,8 @@
                         "pattern": "window",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(k)",
-                        "summary": "队列 q 保存下标且对应元素严格递减：新元素入队前弹出队尾所有 ≤ x 的无效候选，队头滑出窗口即弹出，队头始终是当前最大值。"
+                        "summary": "队列 q 保存下标且对应元素严格递减：新元素入队前弹出队尾所有 ≤ x 的无效候选，队头滑出窗口即弹出，队头始终是当前最大值。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/sliding-window-maximum/"
             },
             {
                         "id": "560",
@@ -3341,7 +3359,8 @@
                         "pattern": "hash",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "维护当前前缀和 s 及各前缀和出现次数 cnt：每次先将旧 s 写入 cnt（自然纳入空前缀 0），再累加 s += x 并加上 cnt[s - k]。"
+                        "summary": "维护当前前缀和 s 及各前缀和出现次数 cnt：每次先将旧 s 写入 cnt（自然纳入空前缀 0），再累加 s += x 并加上 cnt[s - k]。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/subarray-sum-equals-k/"
             },
             {
                         "id": "41",
@@ -3362,7 +3381,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "把数组本身当作哈希表：通过原地交换让每个在 [1, n] 内的数 x 落到座位 x - 1，再一次扫描找首个不匹配位置。"
+                        "summary": "把数组本身当作哈希表：通过原地交换让每个在 [1, n] 内的数 x 落到座位 x - 1，再一次扫描找首个不匹配位置。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/first-missing-positive/"
             },
             {
                         "id": "53",
@@ -3384,7 +3404,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "任意子数组和等于两个前缀和之差 pre_sum - min_pre_sum；一边遍历一边维护历史最小前缀和，即可 O(n) 求最大子数组和。"
+                        "summary": "任意子数组和等于两个前缀和之差 pre_sum - min_pre_sum；一边遍历一边维护历史最小前缀和，即可 O(n) 求最大子数组和。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/maximum-subarray/"
             },
             {
                         "id": "56",
@@ -3405,7 +3426,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n log n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "先按区间左端点升序排序，再顺序扫描：若当前区间左端 ≤ ans 末区间右端则合并扩展右端，否则开启新区间。"
+                        "summary": "先按区间左端点升序排序，再顺序扫描：若当前区间左端 ≤ ans 末区间右端则合并扩展右端，否则开启新区间。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/merge-intervals/"
             },
             {
                         "id": "189",
@@ -3427,7 +3449,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "先对 k 取模去掉多余圈数，再依次反转「整个数组」「前 k 个元素」「后 n-k 个元素」，以 O(n) 时间 O(1) 空间完成原地轮转。"
+                        "summary": "先对 k 取模去掉多余圈数，再依次反转「整个数组」「前 k 个元素」「后 n-k 个元素」，以 O(n) 时间 O(1) 空间完成原地轮转。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/rotate-array/"
             },
             {
                         "id": "238",
@@ -3448,7 +3471,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "第一遍倒序把右侧所有元素的乘积填入 suf[i]；第二遍正序维护左侧乘积 pre，直接乘入 suf[i] 得到除自身外的乘积。"
+                        "summary": "第一遍倒序把右侧所有元素的乘积填入 suf[i]；第二遍正序维护左侧乘积 pre，直接乘入 suf[i] 得到除自身外的乘积。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/product-of-array-except-self/"
             },
             {
                         "id": "48",
@@ -3470,7 +3494,8 @@
                         "pattern": "matrix",
                         "timeComplexity": "O(n²)",
                         "spaceComplexity": "O(1)",
-                        "summary": "顺时针旋转 90° 等价于「沿主对角线转置」+「每行左右翻转」。按行推进：先交换 (i, j) 与 (j, i)（j > i），再反转第 i 行。"
+                        "summary": "顺时针旋转 90° 等价于「沿主对角线转置」+「每行左右翻转」。按行推进：先交换 (i, j) 与 (j, i)（j > i），再反转第 i 行。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/rotate-image/"
             },
             {
                         "id": "54",
@@ -3492,7 +3517,8 @@
                         "pattern": "matrix",
                         "timeComplexity": "O(mn)",
                         "spaceComplexity": "O(1)",
-                        "summary": "定义右下左上四个方向 DIRS，一共走 m×n 步；每访问一格就记入答案并置 None 标记，若下一步出界或已访问就 di = (di + 1) % 4 右转。"
+                        "summary": "定义右下左上四个方向 DIRS，一共走 m×n 步；每访问一格就记入答案并置 None 标记，若下一步出界或已访问就 di = (di + 1) % 4 右转。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/spiral-matrix/"
             },
             {
                         "id": "73",
@@ -3514,7 +3540,8 @@
                         "pattern": "matrix",
                         "timeComplexity": "O(mn)",
                         "spaceComplexity": "O(1)",
-                        "summary": "用布尔变量记录第一行原本是否含 0；从第 1 行起遇 0 就把对应行头 matrix[i][0] 与列头 matrix[0][j] 置 0；再倒序回填置零，最后按需清零第一行。"
+                        "summary": "用布尔变量记录第一行原本是否含 0；从第 1 行起遇 0 就把对应行头 matrix[i][0] 与列头 matrix[0][j] 置 0；再倒序回填置零，最后按需清零第一行。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/set-matrix-zeroes/"
             },
             {
                         "id": "240",
@@ -3535,7 +3562,8 @@
                         "pattern": "matrix",
                         "timeComplexity": "O(m + n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "从右上角 (0, n-1) 出发：小于 target 则排除当前行（i += 1），大于 target 则排除当前列（j -= 1），最多走 m + n 步。"
+                        "summary": "从右上角 (0, n-1) 出发：小于 target 则排除当前行（i += 1），大于 target 则排除当前列（j -= 1），最多走 m + n 步。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/search-a-2d-matrix-ii/"
             },
             {
                         "id": "2",
@@ -3556,7 +3584,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(max(m, n))",
                         "spaceComplexity": "O(1)",
-                        "summary": "用哨兵节点 dummy 简化头节点处理，同时遍历 l1、l2 并维护进位 carry，只要任一链表未结束或仍有进位就继续生成新数位节点。"
+                        "summary": "用哨兵节点 dummy 简化头节点处理，同时遍历 l1、l2 并维护进位 carry，只要任一链表未结束或仍有进位就继续生成新数位节点。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/add-two-numbers/"
             },
             {
                         "id": "19",
@@ -3577,7 +3606,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "让 right 先走 n 步，再让 left 与 right 同步推进；当 right 到达尾节点时，left 恰好停在待删节点的前驱，执行 left.next = left.next.next 即可。"
+                        "summary": "让 right 先走 n 步，再让 left 与 right 同步推进；当 right 到达尾节点时，left 恰好停在待删节点的前驱，执行 left.next = left.next.next 即可。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/remove-nth-node-from-end-of-list/"
             },
             {
                         "id": "21",
@@ -3598,7 +3628,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(m + n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "维护哨兵节点 dummy 与尾指针 cur，每轮比较 list1 与 list2 的头节点值，把较小者接到 cur.next 并推进对应指针；最后把非空剩余段直接挂到末尾。"
+                        "summary": "维护哨兵节点 dummy 与尾指针 cur，每轮比较 list1 与 list2 的头节点值，把较小者接到 cur.next 并推进对应指针；最后把非空剩余段直接挂到末尾。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/merge-two-sorted-lists/"
             },
             {
                         "id": "23",
@@ -3620,7 +3651,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(N log k)",
                         "spaceComplexity": "O(k)",
-                        "summary": "重载 ListNode.__lt__ 后，把所有非空链表头节点建最小堆；每次弹出最小节点接到结果链表末尾，并把它的 next 压回堆中，时间复杂度 O(N log k)。"
+                        "summary": "重载 ListNode.__lt__ 后，把所有非空链表头节点建最小堆；每次弹出最小节点接到结果链表末尾，并把它的 next 压回堆中，时间复杂度 O(N log k)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/merge-k-sorted-lists/"
             },
             {
                         "id": "24",
@@ -3641,7 +3673,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "用 node0 指向待交换对的前驱、node1/node2 指向待交换的两个节点、node3 保存下一对起点；每轮按 0→2、2→1、1→3 改三条边，再推进 node0 和 node1。"
+                        "summary": "用 node0 指向待交换对的前驱、node1/node2 指向待交换的两个节点、node3 保存下一对起点；每轮按 0→2、2→1、1→3 改三条边，再推进 node0 和 node1。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/swap-nodes-in-pairs/"
             },
             {
                         "id": "25",
@@ -3662,7 +3695,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "先遍历统计节点总数 n；只要剩余 n >= k，就用经典头插/三指针法翻转 k 个节点，再通过 p0 与 nxt 将翻转后的子链表重新接回原链表。"
+                        "summary": "先遍历统计节点总数 n；只要剩余 n >= k，就用经典头插/三指针法翻转 k 个节点，再通过 p0 与 nxt 将翻转后的子链表重新接回原链表。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/reverse-nodes-in-k-group/"
             },
             {
                         "id": "138",
@@ -3682,7 +3716,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "第一遍在每个原节点后插入复制节点形成交错链表；第二遍利用 cur.next.random = cur.random.next 精确复制 random；第三遍将交错链表拆分为原链表与新链表。"
+                        "summary": "第一遍在每个原节点后插入复制节点形成交错链表；第二遍利用 cur.next.random = cur.random.next 精确复制 random；第三遍将交错链表拆分为原链表与新链表。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/copy-list-with-random-pointer/"
             },
             {
                         "id": "141",
@@ -3703,7 +3738,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "维护慢指针 slow（每次 1 步）与快指针 fast（每次 2 步），若链表有环则 fast 必在环内追上 slow；若无环则 fast 率先到达 None。"
+                        "summary": "维护慢指针 slow（每次 1 步）与快指针 fast（每次 2 步），若链表有环则 fast 必在环内追上 slow；若无环则 fast 率先到达 None。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/linked-list-cycle/"
             },
             {
                         "id": "142",
@@ -3724,7 +3760,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "第一阶段用 slow/fast 找到环内相遇点；第二阶段让 head 从起点、slow 从相遇点同速前进，二者再次相遇处即为环入口。"
+                        "summary": "第一阶段用 slow/fast 找到环内相遇点；第二阶段让 head 从起点、slow 从相遇点同速前进，二者再次相遇处即为环入口。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/linked-list-cycle-ii/"
             },
             {
                         "id": "146",
@@ -3745,7 +3782,8 @@
                         "pattern": "lru",
                         "timeComplexity": "O(1)",
                         "spaceComplexity": "O(cap)",
-                        "summary": "哨兵双向循环链表配合哈希表实现 O(1) 访问与淘汰，清晰展示节点移动过程。"
+                        "summary": "哨兵双向循环链表配合哈希表实现 O(1) 访问与淘汰，清晰展示节点移动过程。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/lru-cache/"
             },
             {
                         "id": "148",
@@ -3767,7 +3805,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n log n)",
                         "spaceComplexity": "O(log n)",
-                        "summary": "递归地用快慢指针 middleNode 找到中点并断开前驱，分别排序左右半段后，用哨兵节点 mergeTwoLists 线性合并。"
+                        "summary": "递归地用快慢指针 middleNode 找到中点并断开前驱，分别排序左右半段后，用哨兵节点 mergeTwoLists 线性合并。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/sort-list/"
             },
             {
                         "id": "160",
@@ -3789,7 +3828,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(m + n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "p 从 headA 出发到末尾后切至 headB，q 从 headB 出发到末尾后切至 headA；两者走过相同总路程，若相交必在首个公共节点相遇，否则同为 None。"
+                        "summary": "p 从 headA 出发到末尾后切至 headB，q 从 headB 出发到末尾后切至 headA；两者走过相同总路程，若相交必在首个公共节点相遇，否则同为 None。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/intersection-of-two-linked-lists/"
             },
             {
                         "id": "206",
@@ -3810,7 +3850,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "维护 pre（已反转头）、cur（当前待反转节点）与 nxt（临时后继），逐个断链重指 cur.next = pre，以 O(1) 空间原地反转链表。"
+                        "summary": "维护 pre（已反转头）、cur（当前待反转节点）与 nxt（临时后继），逐个断链重指 cur.next = pre，以 O(1) 空间原地反转链表。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/reverse-linked-list/"
             },
             {
                         "id": "234",
@@ -3831,7 +3872,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "组合 LC 876 middleNode 与 LC 206 reverseList：以 O(1) 额外空间将后半段原地反转，再同时从 head 与 head2 出发逐一比对。"
+                        "summary": "组合 LC 876 middleNode 与 LC 206 reverseList：以 O(1) 额外空间将后半段原地反转，再同时从 head 与 head2 出发逐一比对。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/palindrome-linked-list/"
             },
             {
                         "id": "94",
@@ -3852,7 +3894,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "不借助递归或显式栈，利用左子树最右前驱节点 pre 的空 right 指针建立临时线索指向 root，遍历完左子树后再断开线索恢复原树。"
+                        "summary": "不借助递归或显式栈，利用左子树最右前驱节点 pre 的空 right 指针建立临时线索指向 root，遍历完左子树后再断开线索恢复原树。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/binary-tree-inorder-traversal/"
             },
             {
                         "id": "98",
@@ -3873,7 +3916,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "二叉搜索树的中序遍历必须严格递增。在递归中序遍历中维护全局前驱 pre，只要出现 root.val <= pre 立即返回 False。"
+                        "summary": "二叉搜索树的中序遍历必须严格递增。在递归中序遍历中维护全局前驱 pre，只要出现 root.val <= pre 立即返回 False。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/validate-binary-search-tree/"
             },
             {
                         "id": "101",
@@ -3894,7 +3938,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "把根节点的左右子树看成两棵树 p、q，递归检查 p.val == q.val 且 (p.left, q.right) 与 (p.right, q.left) 互为镜像。"
+                        "summary": "把根节点的左右子树看成两棵树 p、q，递归检查 p.val == q.val 且 (p.left, q.right) 与 (p.right, q.left) 互为镜像。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/symmetric-tree/"
             },
             {
                         "id": "102",
@@ -3915,7 +3960,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "使用 cur 保存当前层节点、nxt 收集下一层节点，每轮遍历 cur 记录本层 vals，完成后追加到 ans 并令 cur = nxt。"
+                        "summary": "使用 cur 保存当前层节点、nxt 收集下一层节点，每轮遍历 cur 记录本层 vals，完成后追加到 ans 并令 cur = nxt。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/binary-tree-level-order-traversal/"
             },
             {
                         "id": "104",
@@ -3937,7 +3983,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "自底向上递归计算每棵左右子树的高度，当前节点最大深度等于左右子树深度较大值加 1；空节点返回 0。"
+                        "summary": "自底向上递归计算每棵左右子树的高度，当前节点最大深度等于左右子树深度较大值加 1；空节点返回 0。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/maximum-depth-of-binary-tree/"
             },
             {
                         "id": "105",
@@ -3959,7 +4006,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "预处理中序数组的「值 → 下标」哈希表；每次取前序左边界作为根，由 left_size = index[root_val] - in_l 划分左右区间并递归建树。"
+                        "summary": "预处理中序数组的「值 → 下标」哈希表；每次取前序左边界作为根，由 left_size = index[root_val] - in_l 划分左右区间并递归建树。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/"
             },
             {
                         "id": "108",
@@ -3980,7 +4028,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "每次选取有序数组中间下标 m = len(nums) // 2 作为根节点，左半 nums[:m] 递归建左子树、右半 nums[m+1:] 递归建右子树。"
+                        "summary": "每次选取有序数组中间下标 m = len(nums) // 2 作为根节点，左半 nums[:m] 递归建左子树、右半 nums[m+1:] 递归建右子树。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/"
             },
             {
                         "id": "114",
@@ -4002,7 +4051,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "递归展开左右子树并分别返回其尾节点 left_tail、right_tail；若左子树非空，将 left_tail.right 指向原右子树，再把左子树整体移到 root.right 并清空 root.left。"
+                        "summary": "递归展开左右子树并分别返回其尾节点 left_tail、right_tail；若左子树非空，将 left_tail.right 指向原右子树，再把左子树整体移到 root.right 并清空 root.left。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/"
             },
             {
                         "id": "124",
@@ -4024,7 +4074,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "递归返回从当前节点向下出发的最大单链贡献（负数截断为 0），同时在每个节点处用左链 + 右链 + 节点值更新全局最大路径和 ans。"
+                        "summary": "递归返回从当前节点向下出发的最大单链贡献（负数截断为 0），同时在每个节点处用左链 + 右链 + 节点值更新全局最大路径和 ans。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/binary-tree-maximum-path-sum/"
             },
             {
                         "id": "199",
@@ -4046,7 +4097,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "维护当前递归深度 depth，并按「根 → 右 → 左」顺序遍历；当 depth == len(ans) 时说明该层首次到达，当前节点一定是该层最右侧节点。"
+                        "summary": "维护当前递归深度 depth，并按「根 → 右 → 左」顺序遍历；当 depth == len(ans) 时说明该层首次到达，当前节点一定是该层最右侧节点。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/binary-tree-right-side-view/"
             },
             {
                         "id": "226",
@@ -4068,7 +4120,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "递归翻转左子树和右子树后，将当前节点的 left 与 right 指针互换并返回自身，最终完成整棵二叉树的镜像翻转。"
+                        "summary": "递归翻转左子树和右子树后，将当前节点的 left 与 right 指针互换并返回自身，最终完成整棵二叉树的镜像翻转。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/invert-binary-tree/"
             },
             {
                         "id": "230",
@@ -4090,7 +4143,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(h + k)",
                         "spaceComplexity": "O(h)",
-                        "summary": "二叉搜索树的中序遍历严格递增。每访问一个节点令 k -= 1，当 k == 0 时记录答案，后续递归遇 k <= 0 立即剪枝返回。"
+                        "summary": "二叉搜索树的中序遍历严格递增。每访问一个节点令 k -= 1，当 k == 0 时记录答案，后续递归遇 k <= 0 立即剪枝返回。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/kth-smallest-element-in-a-bst/"
             },
             {
                         "id": "236",
@@ -4111,7 +4165,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "遇空或命中 p/q 时直接返回当前节点；若左右递归返回值均非空，说明 p、q 分居当前节点两侧，返回 root；否则将非空一侧继续向上传递。"
+                        "summary": "遇空或命中 p/q 时直接返回当前节点；若左右递归返回值均非空，说明 p、q 分居当前节点两侧，返回 root；否则将非空一侧继续向上传递。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/"
             },
             {
                         "id": "437",
@@ -4133,7 +4188,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "维护从根到当前节点路径上的前缀和哈希表 cnt，到达节点时累加 cnt[s - targetSum]；离开节点前执行 cnt[s] -= 1 恢复现场，防止跨分支误配对。"
+                        "summary": "维护从根到当前节点路径上的前缀和哈希表 cnt，到达节点时累加 cnt[s - targetSum]；离开节点前执行 cnt[s] -= 1 恢复现场，防止跨分支误配对。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/path-sum-iii/"
             },
             {
                         "id": "543",
@@ -4155,7 +4211,8 @@
                         "pattern": "tree",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(h)",
-                        "summary": "定义空节点高度为 -1，叶子高度为 0。在每个节点处分别求出左右链边数 l_len、r_len，用 l_len + r_len 更新最大直径 ans，并向上返回 max(l_len, r_len)。"
+                        "summary": "定义空节点高度为 -1，叶子高度为 0。在每个节点处分别求出左右链边数 l_len、r_len，用 l_len + r_len 更新最大直径 ans，并向上返回 max(l_len, r_len)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/diameter-of-binary-tree/"
             },
             {
                         "id": "200",
@@ -4176,7 +4233,8 @@
                         "pattern": "graph",
                         "timeComplexity": "O(m · n)",
                         "spaceComplexity": "O(m · n)",
-                        "summary": "遍历网格，每遇到未访问陆地 '1' 就启动 DFS 向四个方向把整座岛屿染成 '2'（插旗），避免重复计数，DFS 启动次数即岛屿数量。"
+                        "summary": "遍历网格，每遇到未访问陆地 '1' 就启动 DFS 向四个方向把整座岛屿染成 '2'（插旗），避免重复计数，DFS 启动次数即岛屿数量。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/number-of-islands/"
             },
             {
                         "id": "207",
@@ -4197,7 +4255,8 @@
                         "pattern": "graph",
                         "timeComplexity": "O(V + E)",
                         "spaceComplexity": "O(V + E)",
-                        "summary": "按先修关系建立有向边 b → a，用三色数组 colors（0 未访问 / 1 访问中 / 2 已安全）执行 DFS。若遇到颜色为 1 的节点，说明发现有向环，无法修完所有课程。"
+                        "summary": "按先修关系建立有向边 b → a，用三色数组 colors（0 未访问 / 1 访问中 / 2 已安全）执行 DFS。若遇到颜色为 1 的节点，说明发现有向环，无法修完所有课程。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/course-schedule/"
             },
             {
                         "id": "208",
@@ -4218,7 +4277,8 @@
                         "pattern": "graph",
                         "timeComplexity": "O(|S|)",
                         "spaceComplexity": "O(Σ|S|)",
-                        "summary": "每个节点维护子节点字典 son 和单词结尾标记 end。插入时缺路则造节点，查找时复用统一的 find(word) 返回 0（不存在）、1（仅前缀）或 2（完整单词）。"
+                        "summary": "每个节点维护子节点字典 son 和单词结尾标记 end。插入时缺路则造节点，查找时复用统一的 find(word) 返回 0（不存在）、1（仅前缀）或 2（完整单词）。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/implement-trie-prefix-tree/"
             },
             {
                         "id": "994",
@@ -4238,7 +4298,8 @@
                         "pattern": "graph",
                         "timeComplexity": "O(m · n)",
                         "spaceComplexity": "O(m · n)",
-                        "summary": "把所有初始腐烂橘子同时放入队列 q，并统计新鲜橘子数 fresh。每轮用 tmp 保存当前层腐烂源并向四方向扩散一圈（ans += 1），直到队列为空或 fresh 归零。"
+                        "summary": "把所有初始腐烂橘子同时放入队列 q，并统计新鲜橘子数 fresh。每轮用 tmp 保存当前层腐烂源并向四方向扩散一圈（ans += 1），直到队列为空或 fresh 归零。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/rotting-oranges/"
             },
             {
                         "id": "17",
@@ -4259,7 +4320,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(n · 4ⁿ)",
                         "spaceComplexity": "O(n)",
-                        "summary": "按数字下标 i 逐层递归，枚举当前数字映射的每一个字母 c 写入定长数组 paths[i]，到达 i == n 时拼接加入 ans。"
+                        "summary": "按数字下标 i 逐层递归，枚举当前数字映射的每一个字母 c 写入定长数组 paths[i]，到达 i == n 时拼接加入 ans。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/letter-combinations-of-a-phone-number/"
             },
             {
                         "id": "22",
@@ -4280,7 +4342,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(n · Cₙ)",
                         "spaceComplexity": "O(n)",
-                        "summary": "用 dfs(i, open) 维护当前填到第 i 位以及已选左括号个数 open。只有 open < n 时才能填 '('，只有右括号数 i - open < open 时才能填 ')'，保证每一步前缀都合法。"
+                        "summary": "用 dfs(i, open) 维护当前填到第 i 位以及已选左括号个数 open。只有 open < n 时才能填 '('，只有右括号数 i - open < open 时才能填 ')'，保证每一步前缀都合法。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/generate-parentheses/"
             },
             {
                         "id": "39",
@@ -4302,7 +4365,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(S)",
                         "spaceComplexity": "O(target)",
-                        "summary": "先对 candidates 升序排序，再用 dfs(i, left) 决策第 i 个数：先不选递归 dfs(i+1, left)，再选入 path 并保持下标 i 递归 dfs(i, left-candidates[i]) 以允许重复选取；若 left < candidates[i] 直接剪枝返回。"
+                        "summary": "先对 candidates 升序排序，再用 dfs(i, left) 决策第 i 个数：先不选递归 dfs(i+1, left)，再选入 path 并保持下标 i 递归 dfs(i, left-candidates[i]) 以允许重复选取；若 left < candidates[i] 直接剪枝返回。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/combination-sum/"
             },
             {
                         "id": "46",
@@ -4323,7 +4387,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(n · n!)",
                         "spaceComplexity": "O(n)",
-                        "summary": "维护当前位置 i 和尚未使用的元素集合 s，每次从 s 中选一个 x 填入 path[i]，再带着 s - {x} 递归 dfs(i + 1)。到达 i == n 时将 path.copy() 收入 ans。"
+                        "summary": "维护当前位置 i 和尚未使用的元素集合 s，每次从 s 中选一个 x 填入 path[i]，再带着 s - {x} 递归 dfs(i + 1)。到达 i == n 时将 path.copy() 收入 ans。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/permutations/"
             },
             {
                         "id": "51",
@@ -4345,7 +4410,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(n!)",
                         "spaceComplexity": "O(n)",
-                        "summary": "逐行尝试放置皇后，利用 col、diag1[r+c]、diag2[r-c] 三个布尔数组在 O(1) 时间内判断冲突并回溯恢复现场。"
+                        "summary": "逐行尝试放置皇后，利用 col、diag1[r+c]、diag2[r-c] 三个布尔数组在 O(1) 时间内判断冲突并回溯恢复现场。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/n-queens/"
             },
             {
                         "id": "78",
@@ -4366,7 +4432,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(n·2ⁿ)",
                         "spaceComplexity": "O(n)",
-                        "summary": "针对每个元素 nums[i] 递归做出「不选」与「选」两种决策，当 i == n 时将 path 的拷贝加入答案集 ans。"
+                        "summary": "针对每个元素 nums[i] 递归做出「不选」与「选」两种决策，当 i == n 时将 path 的拷贝加入答案集 ans。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/subsets/"
             },
             {
                         "id": "79",
@@ -4388,7 +4455,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(mn·3ᴸ)",
                         "spaceComplexity": "O(L)",
-                        "summary": "先用字符频次做可行性剪枝和首尾反转优化，再枚举起点执行四方向 DFS，原地将访问格子置空并在回溯时恢复。"
+                        "summary": "先用字符频次做可行性剪枝和首尾反转优化，再枚举起点执行四方向 DFS，原地将访问格子置空并在回溯时恢复。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/word-search/"
             },
             {
                         "id": "131",
@@ -4410,7 +4478,8 @@
                         "pattern": "backtrack",
                         "timeComplexity": "O(n·2ⁿ)",
                         "spaceComplexity": "O(n)",
-                        "summary": "从起始下标 i 出发枚举所有子串 t = s[i:j+1]，若 t 是回文串则加入 path 并递归分割剩余部分 dfs(j+1)。"
+                        "summary": "从起始下标 i 出发枚举所有子串 t = s[i:j+1]，若 t 是回文串则加入 path 并递归分割剩余部分 dfs(j+1)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/palindrome-partitioning/"
             },
             {
                         "id": "4",
@@ -4431,7 +4500,8 @@
                         "pattern": "bsearch",
                         "timeComplexity": "O(log min(m,n))",
                         "spaceComplexity": "O(1)",
-                        "summary": "保证 len(a) <= len(b)，在开区间 (-1, m) 上二分划分下标 i，由 j = (m+n-3)//2 - i 联动决定 b 的划分线，O(log min(m,n)) 求中位数。"
+                        "summary": "保证 len(a) <= len(b)，在开区间 (-1, m) 上二分划分下标 i，由 j = (m+n-3)//2 - i 联动决定 b 的划分线，O(log min(m,n)) 求中位数。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/median-of-two-sorted-arrays/"
             },
             {
                         "id": "33",
@@ -4452,7 +4522,8 @@
                         "pattern": "bsearch",
                         "timeComplexity": "O(log n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "借助末尾基准值 nums[-1] 判断 nums[mid] 是否在 target 的右侧（或等于 target），用开区间 (-1, n-1) 一次二分直接定位目标下标。"
+                        "summary": "借助末尾基准值 nums[-1] 判断 nums[mid] 是否在 target 的右侧（或等于 target），用开区间 (-1, n-1) 一次二分直接定位目标下标。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/search-in-rotated-sorted-array/"
             },
             {
                         "id": "34",
@@ -4473,7 +4544,8 @@
                         "pattern": "bsearch",
                         "timeComplexity": "O(log n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "start = lower_bound(nums, target) 找到第一个 ≥ target 的位置；若命中，再用 lower_bound(nums, target+1) - 1 找到最后一个等于 target 的位置。"
+                        "summary": "start = lower_bound(nums, target) 找到第一个 ≥ target 的位置；若命中，再用 lower_bound(nums, target+1) - 1 找到最后一个等于 target 的位置。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/"
             },
             {
                         "id": "35",
@@ -4494,7 +4566,8 @@
                         "pattern": "bsearch",
                         "timeComplexity": "O(log n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "Solution.searchInsert 直接调用闭区间版 lower_bound(nums, target)，在 [left, right] 内二分寻找最小的满足 nums[i] >= target 的下标 i。"
+                        "summary": "Solution.searchInsert 直接调用闭区间版 lower_bound(nums, target)，在 [left, right] 内二分寻找最小的满足 nums[i] >= target 的下标 i。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/search-insert-position/"
             },
             {
                         "id": "74",
@@ -4516,7 +4589,8 @@
                         "pattern": "bsearch",
                         "timeComplexity": "O(log(mn))",
                         "spaceComplexity": "O(1)",
-                        "summary": "把严格递增的 m×n 矩阵视作长度 m·n 的有序一维数组，在开区间 (-1, m·n) 上二分，通过 (mid // n, mid % n) 映射到矩阵坐标。"
+                        "summary": "把严格递增的 m×n 矩阵视作长度 m·n 的有序一维数组，在开区间 (-1, m·n) 上二分，通过 (mid // n, mid % n) 映射到矩阵坐标。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/search-a-2d-matrix/"
             },
             {
                         "id": "153",
@@ -4537,7 +4611,8 @@
                         "pattern": "bsearch",
                         "timeComplexity": "O(log n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "利用「旋转数组末尾 nums[-1] 严格小于左段、大于等于右段」的二段性，在开区间 (-1, n-1) 上二分寻找第一个 ≤ nums[-1] 的最小值下标。"
+                        "summary": "利用「旋转数组末尾 nums[-1] 严格小于左段、大于等于右段」的二段性，在开区间 (-1, n-1) 上二分寻找第一个 ≤ nums[-1] 的最小值下标。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/"
             },
             {
                         "id": "20",
@@ -4559,7 +4634,8 @@
                         "pattern": "stack",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "奇数长度直接剪枝；遍历字符串，左括号入栈，右括号检查栈顶是否匹配，最终栈为空则合法。"
+                        "summary": "奇数长度直接剪枝；遍历字符串，左括号入栈，右括号检查栈顶是否匹配，最终栈为空则合法。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/valid-parentheses/"
             },
             {
                         "id": "155",
@@ -4579,7 +4655,8 @@
                         "pattern": "stack",
                         "timeComplexity": "O(1) / 次",
                         "spaceComplexity": "O(n)",
-                        "summary": "栈中每个元素同时记录实际值 val 与从栈底到当前位置的前缀最小值，所有操作均为 O(1)。"
+                        "summary": "栈中每个元素同时记录实际值 val 与从栈底到当前位置的前缀最小值，所有操作均为 O(1)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/min-stack/"
             },
             {
                         "id": "394",
@@ -4601,7 +4678,8 @@
                         "pattern": "stack",
                         "timeComplexity": "O(n + |ans|)",
                         "spaceComplexity": "O(d + |ans|)",
-                        "summary": "遇到左括号把当前字符串 res 和倍数 k 入栈；遇到右括号弹栈并拼接 pre_res + res * pre_k。"
+                        "summary": "遇到左括号把当前字符串 res 和倍数 k 入栈；遇到右括号弹栈并拼接 pre_res + res * pre_k。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/decode-string/"
             },
             {
                         "id": "739",
@@ -4622,7 +4700,8 @@
                         "pattern": "temp",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "单调递减栈经典题：遇到更高气温时弹栈并结算等待天数差 i - j。"
+                        "summary": "单调递减栈经典题：遇到更高气温时弹栈并结算等待天数差 i - j。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/daily-temperatures/"
             },
             {
                         "id": "215",
@@ -4643,7 +4722,8 @@
                         "pattern": "heap",
                         "timeComplexity": "O(n) 期望",
                         "spaceComplexity": "O(1)",
-                        "summary": "第 k 大即升序下标 target_index = n - k；每轮在 [left, right] 上 partition，只向目标所在一侧递归收缩。"
+                        "summary": "第 k 大即升序下标 target_index = n - k；每轮在 [left, right] 上 partition，只向目标所在一侧递归收缩。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/kth-largest-element-in-an-array/"
             },
             {
                         "id": "295",
@@ -4664,7 +4744,8 @@
                         "pattern": "heap",
                         "timeComplexity": "O(log n) 插入 / O(1) 查询",
                         "spaceComplexity": "O(n)",
-                        "summary": "用最大堆 left 存较小一半、最小堆 right 存较大一半，保持 len(left) == len(right) 或 len(left) == len(right) + 1，O(1) 求中位数。"
+                        "summary": "用最大堆 left 存较小一半、最小堆 right 存较大一半，保持 len(left) == len(right) 或 len(left) == len(right) + 1，O(1) 求中位数。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/find-median-from-data-stream/"
             },
             {
                         "id": "347",
@@ -4686,7 +4767,8 @@
                         "pattern": "heap",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "先用哈希表统计频次 cnt，再按频次建桶 buckets[c]，最后从高到低倒序取桶凑满 k 个元素。"
+                        "summary": "先用哈希表统计频次 cnt，再按频次建桶 buckets[c]，最后从高到低倒序取桶凑满 k 个元素。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/top-k-frequent-elements/"
             },
             {
                         "id": "45",
@@ -4707,7 +4789,8 @@
                         "pattern": "greedy",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "在当前步能到达的区间内不断刷新下一步最远可达 next_right；走到边界 cur_right 时必须多跳一步并更新边界。"
+                        "summary": "在当前步能到达的区间内不断刷新下一步最远可达 next_right；走到边界 cur_right 时必须多跳一步并更新边界。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/jump-game-ii/"
             },
             {
                         "id": "55",
@@ -4728,7 +4811,8 @@
                         "pattern": "greedy",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "从左到右维护最远能到达的位置 max_i；一旦 i > max_i 说明断开返回 False，若 max_i ≥ n - 1 立刻返回 True。"
+                        "summary": "从左到右维护最远能到达的位置 max_i；一旦 i > max_i 说明断开返回 False，若 max_i ≥ n - 1 立刻返回 True。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/jump-game/"
             },
             {
                         "id": "121",
@@ -4749,7 +4833,8 @@
                         "pattern": "greedy",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "每天假设今天卖出，用 p - min_price 更新最大利润 ans，再把今天的股价纳入历史最低价 min_price。"
+                        "summary": "每天假设今天卖出，用 p - min_price 更新最大利润 ans，再把今天的股价纳入历史最低价 min_price。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/"
             },
             {
                         "id": "763",
@@ -4770,7 +4855,8 @@
                         "pattern": "greedy",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(|Σ|)",
-                        "summary": "预处理每个字母最后出现下标 last[c]；遍历时扩展当前区间右端点 end = max(end, last[c])，当 i == end 时切分出一组。"
+                        "summary": "预处理每个字母最后出现下标 last[c]；遍历时扩展当前区间右端点 end = max(end, last[c])，当 i == end 时切分出一组。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/partition-labels/"
             },
             {
                         "id": "32",
@@ -4791,7 +4877,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "维护一个存放下标的栈，栈底永远是「无法匹配的最后一个右括号下标（红线哨兵）」，遇到左括号入栈，遇到右括号弹栈并实时更新 i - stk[-1]。"
+                        "summary": "维护一个存放下标的栈，栈底永远是「无法匹配的最后一个右括号下标（红线哨兵）」，遇到左括号入栈，遇到右括号弹栈并实时更新 i - stk[-1]。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/longest-valid-parentheses/"
             },
             {
                         "id": "70",
@@ -4811,7 +4898,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "每次可爬 1 或 2 阶，到达第 i 阶的方法数等于第 i-1 阶与第 i-2 阶之和，只用 f0、f1 两个变量滚动转移。"
+                        "summary": "每次可爬 1 或 2 阶，到达第 i 阶的方法数等于第 i-1 阶与第 i-2 阶之和，只用 f0、f1 两个变量滚动转移。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/climbing-stairs/"
             },
             {
                         "id": "118",
@@ -4833,7 +4921,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(numRows²)",
                         "spaceComplexity": "O(1) 额外（不算输出）",
-                        "summary": "预先创建全 1 的三角形数组 c，从第 2 行起逐个填充内部元素 c[i][j] = c[i-1][j-1] + c[i-1][j]。"
+                        "summary": "预先创建全 1 的三角形数组 c，从第 2 行起逐个填充内部元素 c[i][j] = c[i-1][j-1] + c[i-1][j]。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/pascals-triangle/"
             },
             {
                         "id": "139",
@@ -4854,7 +4943,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n · max_len²)",
                         "spaceComplexity": "O(n + |wordDict|)",
-                        "summary": "定义 dfs(i) 表示前缀 s[0:i] 能否被字典拆分；枚举最后一个单词起点 j ∈ [max(0, i-max_len), i-1]，若 s[j:i] 在字典中且 dfs(j) 为真则成功。"
+                        "summary": "定义 dfs(i) 表示前缀 s[0:i] 能否被字典拆分；枚举最后一个单词起点 j ∈ [max(0, i-max_len), i-1]，若 s[j:i] 在字典中且 dfs(j) 为真则成功。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/word-break/"
             },
             {
                         "id": "152",
@@ -4875,7 +4965,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "负数乘以最大正数会变成最小负数，因此同时维护以当前位置结尾的最大乘积 f_max 与最小乘积 f_min；遇到负数提前交换两者即可统一转移公式。"
+                        "summary": "负数乘以最大正数会变成最小负数，因此同时维护以当前位置结尾的最大乘积 f_max 与最小乘积 f_min；遇到负数提前交换两者即可统一转移公式。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/maximum-product-subarray/"
             },
             {
                         "id": "198",
@@ -4896,7 +4987,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "相邻房屋不能同时偷窃：对第 i 间房，要么不偷（保持 f1），要么偷（f0 + nums[i]），取最大值并用两个变量 f0、f1 滚动更新。"
+                        "summary": "相邻房屋不能同时偷窃：对第 i 间房，要么不偷（保持 f1），要么偷（f0 + nums[i]），取最大值并用两个变量 f0、f1 滚动更新。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/house-robber/"
             },
             {
                         "id": "279",
@@ -4917,7 +5009,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n · √n)",
                         "spaceComplexity": "O(n)",
-                        "summary": "把不超过 n 的完全平方数 x² 视作无限供应的硬币，正序遍历容量 c ∈ [x², n]，执行 f[c] = min(f[c], f[c - x²] + 1)。"
+                        "summary": "把不超过 n 的完全平方数 x² 视作无限供应的硬币，正序遍历容量 c ∈ [x², n]，执行 f[c] = min(f[c], f[c - x²] + 1)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/perfect-squares/"
             },
             {
                         "id": "300",
@@ -4939,7 +5032,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n log n)",
                         "spaceComplexity": "O(1) 原地",
-                        "summary": "维护严格递增数组 g（原地复用 nums[0:ng]），g[k] 表示长度为 k+1 的递增子序列末尾最小值；对每个 x 用 bisect_left 找到第一个 >= x 的位置替换或扩展。"
+                        "summary": "维护严格递增数组 g（原地复用 nums[0:ng]），g[k] 表示长度为 k+1 的递增子序列末尾最小值；对每个 x 用 bisect_left 找到第一个 >= x 的位置替换或扩展。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/longest-increasing-subsequence/"
             },
             {
                         "id": "322",
@@ -4960,7 +5054,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n · amount)",
                         "spaceComplexity": "O(amount)",
-                        "summary": "每种硬币可无限选用：外层枚举硬币面额 x，内层正序遍历金额 c ∈ [x, amount]，执行 f[c] = min(f[c], f[c - x] + 1)。"
+                        "summary": "每种硬币可无限选用：外层枚举硬币面额 x，内层正序遍历金额 c ∈ [x, amount]，执行 f[c] = min(f[c], f[c - x] + 1)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/coin-change/"
             },
             {
                         "id": "416",
@@ -4982,7 +5077,8 @@
                         "pattern": "dp",
                         "timeComplexity": "O(n · s/2)",
                         "spaceComplexity": "O(n · s/2)",
-                        "summary": "总和 s 为奇数直接返回 False；否则转化为 0-1 背包：能否从 nums[0..i] 中选出若干元素使和恰好为 s // 2。"
+                        "summary": "总和 s 为奇数直接返回 False；否则转化为 0-1 背包：能否从 nums[0..i] 中选出若干元素使和恰好为 s // 2。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/partition-equal-subset-sum/"
             },
             {
                         "id": "5",
@@ -5004,7 +5100,8 @@
                         "pattern": "grid_dp",
                         "timeComplexity": "O(n²)",
                         "spaceComplexity": "O(1)",
-                        "summary": "把每个字符及相邻字符间隙视为回文中心（共 2n-1 个），向两侧同步扩展并维护最长回文左闭右开区间 [ans_left, ans_right)。"
+                        "summary": "把每个字符及相邻字符间隙视为回文中心（共 2n-1 个），向两侧同步扩展并维护最长回文左闭右开区间 [ans_left, ans_right)。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/longest-palindromic-substring/"
             },
             {
                         "id": "62",
@@ -5025,7 +5122,8 @@
                         "pattern": "grid_dp",
                         "timeComplexity": "O(mn)",
                         "spaceComplexity": "O(n)",
-                        "summary": "机器人只能向右或向下走，滚动数组 f[j+1] += f[j] 等价于二维转移 dp[r][c] = dp[r-1][c] + dp[r][c-1]。"
+                        "summary": "机器人只能向右或向下走，滚动数组 f[j+1] += f[j] 等价于二维转移 dp[r][c] = dp[r-1][c] + dp[r][c-1]。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/unique-paths/"
             },
             {
                         "id": "64",
@@ -5045,7 +5143,8 @@
                         "pattern": "grid_dp",
                         "timeComplexity": "O(mn)",
                         "spaceComplexity": "O(n)",
-                        "summary": "每次只能向右或向下移动，滚动数组 f[j+1] = min(f[j], f[j+1]) + x 原地维护到达每个格子的最小路径和。"
+                        "summary": "每次只能向右或向下移动，滚动数组 f[j+1] = min(f[j], f[j+1]) + x 原地维护到达每个格子的最小路径和。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/minimum-path-sum/"
             },
             {
                         "id": "72",
@@ -5066,7 +5165,8 @@
                         "pattern": "grid_dp",
                         "timeComplexity": "O(mn)",
                         "spaceComplexity": "O(mn)",
-                        "summary": "自顶向下递归匹配 s[0..i] 与 t[0..j]：相等时零代价缩减双指针，不等时在插入、删除、替换三种操作中取最小值 +1，并用 @cache 避免重复计算。"
+                        "summary": "自顶向下递归匹配 s[0..i] 与 t[0..j]：相等时零代价缩减双指针，不等时在插入、删除、替换三种操作中取最小值 +1，并用 @cache 避免重复计算。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/edit-distance/"
             },
             {
                         "id": "1143",
@@ -5087,7 +5187,8 @@
                         "pattern": "grid_dp",
                         "timeComplexity": "O(mn)",
                         "spaceComplexity": "O(n)",
-                        "summary": "使用一维数组 f 滚动压缩二维 LCS 表，内层用 pre 保存上一轮的左上角 f[j]、tmp 暂存正上方旧值 f[j+1]。"
+                        "summary": "使用一维数组 f 滚动压缩二维 LCS 表，内层用 pre 保存上一轮的左上角 f[j]、tmp 暂存正上方旧值 f[j+1]。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/longest-common-subsequence/"
             },
             {
                         "id": "31",
@@ -5108,7 +5209,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "从右向左找首个 nums[i] < nums[i+1] 作为拐点，与右侧最小大于它的 nums[j] 交换，再双指针原地反转后缀 [i+1..n-1]。"
+                        "summary": "从右向左找首个 nums[i] < nums[i+1] 作为拐点，与右侧最小大于它的 nums[j] 交换，再双指针原地反转后缀 [i+1..n-1]。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/next-permutation/"
             },
             {
                         "id": "75",
@@ -5130,7 +5232,8 @@
                         "pattern": "array",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "维护 0 区 [0, p0)、1 区 [p0, p1)、2 区 [p1, i]，每遍历一个元素 x 先写 2，再按需覆写 1 与 0，单次遍历原地排好三色数组。"
+                        "summary": "维护 0 区 [0, p0)、1 区 [p0, p1)、2 区 [p1, i]，每遍历一个元素 x 先写 2，再按需覆写 1 与 0，单次遍历原地排好三色数组。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/sort-colors/"
             },
             {
                         "id": "136",
@@ -5151,7 +5254,8 @@
                         "pattern": "bit",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "利用异或满足交换律、结合律且 a ^ a = 0、a ^ 0 = a，成对出现的数字在二进制位上自动抵消，最终只剩下唯一出现一次的数。"
+                        "summary": "利用异或满足交换律、结合律且 a ^ a = 0、a ^ 0 = a，成对出现的数字在二进制位上自动抵消，最终只剩下唯一出现一次的数。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/single-number/"
             },
             {
                         "id": "169",
@@ -5172,7 +5276,8 @@
                         "pattern": "bit",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "把数组看作擂台赛：相同阵营血量 hp +1，不同阵营一换一 hp -1；血量归零时由下一位选手登擂，超过半数的多数元素必笑到最后。"
+                        "summary": "把数组看作擂台赛：相同阵营血量 hp +1，不同阵营一换一 hp -1；血量归零时由下一位选手登擂，超过半数的多数元素必笑到最后。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/majority-element/"
             },
             {
                         "id": "287",
@@ -5193,7 +5298,8 @@
                         "pattern": "list",
                         "timeComplexity": "O(n)",
                         "spaceComplexity": "O(1)",
-                        "summary": "把 i → nums[i] 视作有向边，重复数字对应多个下标指向同一节点形成入环口；先快慢指针相遇，再让 head 与 slow 同速出发即在入环口（重复数）相遇。"
+                        "summary": "把 i → nums[i] 视作有向边，重复数字对应多个下标指向同一节点形成入环口；先快慢指针相遇，再让 head 与 slow 同速出发即在入环口（重复数）相遇。",
+                        "leetcodeUrl": "https://leetcode.cn/problems/find-the-duplicate-number/"
             }
 ];
 
@@ -5858,12 +5964,20 @@
                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
                                            </svg>
                                        </button>
-                                       <button type="button" class="bento-icon-btn js-copy-embed" data-id="${escapeHtml(p.id)}" title="复制 Notion /embed 链接">
-                                           <svg class="icon-xs" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                               <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                                           </svg>
-                                           <span class="mono">/embed</span>
-                                       </button>`
+                                       <div style="display:flex;align-items:center;gap:6px;">
+                                           ${p.leetcodeUrl ? `<a href="${escapeHtml(p.leetcodeUrl)}" target="_blank" rel="noopener noreferrer" class="bento-icon-btn" title="前往力扣原题" style="text-decoration:none;">
+                                               <span>力扣</span>
+                                               <svg class="icon-xs" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                   <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m4-3h6v6m-11 5L21 3" />
+                                               </svg>
+                                           </a>` : ''}
+                                           <button type="button" class="bento-icon-btn js-copy-embed" data-id="${escapeHtml(p.id)}" title="复制 Notion /embed 链接">
+                                               <svg class="icon-xs" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                   <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                               </svg>
+                                               <span class="mono">/embed</span>
+                                           </button>
+                                       </div>`
                                     : `<span class="bento-action-muted">敬请期待</span>
                                        <button type="button" class="bento-icon-btn bento-icon-btn-sq js-guide-problem" data-id="${escapeHtml(p.id)}" title="查看接入配置" aria-label="查看 ${escapeHtml(p.num)} 接入配置">
                                            <svg class="icon-xs" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
