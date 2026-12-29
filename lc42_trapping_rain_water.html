@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>42. 接雨水 · 相向双指针动画演示</title>
+    <style>
+        /* ==========================================
+           1. 设计变量与深浅主题（与 LC 84 严格一致，零外部 CDN 依赖）
+           ========================================== */
+        :root,
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-page: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #f1f5f9;
+            --bg-code: #0f172a;
+            --border-light: #e2e8f0;
+            --border-med: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --bar-default: #cbd5e1;
+            --bar-settled: #94a3b8;
+            --bar-text: #1e293b;
+            --axis-line: #334155;
+            --grid-line: #e2e8f0;
+            --indigo: #4f46e5;
+            --indigo-hover: #4338ca;
+            --indigo-soft: #eef2ff;
+            --indigo-border: #c7d2fe;
+            --rose: #e11d48;
+            --rose-soft: #fff1f2;
+            --rose-border: #fecdd3;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --emerald-border: #a7f3d0;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --amber-border: #fde68a;
+            --sky: #0284c7;
+            --sky-soft: #f0f9ff;
+            --sky-border: #bae6fd;
+            --water-fill: linear-gradient(180deg, rgba(56, 189, 248, 0.72), rgba(2, 132, 199, 0.56));
+            --water-stroke: rgba(2, 132, 199, 0.78);
+            --water-new-fill: linear-gradient(180deg, rgba(52, 211, 153, 0.88), rgba(6, 182, 212, 0.82));
+            --water-new-stroke: #059669;
+            --water-text: #0c4a6e;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        /* 专为 Notion 深色模式优化的配色 */
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-page: #191919;
+            --bg-header: rgba(25, 25, 25, 0.96);
+            --bg-card: #222222;
+            --bg-subtle: #2a2a2a;
+            --bg-muted: #2f2f2f;
+            --bg-code: #141821;
+            --border-light: #333333;
+            --border-med: #444444;
+            --text-main: #f1f5f9;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --bar-default: #475569;
+            --bar-settled: #334155;
+            --bar-text: #f8fafc;
+            --axis-line: #64748b;
+            --grid-line: #334155;
+            --indigo: #6366f1;
+            --indigo-hover: #818cf8;
+            --indigo-soft: rgba(99, 102, 241, 0.18);
+            --indigo-border: rgba(129, 140, 248, 0.45);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.16);
+            --rose-border: rgba(251, 113, 133, 0.45);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.16);
+            --emerald-border: rgba(52, 211, 153, 0.45);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --amber-border: rgba(251, 191, 36, 0.45);
+            --sky: #38bdf8;
+            --sky-soft: rgba(14, 165, 233, 0.16);
+            --sky-border: rgba(56, 189, 248, 0.45);
+            --water-fill: linear-gradient(180deg, rgba(56, 189, 248, 0.65), rgba(2, 132, 199, 0.52));
+            --water-stroke: rgba(56, 189, 248, 0.85);
+            --water-new-fill: linear-gradient(180deg, rgba(52, 211, 153, 0.9), rgba(34, 211, 238, 0.82));
+            --water-new-stroke: #34d399;
+            --water-text: #f0f9ff;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip;
+            min-height: 100vh;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        /* 兜底限制 SVG 尺寸，彻底防止图标异常撑大 */
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .icon-xs { width: 14px; height: 14px; }
+        .icon-sm { width: 16px; height: 16px; }
+        .icon-md { width: 20px; height: 20px; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mono {
+            font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Menlo, Monaco,
+                Consolas, "Liberation Mono", monospace;
+        }
+
+        /* ==========================================
+           2. 通用按钮、徽章、卡片、Toast
+           ========================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 12px;
+            min-height: 36px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+            user-select: none;
+            text-decoration: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            border-color: var(--border-med);
+            color: var(--text-main);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            min-height: 32px;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-icon {
+            padding: 7px;
+            width: 36px;
+        }
+
+        .btn-primary {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--indigo-hover);
+            border-color: var(--indigo-hover);
+            color: #ffffff;
+        }
+
+        .btn-soft {
+            background: var(--indigo-soft);
+            border-color: var(--indigo-border);
+            color: var(--indigo);
+        }
+
+        .btn-soft:hover:not(:disabled) {
+            background: var(--indigo);
+            border-color: var(--indigo);
+            color: #ffffff;
+        }
+
+        .btn-play {
+            min-width: 104px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-body {
+            padding: 14px 16px;
+        }
+
+        /* 悬浮轻量提示条 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 100;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        [data-theme="dark"] .toast {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Notion 嵌入预览提示条 */
+        .embed-preview-banner {
+            background: var(--indigo-soft);
+            border-bottom: 1px solid var(--indigo-border);
+            color: var(--indigo);
+            padding: 7px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* ==========================================
+           3. 顶部吸顶栏
+           ========================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-header);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .brand-subtitle {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .preset-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preset-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 10px;
+        }
+
+        .preset-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .preset-btn:hover {
+            color: var(--text-main);
+        }
+
+        .preset-btn.active {
+            background: var(--bg-card);
+            color: var(--indigo);
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .custom-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .custom-input {
+            width: 170px;
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid var(--border-med);
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: var(--indigo);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .header-row-controls {
+            padding-top: 8px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 180px;
+            max-width: 420px;
+            min-width: 160px;
+        }
+
+        .step-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            white-space: nowrap;
+            min-width: 82px;
+        }
+
+        .progress-slider {
+            width: 100%;
+            height: 6px;
+            accent-color: var(--indigo);
+            cursor: pointer;
+        }
+
+        .speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .speed-group {
+            display: flex;
+            background: var(--bg-muted);
+            padding: 3px;
+            border-radius: 9px;
+        }
+
+        .speed-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .speed-btn.active {
+            background: var(--bg-card);
+            color: var(--indigo);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .error-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: var(--rose-soft);
+            border: 1px solid var(--rose-border);
+            color: var(--rose);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .error-close {
+            border: none;
+            background: transparent;
+            color: var(--rose);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            font-size: 14px;
+        }
+
+        /* ==========================================
+           4. 主工作区布局
+           ========================================== */
+        .main-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .left-col, .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .legend-dash {
+            width: 14px;
+            height: 0;
+            border-top: 2px dashed;
+            display: inline-block;
+        }
+
+        /* ==========================================
+           5. 柱状图与雨水可视化舞台
+           ========================================== */
+        .chart-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .chart-stage {
+            position: relative;
+            width: 100%;
+            min-width: 320px;
+            padding: 0 4px;
+            user-select: none;
+        }
+
+        .pointer-lane {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 30px;
+            margin-bottom: 18px;
+        }
+
+        .pointer-slot {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .ptr-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            line-height: 1.2;
+            white-space: nowrap;
+            animation: badgePop 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .ptr-left { background: var(--indigo); color: #ffffff; }
+        .ptr-right { background: var(--rose); color: #ffffff; }
+
+        @keyframes badgePop {
+            0% { transform: scale(0.75); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .plot-area {
+            position: relative;
+            height: 240px;
+            width: 100%;
+            border-bottom: 2px solid var(--axis-line);
+        }
+
+        .grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed var(--grid-line);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .grid-label {
+            position: absolute;
+            left: 2px;
+            top: -15px;
+            font-size: 10px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* pre_max & sur_max 水平虚线参考线 */
+        .max-guide {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 0;
+            z-index: 4;
+            pointer-events: none;
+            transition: bottom 0.28s ease;
+        }
+
+        .max-guide-pre {
+            border-top: 2px dashed var(--indigo);
+        }
+
+        .max-guide-sur {
+            border-top: 2px dashed var(--rose);
+        }
+
+        .guide-tag {
+            position: absolute;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid transparent;
+            white-space: nowrap;
+            line-height: 1.35;
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-50%);
+        }
+
+        .guide-tag-pre {
+            left: 2px;
+            color: var(--indigo);
+            border-color: var(--indigo-border);
+            background: var(--indigo-soft);
+        }
+
+        .guide-tag-sur {
+            right: 2px;
+            color: var(--rose);
+            border-color: var(--rose-border);
+            background: var(--rose-soft);
+        }
+
+        .max-guide.guide-updated .guide-tag {
+            animation: badgePop 0.24s ease;
+        }
+
+        .bars-row {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            width: 100%;
+            height: 100%;
+        }
+
+        .bar-col {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 3px;
+            position: relative;
+        }
+
+        .bar-col.is-active-col::before {
+            content: "";
+            position: absolute;
+            inset: 0 1px;
+            border-radius: 8px 8px 0 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bar-col.is-active-left::before {
+            background: rgba(79, 70, 229, 0.08);
+        }
+
+        .bar-col.is-active-right::before {
+            background: rgba(225, 29, 72, 0.08);
+        }
+
+        /* 雨水块直接堆叠在柱子顶部 */
+        .water-rect {
+            width: 100%;
+            border-radius: 5px 5px 0 0;
+            background: var(--water-fill);
+            border: 1.5px solid var(--water-stroke);
+            border-bottom: none;
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: height 0.28s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .water-rect.is-new-water {
+            background: var(--water-new-fill);
+            border-color: var(--water-new-stroke);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+            animation: waterPulse 0.35s ease;
+        }
+
+        @keyframes waterPulse {
+            0% { opacity: 0.35; transform: scaleY(0.7); transform-origin: bottom; }
+            100% { opacity: 1; transform: scaleY(1); transform-origin: bottom; }
+        }
+
+        .water-inner-val {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--water-text);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .water-rect.is-new-water .water-inner-val {
+            color: #064e3b;
+        }
+
+        .water-plus-badge {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 7;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--emerald);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.3;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+            animation: floatUp 0.35s ease;
+            pointer-events: none;
+        }
+
+        .water-plus-badge.is-zero {
+            background: var(--bg-muted);
+            color: var(--text-muted);
+            border: 1px solid var(--border-med);
+            box-shadow: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 8px) scale(0.8); opacity: 0; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+
+        .bar-rect {
+            width: 100%;
+            border-radius: 6px 6px 0 0;
+            background: var(--bar-default);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            transition: height 0.28s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .bar-rect.has-water-above {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+
+        .bar-rect.zero-bar {
+            height: 0 !important;
+            border: none;
+            background: transparent;
+        }
+
+        .bar-rect.zero-bar::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            border-radius: 2px 2px 0 0;
+            background: var(--axis-line);
+            opacity: 0.45;
+        }
+
+        .bar-rect.is-settled {
+            background: var(--bar-settled);
+            opacity: 0.86;
+        }
+
+        .bar-rect.is-left {
+            background: var(--indigo-soft);
+            border-color: var(--indigo);
+            opacity: 1;
+        }
+
+        .bar-rect.is-right {
+            background: var(--rose-soft);
+            border-color: var(--rose);
+            opacity: 1;
+        }
+
+        .bar-rect.is-both {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+            opacity: 1;
+        }
+
+        .bar-rect.zero-bar.is-left::after {
+            background: var(--indigo);
+            opacity: 1;
+            height: 5px;
+        }
+
+        .bar-rect.zero-bar.is-right::after {
+            background: var(--rose);
+            opacity: 1;
+            height: 5px;
+        }
+
+        .bar-rect.zero-bar.is-both::after {
+            background: var(--emerald);
+            opacity: 1;
+            height: 5px;
+        }
+
+        .bar-val {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--bar-text);
+            line-height: 1;
+            padding-top: 5px;
+            pointer-events: none;
+        }
+
+        .bar-val.above {
+            position: absolute;
+            top: -16px;
+            padding-top: 0;
+            color: var(--text-sub);
+        }
+
+        .bar-val.above-muted {
+            position: absolute;
+            top: -15px;
+            padding-top: 0;
+            color: var(--text-muted);
+            font-size: 10.5px;
+        }
+
+        .index-row {
+            display: flex;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .index-cell {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 2px 0;
+        }
+
+        .index-cell.is-left-idx { color: var(--indigo); font-weight: 700; }
+        .index-cell.is-right-idx { color: var(--rose); font-weight: 700; }
+        .index-cell.is-both-idx { color: var(--emerald); font-weight: 700; }
+
+        /* 实时变量面板 */
+        .vars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .var-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 7px 10px;
+            text-align: center;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .var-box.highlight-left {
+            background: var(--indigo-soft);
+            border-color: var(--indigo-border);
+        }
+
+        .var-box.highlight-right {
+            background: var(--rose-soft);
+            border-color: var(--rose-border);
+        }
+
+        .var-box.highlight-water {
+            background: var(--sky-soft);
+            border-color: var(--sky-border);
+        }
+
+        .var-box.highlight-ans {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .var-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .var-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .var-box.highlight-left .var-value { color: var(--indigo); }
+        .var-box.highlight-right .var-value { color: var(--rose); }
+        .var-box.highlight-water .var-value { color: var(--sky); }
+        .var-box.highlight-ans .var-value { color: var(--emerald); }
+
+        /* 各列已结算水量条 */
+        .water-track-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            background: var(--bg-subtle);
+            border: 1px dashed var(--border-med);
+            border-radius: 12px;
+            padding: 10px 12px;
+            overflow-x: auto;
+        }
+
+        .water-tag {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--sky);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 5px;
+            border-radius: 6px;
+            background: var(--sky-soft);
+            border: 1px solid var(--sky-border);
+            flex-shrink: 0;
+        }
+
+        .water-items {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 48px;
+        }
+
+        .water-chip {
+            min-width: 38px;
+            padding: 5px 7px;
+            border-radius: 9px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-card);
+            text-align: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .water-chip.is-settled-zero {
+            border-color: var(--border-med);
+            background: var(--bg-muted);
+            opacity: 0.78;
+        }
+
+        .water-chip.is-settled-pos {
+            border-color: var(--sky-border);
+            background: var(--sky-soft);
+        }
+
+        .water-chip.is-new {
+            border-color: var(--emerald);
+            background: var(--emerald-soft);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+            animation: badgePop 0.25s ease;
+        }
+
+        .water-chip.is-pending {
+            border-style: dashed;
+            opacity: 0.52;
+        }
+
+        .chip-idx { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+        .chip-w { font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-top: 1px; }
+        .water-chip.is-settled-pos .chip-w { color: var(--sky); }
+        .water-chip.is-new .chip-w { color: var(--emerald); }
+
+        /* ==========================================
+           6. 代码卡片与解说卡片
+           ========================================== */
+        .code-card {
+            background: var(--bg-code);
+            border: 1px solid #1e293b;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .code-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .code-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .code-filename {
+            margin-left: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover { background: #334155; }
+
+        .code-body {
+            padding: 10px 0;
+            overflow-x: auto;
+            font-size: 12.8px;
+            line-height: 1.72;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            padding: 1px 14px 1px 8px;
+            border-left: 4px solid transparent;
+            opacity: 0.78;
+            transition: background 0.18s ease, opacity 0.18s ease;
+        }
+
+        .code-line.active {
+            background: rgba(99, 102, 241, 0.28);
+            border-left-color: #818cf8;
+            opacity: 1;
+        }
+
+        .line-no {
+            width: 28px;
+            text-align: right;
+            padding-right: 12px;
+            color: #64748b;
+            font-size: 12px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .code-line.active .line-no { color: #c7d2fe; font-weight: 700; }
+        .code-text { margin: 0; color: #f1f5f9; white-space: pre; font-family: inherit; }
+
+        .tok-cmt { color: #64748b; font-style: italic; }
+        .tok-str { color: #86efac; }
+        .tok-kw { color: #c084fc; font-weight: 600; }
+        .tok-builtin { color: #38bdf8; }
+        .tok-def { color: #fbbf24; font-weight: 600; }
+        .tok-num { color: #34d399; }
+
+        .explain-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .badge-init { background: var(--bg-muted); color: var(--text-sub); border-color: var(--border-med); }
+        .badge-loop { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+        .badge-left { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+        .badge-right { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+        .badge-water { background: var(--sky-soft); color: var(--sky); border-color: var(--sky-border); }
+        .badge-done { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+
+        .explain-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+        .explain-desc {
+            margin: 8px 0 0;
+            font-size: 13.5px;
+            color: var(--text-sub);
+            line-height: 1.68;
+        }
+
+        .explain-desc code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 12.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        .condition-box {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-sub);
+        }
+
+        .condition-box.pass-left { background: var(--indigo-soft); border-color: var(--indigo-border); color: var(--indigo); }
+        .condition-box.pass-right { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+        .condition-box.pass-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+        .formula-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            font-size: 13px;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .formula-box.updated {
+            background: var(--emerald-soft);
+            border-color: var(--emerald-border);
+        }
+
+        .formula-main { font-weight: 700; font-size: 13.5px; }
+
+        .shortcut-hint {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        kbd {
+            display: inline-block;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            background: var(--bg-muted);
+            border: 1px solid var(--border-med);
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        /* 底部 3 张核心理解卡片 */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .tip-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tip-card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--indigo); }
+        .tip-card p { margin: 0; font-size: 12.5px; color: var(--text-sub); line-height: 1.62; }
+        .tip-card code {
+            background: var(--bg-muted);
+            color: var(--text-main);
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* ==========================================
+           7. 响应式适配
+           ========================================== */
+        @media (max-width: 1024px) {
+            .workspace-grid,
+            .tips-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-inner { padding: 8px 12px; gap: 8px; }
+            .main-container { padding: 12px; }
+            .card-body { padding: 12px; }
+            .plot-area { height: 205px; }
+            .btn { padding: 6px 10px; font-size: 12px; }
+            .btn-play { min-width: 90px; }
+            .speed-label { display: none; }
+            .code-body { font-size: 11.8px; }
+            .custom-input { width: 138px; }
+            .bar-col { padding: 0 2px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 仅在「嵌入预览」模式下显示退出条，真实 ?embed=1 嵌入 Notion 时自动隐藏 -->
+    <div id="embed-preview-banner" class="embed-preview-banner hidden">
+        <span>当前为 Notion /embed 纯净嵌入预览效果（已自动隐藏题库返回与底部说明）</span>
+        <button type="button" id="btn-exit-embed-preview" class="btn btn-sm">退出嵌入预览</button>
+    </div>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <!-- 第一行：返回/标题 + 测试用例与工具栏 -->
+            <div class="header-row-top">
+                <div class="brand">
+                    <a id="btn-back-library" href="./" class="btn btn-sm" title="返回刷题动画库">
+                        <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>题库</span>
+                    </a>
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg class="icon-md" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18M5 20V9h3v11m3 0v-6h3v6m3 0V6h3v14M8 14c1.2 0 1.8-.9 3-.9s1.8.9 3 .9 1.8-.9 3-.9" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">42. 接雨水</h1>
+                        <p class="brand-subtitle">相向双指针 + 前后缀最大值（Python3 同步源码演示）</p>
+                    </div>
+                </div>
+
+                <div class="preset-area">
+                    <div class="preset-group" role="group" aria-label="预设测试用例">
+                        <button type="button" class="preset-btn active" data-preset="0,1,0,2,1,0,1,3,2,1,2,1">示例 1</button>
+                        <button type="button" class="preset-btn" data-preset="4,2,0,3,2,5">示例 2</button>
+                        <button type="button" class="preset-btn" data-preset="3,0,0,2,0,4">山谷</button>
+                        <button type="button" class="preset-btn" data-preset="1,2,3,4,5">递增</button>
+                    </div>
+                    <div class="custom-input-wrap">
+                        <input id="customInput" class="custom-input mono" type="text" value="0,1,0,2,1,0,1,3,2,1,2,1"
+                            placeholder="如: 0,1,0,2,1,0,1,3,2,1,2,1" aria-label="自定义柱子高度数组">
+                        <button type="button" id="btn-apply" class="btn btn-primary btn-sm">应用</button>
+                    </div>
+                    <button type="button" id="btn-preview-embed" class="btn btn-soft btn-sm" title="预览在 Notion /embed 中的纯净显示效果">
+                        嵌入预览
+                    </button>
+                    <button type="button" id="btn-copy-this-embed" class="btn btn-sm" title="复制本题的 Notion /embed 链接">
+                        复制 /embed
+                    </button>
+                    <button type="button" id="btn-theme-toggle" class="btn btn-sm js-theme-toggle" title="切换浅色/深色模式">
+                        <span class="js-theme-label">深色</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 内联错误提示 -->
+            <div id="error-banner" class="error-banner hidden" role="alert">
+                <span id="error-text"></span>
+                <button type="button" id="error-close" class="error-close" aria-label="关闭提示">&times;</button>
+            </div>
+
+            <!-- 第二行：吸顶播放控制栏 -->
+            <div class="header-row-controls">
+                <div class="control-buttons">
+                    <button type="button" id="btn-reset" class="btn btn-icon" title="重置 (R)" aria-label="重置">
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                    <button type="button" id="btn-prev" class="btn" title="上一步 (←)">
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>上一步</span>
+                    </button>
+                    <button type="button" id="btn-play" class="btn btn-primary btn-play" title="自动播放/暂停 (Space)">
+                        <svg id="icon-play" class="icon-sm" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <svg id="icon-pause" class="icon-sm hidden" width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                        <span id="text-play">自动播放</span>
+                    </button>
+                    <button type="button" id="btn-next" class="btn" title="下一步 (→)">
+                        <span>下一步</span>
+                        <svg class="icon-sm" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="progress-wrap">
+                    <span id="step-counter" class="step-counter mono">步骤 0 / 0</span>
+                    <input id="progress-slider" class="progress-slider" type="range" min="0" max="0" value="0" aria-label="动画进度">
+                </div>
+
+                <div class="speed-wrap">
+                    <span class="speed-label">速度:</span>
+                    <div class="speed-group" role="group" aria-label="播放速度">
+                        <button type="button" class="speed-btn" data-speed="1650">0.5x</button>
+                        <button type="button" class="speed-btn active" data-speed="1050">1x</button>
+                        <button type="button" class="speed-btn" data-speed="550">2x</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="workspace-grid">
+            <!-- 左栏：柱状图与接水量可视化 + 实时变量面板 -->
+            <section class="left-col">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">高度柱状图与蓄水量扫描</h2>
+                        <div class="legend">
+                            <span class="legend-item"><i class="legend-dot" style="background:var(--indigo);"></i>left / pre_max</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:var(--rose);"></i>right / sur_max</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:#38bdf8;"></i>已接雨水</span>
+                            <span class="legend-item"><i class="legend-dot" style="background:#10b981;"></i>本步新增</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-scroll">
+                            <div id="chart-stage" class="chart-stage"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">实时指标与各列接水量 <span class="mono" style="color:var(--sky);">water[]</span></h2>
+                        <span style="font-size:11.5px;color:var(--text-muted);">每次只结算较矮一侧的当前列</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="vars-grid" class="vars-grid"></div>
+                        <div class="water-track-wrap">
+                            <div class="water-tag">列水量</div>
+                            <div id="water-items" class="water-items"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右栏：原版 Python3 代码 + 当前步骤解说 -->
+            <aside class="right-col">
+                <div class="code-card">
+                    <div class="code-topbar">
+                        <div class="code-dots">
+                            <span class="dot" style="background:#ef4444;"></span>
+                            <span class="dot" style="background:#f59e0b;"></span>
+                            <span class="dot" style="background:#10b981;"></span>
+                            <span class="code-filename mono">solution.py (Python3)</span>
+                        </div>
+                        <button type="button" id="btn-copy-code" class="copy-btn">复制代码</button>
+                    </div>
+                    <div id="code-container" class="code-body mono" aria-label="Python 源代码"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span id="explain-badge" class="explain-badge badge-init">初始化</span>
+                        <span id="explain-line" class="mono" style="font-size:12px;color:var(--text-muted);">Line 3</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 id="explain-title" class="explain-title">准备开始</h3>
+                        <p id="explain-desc" class="explain-desc"></p>
+                        <div id="condition-box" class="condition-box hidden"></div>
+                        <div id="formula-box" class="formula-box hidden"></div>
+                        <div class="shortcut-hint">
+                            <span><kbd>&larr;</kbd> 上一步</span>
+                            <span><kbd>&rarr;</kbd> 下一步</span>
+                            <span><kbd>Space</kbd> 播放/暂停</span>
+                            <span><kbd>R</kbd> 重置</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 底部 3 个核心理解卡片（?embed=1 时自动隐藏） -->
+        <section id="tips-section" class="tips-grid" aria-label="核心原理解析">
+            <article class="tip-card">
+                <h3>1. 为什么 <code>pre_max &lt; sur_max</code> 就能确定左侧水量？</h3>
+                <p>第 <code>left</code> 列能接的雨水等于 <code>min(左侧真实最高, 右侧真实最高) - height[left]</code>。右侧真实最高一定 <code>&gt;= sur_max &gt; pre_max</code>，所以短板必然在左侧！因此不需要知道中间没扫到的柱子有多高，直接用 <code>pre_max</code> 结算就绝对安全。</p>
+            </article>
+            <article class="tip-card">
+                <h3>2. 为什么无需额外数组，空间复杂度 <code>O(1)</code>？</h3>
+                <p>传统前后缀分解法需要开辟两个长度为 <code>n</code> 的数组保存每个位置的前/后缀最大值（空间 <code>O(n)</code>）。相向双指针利用“短板决定水量”的单调性，只维护两个标量 <code>pre_max</code>、<code>sur_max</code>，每轮至少推进一个指针，时间 <code>O(n)</code>、空间降为 <code>O(1)</code>。</p>
+            </article>
+            <article class="tip-card">
+                <h3>3. 与 LC 84 单调栈相比有什么异同？</h3>
+                <p>本题双指针是<strong>竖着按列</strong>累加雨水（<code>O(1)</code> 空间，无需栈）；LC 84 柱状图最大矩形必须找到左右第一个严格矮的柱子确定宽度，因此使用<strong>单调递增栈</strong>。接雨水也能用单调递减栈<strong>横着按行</strong>求解，对比看能彻底吃透两类题。</p>
+            </article>
+        </section>
+    </main>
+
+    <!-- 全局轻量提示 -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ==========================================
+            // 1. 原版 Python 3 源代码（逐字保留空白与拼写）
+            // ==========================================
+            const LC42_CODE_LINES = [
+                { num: 1,  text: 'class Solution:' },
+                { num: 2,  text: '    def trap(self, height: List[int]) -> int:' },
+                { num: 3,  text: '        n = len(height)' },
+                { num: 4,  text: '        ans = 0' },
+                { num: 5,  text: '        left = 0' },
+                { num: 6,  text: '        right = n - 1' },
+                { num: 7,  text: '        pre_max = 0' },
+                { num: 8,  text: '        sur_max = 0' },
+                { num: 9,  text: '        while left < right :' },
+                { num: 10, text: '            pre_max = max(pre_max, height[left])' },
+                { num: 11, text: '            sur_max = max(sur_max, height[right])' },
+                { num: 12, text: '            if pre_max < sur_max:' },
+                { num: 13, text: '                ans += pre_max - height[left]' },
+                { num: 14, text: '                left +=1' },
+                { num: 15, text: '            else:' },
+                { num: 16, text: '                ans +=sur_max - height[right]' },
+                { num: 17, text: '                right -=1' },
+                { num: 18, text: '        return ans' }
+            ];
+
+            const FALLBACK_EMBED_BASE = 'https://zhaugust.github.io/leetcode-animations/lc42_trapping_rain_water.html';
+
+            const state = {
+                isRealEmbed: false,
+                isPreviewEmbed: false,
+                theme: 'light',
+                rawHeight: [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1],
+                steps: [],
+                currentIndex: 0,
+                isPlaying: false,
+                speedMs: 1050,
+                timer: null,
+                toastTimer: null
+            };
+
+            // ==========================================
+            // 2. 通用工具函数
+            // ==========================================
+            function safeGetStorage(key, fallback) {
+                try {
+                    const val = window.localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            function safeSetStorage(key, val) {
+                try {
+                    window.localStorage.setItem(key, val);
+                } catch (err) {
+                    // 沙盒环境禁用 localStorage 时静默忽略
+                }
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                if (state.toastTimer) clearTimeout(state.toastTimer);
+                state.toastTimer = setTimeout(() => {
+                    el.classList.remove('show');
+                }, 2200);
+            }
+
+            function copyText(text, okMsg) {
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) showToast(okMsg || '已复制到剪贴板');
+                    else showToast('复制受限，请手动选中复制');
+                };
+
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(
+                            () => showToast(okMsg || '已复制到剪贴板'),
+                            () => fallbackCopy()
+                        );
+                    } else {
+                        fallbackCopy();
+                    }
+                } catch (err) {
+                    fallbackCopy();
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // 单遍词法高亮（杜绝二次替换破坏 HTML 标签）
+            function highlightPython(code) {
+                const tokenRegex = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(class|def|while|if|else|return|and|or|not|for|in)\b|\b(len|max|min|List|int)\b|\b(Solution|trap)\b|\b(\d+)\b/gm;
+                let html = '';
+                let lastIndex = 0;
+                let match;
+
+                while ((match = tokenRegex.exec(code)) !== null) {
+                    if (match.index > lastIndex) {
+                        html += escapeHtml(code.slice(lastIndex, match.index));
+                    }
+                    const safe = escapeHtml(match[0]);
+                    if (match[1]) html += `<span class="tok-cmt">${safe}</span>`;
+                    else if (match[2]) html += `<span class="tok-str">${safe}</span>`;
+                    else if (match[3]) html += `<span class="tok-kw">${safe}</span>`;
+                    else if (match[4]) html += `<span class="tok-builtin">${safe}</span>`;
+                    else if (match[5]) html += `<span class="tok-def">${safe}</span>`;
+                    else if (match[6]) html += `<span class="tok-num">${safe}</span>`;
+                    else html += safe;
+                    lastIndex = tokenRegex.lastIndex;
+                }
+
+                if (lastIndex < code.length) {
+                    html += escapeHtml(code.slice(lastIndex));
+                }
+                return html;
+            }
+
+            // ==========================================
+            // 3. 主题与 Notion /embed 支持
+            // ==========================================
+            function buildEmbedUrl() {
+                let base = FALLBACK_EMBED_BASE;
+                try {
+                    const loc = window.location;
+                    if (loc && /^https?:$/.test(loc.protocol) && loc.origin && loc.origin !== 'null') {
+                        base = `${loc.origin}${loc.pathname}`;
+                    }
+                } catch (err) {
+                    base = FALLBACK_EMBED_BASE;
+                }
+                return `${base}?embed=1${state.theme === 'dark' ? '&theme=dark' : ''}`;
+            }
+
+            function applyTheme(theme) {
+                state.theme = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                safeSetStorage('lc_anim_theme', state.theme);
+
+                document.querySelectorAll('.js-theme-label').forEach(el => {
+                    el.textContent = state.theme === 'dark' ? '浅色' : '深色';
+                });
+            }
+
+            function syncEmbedChrome() {
+                const compactEmbed = state.isRealEmbed || state.isPreviewEmbed;
+                const backBtn = document.getElementById('btn-back-library');
+                const previewBtn = document.getElementById('btn-preview-embed');
+                const copyEmbedBtn = document.getElementById('btn-copy-this-embed');
+                const tipsSection = document.getElementById('tips-section');
+                const previewBanner = document.getElementById('embed-preview-banner');
+
+                if (backBtn) backBtn.classList.toggle('hidden', compactEmbed);
+                if (previewBtn) previewBtn.classList.toggle('hidden', compactEmbed);
+                if (copyEmbedBtn) copyEmbedBtn.classList.toggle('hidden', state.isRealEmbed);
+                if (tipsSection) tipsSection.classList.toggle('hidden', compactEmbed);
+                if (previewBanner) {
+                    previewBanner.classList.toggle('hidden', !(state.isPreviewEmbed && !state.isRealEmbed));
+                }
+            }
+
+            function showError(msg) {
+                const banner = document.getElementById('error-banner');
+                const text = document.getElementById('error-text');
+                if (banner && text) {
+                    text.textContent = msg;
+                    banner.classList.remove('hidden');
+                }
+            }
+
+            function hideError() {
+                const banner = document.getElementById('error-banner');
+                if (banner) banner.classList.add('hidden');
+            }
+
+            // ==========================================
+            // 4. LC 42 相向双指针步骤生成器
+            // ==========================================
+            function generateLc42Steps(rawHeight) {
+                const steps = [];
+                const height = rawHeight.slice();
+                const n = height.length;
+                const water = new Array(n).fill(0);
+                const settled = new Array(n).fill(false);
+
+                let ans = 0;
+                let left = 0;
+                let right = n - 1;
+                let preMax = 0;
+                let surMax = 0;
+
+                function record(cfg) {
+                    steps.push({
+                        line: cfg.line,
+                        badgeClass: cfg.badgeClass,
+                        badgeLabel: cfg.badgeLabel,
+                        title: cfg.title,
+                        desc: cfg.desc,
+                        height: height.slice(),
+                        n: n,
+                        left: cfg.left !== undefined ? cfg.left : left,
+                        right: cfg.right !== undefined ? cfg.right : right,
+                        preMax: cfg.preMax !== undefined ? cfg.preMax : preMax,
+                        surMax: cfg.surMax !== undefined ? cfg.surMax : surMax,
+                        preUpdated: Boolean(cfg.preUpdated),
+                        surUpdated: Boolean(cfg.surUpdated),
+                        ans: cfg.ans !== undefined ? cfg.ans : ans,
+                        stepWater: cfg.stepWater !== undefined ? cfg.stepWater : null,
+                        activeCol: cfg.activeCol !== undefined ? cfg.activeCol : null,
+                        activeSide: cfg.activeSide || null,
+                        water: water.slice(),
+                        settled: settled.slice(),
+                        condition: cfg.condition || null,
+                        formula: cfg.formula || null,
+                        isFinal: Boolean(cfg.isFinal)
+                    });
+                }
+
+                record({
+                    line: 3,
+                    badgeClass: 'badge-init',
+                    badgeLabel: '初始化',
+                    title: `读取数组长度 n = ${n}`,
+                    desc: `柱子下标范围为 <code>0 .. ${n - 1}</code>。我们将使用相向双指针从两端向中间逼近。`,
+                    left: null,
+                    right: null,
+                    preMax: 0,
+                    surMax: 0
+                });
+
+                record({
+                    line: 4,
+                    badgeClass: 'badge-init',
+                    badgeLabel: '初始化',
+                    title: '初始化总接水量 ans = 0',
+                    desc: '后续每结算一列（左侧 <code>left</code> 或右侧 <code>right</code>），都会将这一列的积水量累加到 <code>ans</code>。',
+                    left: null,
+                    right: null
+                });
+
+                record({
+                    line: 5,
+                    badgeClass: 'badge-left',
+                    badgeLabel: '左指针',
+                    title: '初始化左指针 left = 0',
+                    desc: '<code>left</code> 指向尚未结算的最左端柱子，初始位置为下标 <code>0</code>。',
+                    left: 0,
+                    right: null
+                });
+
+                record({
+                    line: 6,
+                    badgeClass: 'badge-right',
+                    badgeLabel: '右指针',
+                    title: `初始化右指针 right = ${n - 1}`,
+                    desc: `<code>right</code> 指向尚未结算的最右端柱子，初始位置为下标 <code>${n - 1}</code>。`,
+                    left: 0,
+                    right: n - 1
+                });
+
+                record({
+                    line: 7,
+                    badgeClass: 'badge-left',
+                    badgeLabel: '前缀最大值',
+                    title: '初始化 pre_max = 0',
+                    desc: '<code>pre_max</code> 动态记录区间 <code>[0 .. left]</code> 的柱高最大值。'
+                });
+
+                record({
+                    line: 8,
+                    badgeClass: 'badge-right',
+                    badgeLabel: '后缀最大值',
+                    title: '初始化 sur_max = 0',
+                    desc: '<code>sur_max</code> 动态记录区间 <code>[right .. n-1]</code> 的柱高最大值。'
+                });
+
+                while (left < right) {
+                    record({
+                        line: 9,
+                        badgeClass: 'badge-loop',
+                        badgeLabel: '循环判断',
+                        title: `检查 left (${left}) < right (${right})`,
+                        desc: `左右指针尚未相遇，进入本轮循环，更新两端最大值并决定结算哪一侧。`,
+                        condition: {
+                            cls: 'pass-amber',
+                            text: `left (${left}) < right (${right}) → True（继续循环）`
+                        }
+                    });
+
+                    const oldPre = preMax;
+                    preMax = Math.max(preMax, height[left]);
+                    const preChanged = preMax > oldPre;
+
+                    record({
+                        line: 10,
+                        badgeClass: 'badge-left',
+                        badgeLabel: preChanged ? '更新 pre_max' : '保持 pre_max',
+                        title: preChanged
+                            ? `pre_max 更新为 ${preMax}（来自 height[${left}]）`
+                            : `pre_max 保持为 ${preMax}`,
+                        desc: preChanged
+                            ? `当前左柱 <code>height[${left}] = ${height[left]}</code> 高于旧值 <code>${oldPre}</code>，因此前缀最大值升高到 <code>${preMax}</code>。`
+                            : `当前左柱 <code>height[${left}] = ${height[left]}</code> 未超过 <code>${oldPre}</code>，<code>pre_max</code> 保持 <code>${preMax}</code>。`,
+                        preUpdated: preChanged,
+                        activeSide: 'left'
+                    });
+
+                    const oldSur = surMax;
+                    surMax = Math.max(surMax, height[right]);
+                    const surChanged = surMax > oldSur;
+
+                    record({
+                        line: 11,
+                        badgeClass: 'badge-right',
+                        badgeLabel: surChanged ? '更新 sur_max' : '保持 sur_max',
+                        title: surChanged
+                            ? `sur_max 更新为 ${surMax}（来自 height[${right}]）`
+                            : `sur_max 保持为 ${surMax}`,
+                        desc: surChanged
+                            ? `当前右柱 <code>height[${right}] = ${height[right]}</code> 高于旧值 <code>${oldSur}</code>，因此后缀最大值升高到 <code>${surMax}</code>。`
+                            : `当前右柱 <code>height[${right}] = ${height[right]}</code> 未超过 <code>${oldSur}</code>，<code>sur_max</code> 保持 <code>${surMax}</code>。`,
+                        surUpdated: surChanged,
+                        activeSide: 'right'
+                    });
+
+                    if (preMax < surMax) {
+                        record({
+                            line: 12,
+                            badgeClass: 'badge-left',
+                            badgeLabel: '左侧较矮',
+                            title: `pre_max (${preMax}) < sur_max (${surMax})，结算左列`,
+                            desc: `右侧已经存在高度 <code>${surMax} &gt; ${preMax}</code> 的墙，所以 <code>left = ${left}</code> 这一列的短板一定是左侧 <code>pre_max = ${preMax}</code>。`,
+                            activeSide: 'left',
+                            condition: {
+                                cls: 'pass-left',
+                                text: `pre_max (${preMax}) < sur_max (${surMax}) → True（进入 if 分支结算 left）`
+                            }
+                        });
+
+                        const w = preMax - height[left];
+                        const prevAns = ans;
+                        ans += w;
+                        water[left] = w;
+                        settled[left] = true;
+
+                        record({
+                            line: 13,
+                            badgeClass: w > 0 ? 'badge-water' : 'badge-left',
+                            badgeLabel: w > 0 ? `左侧接水 +${w}` : '左侧无积水',
+                            title: w > 0
+                                ? `下标 ${left} 接到 ${w} 格雨水，ans = ${ans}`
+                                : `下标 ${left} 与 pre_max 等高，接到 0 格雨水`,
+                            desc: w > 0
+                                ? `水位由 <code>pre_max = ${preMax}</code> 决定，减去柱高 <code>height[${left}] = ${height[left]}</code>，新增雨水 <strong>${w}</strong>。`
+                                : `当前柱高 <code>height[${left}] = ${height[left]}</code> 恰好等于 <code>pre_max = ${preMax}</code>，无法蓄水（<code>+0</code>）。`,
+                            stepWater: w,
+                            activeCol: left,
+                            activeSide: 'left',
+                            formula: {
+                                side: 'left',
+                                expr: `pre_max (${preMax}) - height[${left}] (${height[left]}) = ${w}`,
+                                prevAns: prevAns,
+                                newAns: ans,
+                                w: w
+                            }
+                        });
+
+                        const oldLeft = left;
+                        left += 1;
+
+                        record({
+                            line: 14,
+                            badgeClass: 'badge-left',
+                            badgeLabel: '左指针右移',
+                            title: `left += 1（${oldLeft} → ${left}）`,
+                            desc: `下标 <code>${oldLeft}</code> 已结算完毕，左指针向右移动一位至 <code>left = ${left}</code>。`,
+                            activeSide: 'left'
+                        });
+                    } else {
+                        record({
+                            line: 12,
+                            badgeClass: 'badge-right',
+                            badgeLabel: '右侧不高于左侧',
+                            title: `pre_max (${preMax}) >= sur_max (${surMax})，转入 else`,
+                            desc: `左侧已经存在高度 <code>${preMax} &gt;= ${surMax}</code> 的墙，右侧 <code>sur_max = ${surMax}</code> 是短板。`,
+                            activeSide: 'right',
+                            condition: {
+                                cls: 'pass-right',
+                                text: `pre_max (${preMax}) < sur_max (${surMax}) → False（进入 else 分支结算 right）`
+                            }
+                        });
+
+                        record({
+                            line: 15,
+                            badgeClass: 'badge-right',
+                            badgeLabel: '进入 else',
+                            title: `准备结算右侧下标 right = ${right}`,
+                            desc: `将使用 <code>sur_max = ${surMax}</code> 计算第 <code>${right}</code> 列的积水量。`,
+                            activeSide: 'right'
+                        });
+
+                        const w = surMax - height[right];
+                        const prevAns = ans;
+                        ans += w;
+                        water[right] = w;
+                        settled[right] = true;
+
+                        record({
+                            line: 16,
+                            badgeClass: w > 0 ? 'badge-water' : 'badge-right',
+                            badgeLabel: w > 0 ? `右侧接水 +${w}` : '右侧无积水',
+                            title: w > 0
+                                ? `下标 ${right} 接到 ${w} 格雨水，ans = ${ans}`
+                                : `下标 ${right} 与 sur_max 等高，接到 0 格雨水`,
+                            desc: w > 0
+                                ? `水位由 <code>sur_max = ${surMax}</code> 决定，减去柱高 <code>height[${right}] = ${height[right]}</code>，新增雨水 <strong>${w}</strong>。`
+                                : `当前柱高 <code>height[${right}] = ${height[right]}</code> 恰好等于 <code>sur_max = ${surMax}</code>，无法蓄水（<code>+0</code>）。`,
+                            stepWater: w,
+                            activeCol: right,
+                            activeSide: 'right',
+                            formula: {
+                                side: 'right',
+                                expr: `sur_max (${surMax}) - height[${right}] (${height[right]}) = ${w}`,
+                                prevAns: prevAns,
+                                newAns: ans,
+                                w: w
+                            }
+                        });
+
+                        const oldRight = right;
+                        right -= 1;
+
+                        record({
+                            line: 17,
+                            badgeClass: 'badge-right',
+                            badgeLabel: '右指针左移',
+                            title: `right -= 1（${oldRight} → ${right}）`,
+                            desc: `下标 <code>${oldRight}</code> 已结算完毕，右指针向左移动一位至 <code>right = ${right}</code>。`,
+                            activeSide: 'right'
+                        });
+                    }
+                }
+
+                // 退出循环：相遇的最高峰所在列接水量恒为 0
+                settled[left] = true;
+                water[left] = 0;
+
+                record({
+                    line: 9,
+                    badgeClass: 'badge-loop',
+                    badgeLabel: '退出循环',
+                    title: `left (${left}) == right (${right})，指针相遇`,
+                    desc: `相遇位置下标 <code>${left}</code>（柱高 <code>${height[left]}</code>）是全局最高柱之一，不可能在其上方积水，结束 <code>while</code> 循环。`,
+                    condition: {
+                        cls: 'pass-amber',
+                        text: `left (${left}) < right (${right}) → False（退出循环）`
+                    }
+                });
+
+                record({
+                    line: 18,
+                    badgeClass: 'badge-done',
+                    badgeLabel: '执行完毕',
+                    title: `返回最终总接水量：ans = ${ans}`,
+                    desc: `所有列均已结算完毕！各列水量之和为 <code>${water.join(' + ')} = ${ans}</code>，总接水量为 <strong>${ans}</strong>。`,
+                    isFinal: true
+                });
+
+                return steps;
+            }
+
+            // ==========================================
+            // 5. 渲染柱状图、指标、代码、解说、控制栏
+            // ==========================================
+            function renderChart(step) {
+                const stage = document.getElementById('chart-stage');
+                if (!stage) return;
+
+                const n = step.n;
+                const maxH = Math.max(1, ...step.height);
+
+                // 顶部指针泳道（left / right）
+                let pointerHtml = '<div class="pointer-lane">';
+                for (let col = 0; col < n; col++) {
+                    const badges = [];
+                    if (step.left === col) badges.push('<span class="ptr-badge ptr-left">left</span>');
+                    if (step.right === col) badges.push('<span class="ptr-badge ptr-right">right</span>');
+                    pointerHtml += `<div class="pointer-slot">${badges.join('')}</div>`;
+                }
+                pointerHtml += '</div>';
+
+                // 网格线
+                const midVal = maxH % 2 === 0 ? maxH / 2 : (maxH / 2).toFixed(1);
+                const gridHtml = `
+                    <div class="grid-line" style="bottom: 100%;"><span class="grid-label mono">${maxH}</span></div>
+                    <div class="grid-line" style="bottom: 50%;"><span class="grid-label mono">${midVal}</span></div>
+                `;
+
+                // pre_max（左标签）与 sur_max（右标签）水平虚线参考线
+                let guidesHtml = '';
+                const sameGuide = step.preMax > 0 && step.surMax > 0 && step.preMax === step.surMax;
+                if (step.preMax > 0) {
+                    const pct = (step.preMax / maxH) * 100;
+                    const tagOffset = sameGuide ? 'top: -12px;' : 'top: 0;';
+                    guidesHtml += `
+                        <div class="max-guide max-guide-pre ${step.preUpdated ? 'guide-updated' : ''}" style="bottom: ${pct}%;">
+                            <span class="guide-tag guide-tag-pre mono" style="${tagOffset}">pre_max=${step.preMax}</span>
+                        </div>
+                    `;
+                }
+                if (step.surMax > 0) {
+                    const pct = (step.surMax / maxH) * 100;
+                    const tagOffset = sameGuide ? 'top: -12px;' : 'top: 0;';
+                    guidesHtml += `
+                        <div class="max-guide max-guide-sur ${step.surUpdated ? 'guide-updated' : ''}" style="bottom: ${pct}%;">
+                            <span class="guide-tag guide-tag-sur mono" style="${tagOffset}">sur_max=${step.surMax}</span>
+                        </div>
+                    `;
+                }
+
+                // 柱子与堆叠雨水
+                let barsHtml = '<div class="bars-row">';
+                for (let col = 0; col < n; col++) {
+                    const h = step.height[col];
+                    const w = step.settled[col] ? step.water[col] : 0;
+                    const isNewWater = step.activeCol === col && step.stepWater !== null;
+                    const isLeft = step.left === col;
+                    const isRight = step.right === col;
+                    const isBoth = isLeft && isRight;
+
+                    const colClasses = ['bar-col'];
+                    if (isLeft && step.activeSide === 'left') colClasses.push('is-active-col', 'is-active-left');
+                    else if (isRight && step.activeSide === 'right') colClasses.push('is-active-col', 'is-active-right');
+
+                    const hPct = h === 0 ? 0 : (h / maxH) * 100;
+                    const wPct = w === 0 ? 0 : (w / maxH) * 100;
+
+                    let waterHtml = '';
+                    if (w > 0) {
+                        const showInnerVal = wPct >= 9;
+                        const plusBadge = isNewWater
+                            ? `<span class="water-plus-badge mono">+${step.stepWater}</span>`
+                            : '';
+                        waterHtml = `
+                            <div class="water-rect ${isNewWater ? 'is-new-water' : ''}" style="height: ${wPct}%;">
+                                ${plusBadge}
+                                ${showInnerVal ? `<span class="water-inner-val mono">${w}</span>` : ''}
+                            </div>
+                        `;
+                    } else if (isNewWater && step.stepWater === 0) {
+                        // 本步结算为 0 格雨水时，在柱顶显示轻量 +0 提示
+                        waterHtml = `
+                            <div style="position:relative;width:100%;height:0;z-index:7;">
+                                <span class="water-plus-badge is-zero mono" style="top:-22px;">+0</span>
+                            </div>
+                        `;
+                    }
+
+                    const barClasses = ['bar-rect'];
+                    if (h === 0) barClasses.push('zero-bar');
+                    if (w > 0) barClasses.push('has-water-above');
+                    if (isBoth) barClasses.push('is-both');
+                    else if (isLeft) barClasses.push('is-left');
+                    else if (isRight) barClasses.push('is-right');
+                    else if (step.settled[col]) barClasses.push('is-settled');
+
+                    let valHtml = '';
+                    if (h === 0) {
+                        valHtml = w === 0 ? `<span class="bar-val mono above-muted">0</span>` : '';
+                    } else if (hPct >= 14) {
+                        valHtml = `<span class="bar-val mono">${h}</span>`;
+                    } else if (w === 0) {
+                        valHtml = `<span class="bar-val mono above">${h}</span>`;
+                    }
+
+                    barsHtml += `
+                        <div class="${colClasses.join(' ')}">
+                            ${waterHtml}
+                            <div class="${barClasses.join(' ')}" style="height: ${hPct}%;">
+                                ${valHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+                barsHtml += '</div>';
+
+                // 底部下标行
+                let idxHtml = '<div class="index-row">';
+                for (let col = 0; col < n; col++) {
+                    const cls = ['index-cell', 'mono'];
+                    if (step.left === col && step.right === col) cls.push('is-both-idx');
+                    else if (step.left === col) cls.push('is-left-idx');
+                    else if (step.right === col) cls.push('is-right-idx');
+                    idxHtml += `<div class="${cls.join(' ')}">${col}</div>`;
+                }
+                idxHtml += '</div>';
+
+                stage.innerHTML =
+                    pointerHtml +
+                    `<div class="plot-area">${gridHtml}${guidesHtml}${barsHtml}</div>` +
+                    idxHtml;
+            }
+
+            function renderVars(step) {
+                const varsGrid = document.getElementById('vars-grid');
+                if (varsGrid) {
+                    const stepWText = step.stepWater !== null ? `+${step.stepWater}` : '-';
+                    varsGrid.innerHTML = `
+                        <div class="var-box ${step.activeSide === 'left' || step.line === 5 ? 'highlight-left' : ''}">
+                            <div class="var-name mono">left</div>
+                            <div class="var-value mono">${step.left !== null ? step.left : '-'}</div>
+                        </div>
+                        <div class="var-box ${step.activeSide === 'right' || step.line === 6 ? 'highlight-right' : ''}">
+                            <div class="var-name mono">right</div>
+                            <div class="var-value mono">${step.right !== null ? step.right : '-'}</div>
+                        </div>
+                        <div class="var-box ${step.preUpdated || step.line === 10 ? 'highlight-left' : ''}">
+                            <div class="var-name mono">pre_max</div>
+                            <div class="var-value mono">${step.preMax}</div>
+                        </div>
+                        <div class="var-box ${step.surUpdated || step.line === 11 ? 'highlight-right' : ''}">
+                            <div class="var-name mono">sur_max</div>
+                            <div class="var-value mono">${step.surMax}</div>
+                        </div>
+                        <div class="var-box ${step.stepWater !== null && step.stepWater > 0 ? 'highlight-water' : ''}">
+                            <div class="var-name">本步接水</div>
+                            <div class="var-value mono">${stepWText}</div>
+                        </div>
+                        <div class="var-box ${step.isFinal || (step.stepWater !== null && step.stepWater > 0) ? 'highlight-ans' : ''}">
+                            <div class="var-name">总接水量 ans</div>
+                            <div class="var-value mono">${step.ans}</div>
+                        </div>
+                    `;
+                }
+
+                const waterWrap = document.getElementById('water-items');
+                if (waterWrap) {
+                    waterWrap.innerHTML = step.height.map((_, idx) => {
+                        const isSettled = step.settled[idx];
+                        const isNew = step.activeCol === idx && step.stepWater !== null;
+                        const w = step.water[idx];
+                        const cls = ['water-chip'];
+                        if (isNew) cls.push('is-new');
+                        else if (isSettled && w > 0) cls.push('is-settled-pos');
+                        else if (isSettled) cls.push('is-settled-zero');
+                        else cls.push('is-pending');
+
+                        return `
+                            <div class="${cls.join(' ')}">
+                                <div class="chip-idx mono">[${idx}]</div>
+                                <div class="chip-w mono">${isSettled ? w : '?'}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            function renderCode(activeLine) {
+                const container = document.getElementById('code-container');
+                if (!container) return;
+                container.innerHTML = LC42_CODE_LINES.map(line => `
+                    <div class="code-line ${line.num === activeLine ? 'active' : ''}">
+                        <span class="line-no">${line.num}</span>
+                        <pre class="code-text">${highlightPython(line.text)}</pre>
+                    </div>
+                `).join('');
+            }
+
+            function renderExplain(step) {
+                const badge = document.getElementById('explain-badge');
+                const lineTag = document.getElementById('explain-line');
+                const title = document.getElementById('explain-title');
+                const desc = document.getElementById('explain-desc');
+                const condBox = document.getElementById('condition-box');
+                const formulaBox = document.getElementById('formula-box');
+
+                if (badge) {
+                    badge.className = `explain-badge ${step.badgeClass}`;
+                    badge.textContent = step.badgeLabel;
+                }
+                if (lineTag) lineTag.textContent = `Line ${step.line}`;
+                if (title) title.textContent = step.title;
+                if (desc) desc.innerHTML = step.desc;
+
+                if (condBox) {
+                    if (step.condition) {
+                        condBox.className = `condition-box ${step.condition.cls}`;
+                        condBox.textContent = step.condition.text;
+                    } else {
+                        condBox.className = 'condition-box hidden';
+                    }
+                }
+
+                if (formulaBox) {
+                    if (step.formula) {
+                        const f = step.formula;
+                        formulaBox.className = `formula-box ${f.w > 0 ? 'updated' : ''}`;
+                        formulaBox.innerHTML = `
+                            <div class="formula-main mono">${f.expr}</div>
+                            <div>${f.w > 0
+                                ? `ans: ${f.prevAns} + ${f.w} = <strong>${f.newAns}</strong>`
+                                : `本列无新增积水，ans 保持 <strong>${f.newAns}</strong>`
+                            }</div>
+                        `;
+                    } else {
+                        formulaBox.className = 'formula-box hidden';
+                    }
+                }
+            }
+
+            function renderControls() {
+                const total = state.steps.length;
+                const idx = state.currentIndex;
+                const counter = document.getElementById('step-counter');
+                const slider = document.getElementById('progress-slider');
+                const btnPrev = document.getElementById('btn-prev');
+                const btnNext = document.getElementById('btn-next');
+                const iconPlay = document.getElementById('icon-play');
+                const iconPause = document.getElementById('icon-pause');
+                const textPlay = document.getElementById('text-play');
+
+                if (counter) counter.textContent = `步骤 ${idx + 1} / ${total}`;
+                if (slider) {
+                    slider.max = Math.max(0, total - 1);
+                    slider.value = idx;
+                }
+                if (btnPrev) btnPrev.disabled = idx <= 0;
+                if (btnNext) btnNext.disabled = idx >= total - 1;
+
+                if (iconPlay && iconPause && textPlay) {
+                    if (state.isPlaying) {
+                        iconPlay.classList.add('hidden');
+                        iconPause.classList.remove('hidden');
+                        textPlay.textContent = '暂停';
+                    } else {
+                        iconPlay.classList.remove('hidden');
+                        iconPause.classList.add('hidden');
+                        textPlay.textContent = idx >= total - 1 ? '重新播放' : '自动播放';
+                    }
+                }
+            }
+
+            function renderAll() {
+                const step = state.steps[state.currentIndex];
+                if (!step) return;
+                renderChart(step);
+                renderVars(step);
+                renderCode(step.line);
+                renderExplain(step);
+                renderControls();
+            }
+
+            // ==========================================
+            // 6. 播放控制与输入校验
+            // ==========================================
+            function pause() {
+                state.isPlaying = false;
+                if (state.timer !== null) {
+                    clearInterval(state.timer);
+                    state.timer = null;
+                }
+                renderControls();
+            }
+
+            function startPlay() {
+                if (state.currentIndex >= state.steps.length - 1) {
+                    state.currentIndex = 0;
+                }
+                state.isPlaying = true;
+                if (state.timer !== null) clearInterval(state.timer);
+                state.timer = setInterval(() => {
+                    if (state.currentIndex < state.steps.length - 1) {
+                        state.currentIndex++;
+                        renderAll();
+                    } else {
+                        pause();
+                    }
+                }, state.speedMs);
+                renderControls();
+            }
+
+            function togglePlay() {
+                if (state.isPlaying) pause();
+                else startPlay();
+            }
+
+            function nextStep() {
+                pause();
+                if (state.currentIndex < state.steps.length - 1) {
+                    state.currentIndex++;
+                    renderAll();
+                }
+            }
+
+            function prevStep() {
+                pause();
+                if (state.currentIndex > 0) {
+                    state.currentIndex--;
+                    renderAll();
+                }
+            }
+
+            function reset() {
+                pause();
+                state.currentIndex = 0;
+                renderAll();
+            }
+
+            function setSpeed(ms) {
+                state.speedMs = ms;
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.classList.toggle('active', Number(btn.getAttribute('data-speed')) === ms);
+                });
+                if (state.isPlaying) startPlay();
+            }
+
+            function loadHeights(arr, presetKey) {
+                pause();
+                hideError();
+                state.rawHeight = arr.slice();
+                state.steps = generateLc42Steps(arr);
+                state.currentIndex = 0;
+
+                const input = document.getElementById('customInput');
+                if (input) input.value = arr.join(',');
+
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-preset') === presetKey);
+                });
+
+                renderAll();
+            }
+
+            function applyCustomInput() {
+                try {
+                    const input = document.getElementById('customInput');
+                    const raw = (input ? input.value : '').trim();
+                    const cleaned = raw.replace(/^\[|\]$/g, '').trim();
+                    if (!cleaned) {
+                        showError('请输入逗号分隔的非负整数数组，例如：0,1,0,2,1,0,1,3,2,1,2,1');
+                        return;
+                    }
+                    const parts = cleaned.split(/[,，\s]+/).filter(Boolean);
+                    if (parts.length < 1 || parts.length > 20) {
+                        showError('数组长度请保持在 1 ~ 20 之间。');
+                        return;
+                    }
+                    const parsed = parts.map(token => {
+                        if (!/^\d+$/.test(token)) {
+                            throw new Error(`发现无效输入 "${token}"，请只输入非负整数。`);
+                        }
+                        const val = Number(token);
+                        if (!Number.isSafeInteger(val) || val < 0 || val > 20) {
+                            throw new Error(`高度值 "${token}" 超出范围（支持 0 ~ 20）。`);
+                        }
+                        return val;
+                    });
+                    loadHeights(parsed, parsed.join(','));
+                } catch (err) {
+                    showError(err && err.message ? err.message : '解析输入失败，请检查格式。');
+                }
+            }
+
+            // ==========================================
+            // 7. 启动初始化与事件绑定
+            // ==========================================
+            function init() {
+                const params = new URLSearchParams(window.location.search || '');
+                const urlEmbed = params.get('embed') === '1';
+                const urlTheme = params.get('theme');
+                const savedTheme = safeGetStorage('lc_anim_theme', 'light');
+
+                state.isRealEmbed = urlEmbed;
+                applyTheme(urlTheme === 'dark' || urlTheme === 'light' ? urlTheme : savedTheme);
+                syncEmbedChrome();
+
+                document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+                    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                });
+
+                document.getElementById('btn-preview-embed').addEventListener('click', () => {
+                    state.isPreviewEmbed = true;
+                    syncEmbedChrome();
+                    showToast('已切换为 Notion /embed 纯净预览');
+                });
+
+                document.getElementById('btn-exit-embed-preview').addEventListener('click', () => {
+                    state.isPreviewEmbed = false;
+                    syncEmbedChrome();
+                });
+
+                document.getElementById('btn-copy-this-embed').addEventListener('click', () => {
+                    copyText(buildEmbedUrl(), '已复制 LC 42 纯净 /embed 链接');
+                });
+
+                document.getElementById('btn-copy-code').addEventListener('click', () => {
+                    copyText(LC42_CODE_LINES.map(l => l.text).join('\n'), '已复制 Python 源代码');
+                });
+
+                document.getElementById('btn-reset').addEventListener('click', reset);
+                document.getElementById('btn-prev').addEventListener('click', prevStep);
+                document.getElementById('btn-play').addEventListener('click', togglePlay);
+                document.getElementById('btn-next').addEventListener('click', nextStep);
+                document.getElementById('btn-apply').addEventListener('click', applyCustomInput);
+                document.getElementById('error-close').addEventListener('click', hideError);
+
+                document.getElementById('customInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') applyCustomInput();
+                });
+
+                document.getElementById('progress-slider').addEventListener('input', (e) => {
+                    pause();
+                    state.currentIndex = Number(e.target.value) || 0;
+                    renderAll();
+                });
+
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.getAttribute('data-preset');
+                        loadHeights(key.split(',').map(Number), key);
+                    });
+                });
+
+                document.querySelectorAll('.speed-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        setSpeed(Number(btn.getAttribute('data-speed')) || 1050);
+                    });
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    const tag = document.activeElement ? document.activeElement.tagName : '';
+                    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+                    if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        nextStep();
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        prevStep();
+                    } else if (e.key === ' ') {
+                        e.preventDefault();
+                        togglePlay();
+                    } else if (e.key === 'r' || e.key === 'R') {
+                        reset();
+                    }
+                });
+
+                loadHeights([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1], '0,1,0,2,1,0,1,3,2,1,2,1');
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>

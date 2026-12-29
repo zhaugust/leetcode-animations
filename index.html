@@ -2996,6 +2996,11 @@
                     </div>
                 </div>
 
+                <div style="margin-bottom:10px;">
+                    <label class="field-label" for="embed-problem-select">选择题目</label>
+                    <select id="embed-problem-select" class="text-input"></select>
+                </div>
+
                 <div class="url-preview-list">
                     <div class="url-preview-item">
                         <div class="url-preview-meta">
@@ -3006,14 +3011,14 @@
                     </div>
                     <div class="url-preview-item">
                         <div class="url-preview-meta">
-                            <div class="url-preview-name">② LC 84 纯净嵌入链接（浅色 Notion 推荐）</div>
+                            <div id="preview-light-label" class="url-preview-name">② LC 84 纯净嵌入链接（浅色 Notion 推荐）</div>
                             <div id="preview-lc84-light" class="url-preview-val mono"></div>
                         </div>
                         <button type="button" class="btn btn-primary btn-sm" id="btn-copy-lc84-light">复制 /embed</button>
                     </div>
                     <div class="url-preview-item">
                         <div class="url-preview-meta">
-                            <div class="url-preview-name">③ LC 84 纯净嵌入链接（深色 Notion 推荐）</div>
+                            <div id="preview-dark-label" class="url-preview-name">③ LC 84 纯净嵌入链接（深色 Notion 推荐）</div>
                             <div id="preview-lc84-dark" class="url-preview-val mono"></div>
                         </div>
                         <button type="button" class="btn btn-sm" id="btn-copy-lc84-dark">复制深色版</button>
@@ -3078,7 +3083,7 @@
                     difficulty: '困难',
                     difficultyKey: 'hard',
                     tags: ['单调栈', '双指针'],
-                    status: 'planned',
+                    status: 'ready',
                     mode: 'file',
                     file: 'lc42_trapping_rain_water.html',
                     pattern: 'rain',
@@ -3093,7 +3098,7 @@
                     difficulty: '中等',
                     difficultyKey: 'medium',
                     tags: ['单调栈'],
-                    status: 'planned',
+                    status: 'ready',
                     mode: 'file',
                     file: 'lc739_daily_temperatures.html',
                     pattern: 'temp',
@@ -3108,7 +3113,7 @@
                     difficulty: '中等',
                     difficultyKey: 'medium',
                     tags: ['双指针', '贪心'],
-                    status: 'planned',
+                    status: 'ready',
                     mode: 'file',
                     file: 'lc11_container_with_most_water.html',
                     pattern: 'container',
@@ -3123,7 +3128,7 @@
                     difficulty: '中等',
                     difficultyKey: 'medium',
                     tags: ['滑动窗口', '哈希'],
-                    status: 'planned',
+                    status: 'ready',
                     mode: 'file',
                     file: 'lc3_longest_substring.html',
                     pattern: 'window',
@@ -3138,7 +3143,7 @@
                     difficulty: '中等',
                     difficultyKey: 'medium',
                     tags: ['链表', '哈希'],
-                    status: 'planned',
+                    status: 'ready',
                     mode: 'file',
                     file: 'lc146_lru_cache.html',
                     pattern: 'lru',
@@ -3309,10 +3314,13 @@
 
             function buildProblemEmbedUrl(problem, themeOverride) {
                 const base = getBaseUrl();
-                if (problem.mode === 'file' && problem.file) {
-                    return `${base}${problem.file}`;
-                }
                 const params = new URLSearchParams();
+                if (problem.mode === 'file' && problem.file) {
+                    params.set('embed', '1');
+                    const t = themeOverride || appState.theme;
+                    if (t === 'dark') params.set('theme', 'dark');
+                    return `${base}${problem.file}?${params.toString()}`;
+                }
                 params.set('id', problem.id);
                 params.set('embed', '1');
                 const t = themeOverride || appState.theme;
@@ -3320,15 +3328,36 @@
                 return `${base}?${params.toString()}`;
             }
 
+            function getSelectedEmbedProblem() {
+                const sel = document.getElementById('embed-problem-select');
+                const targetId = sel && sel.value ? sel.value : PROBLEMS[0].id;
+                return PROBLEMS.find(p => p.id === targetId && p.status === 'ready') || PROBLEMS[0];
+            }
+
+            function populateEmbedSelect() {
+                const sel = document.getElementById('embed-problem-select');
+                if (!sel) return;
+                const prev = sel.value;
+                const readyList = PROBLEMS.filter(p => p.status === 'ready');
+                sel.innerHTML = readyList.map(p =>
+                    `<option value="${escapeHtml(p.id)}">${escapeHtml(p.num)} · ${escapeHtml(p.title)}</option>`
+                ).join('');
+                if (prev && readyList.some(p => p.id === prev)) sel.value = prev;
+            }
+
             function updateHostUrlPreviews() {
-                const lc84 = PROBLEMS[0];
+                const prob = getSelectedEmbedProblem();
                 const homeEl = document.getElementById('preview-home-url');
                 const lightEl = document.getElementById('preview-lc84-light');
                 const darkEl = document.getElementById('preview-lc84-dark');
+                const lightLabel = document.getElementById('preview-light-label');
+                const darkLabel = document.getElementById('preview-dark-label');
 
                 if (homeEl) homeEl.textContent = getBaseUrl();
-                if (lightEl) lightEl.textContent = buildProblemEmbedUrl(lc84, 'light');
-                if (darkEl) darkEl.textContent = buildProblemEmbedUrl(lc84, 'dark');
+                if (lightLabel) lightLabel.textContent = `② ${prob.num} 纯净嵌入链接（浅色 Notion 推荐）`;
+                if (darkLabel) darkLabel.textContent = `③ ${prob.num} 纯净嵌入链接（深色 Notion 推荐）`;
+                if (lightEl) lightEl.textContent = buildProblemEmbedUrl(prob, 'light');
+                if (darkEl) darkEl.textContent = buildProblemEmbedUrl(prob, 'dark');
             }
 
             // ==========================================
@@ -3672,7 +3701,8 @@
                         if (prob.mode === 'builtin' && prob.id === '84') {
                             openView('lc84');
                         } else if (prob.mode === 'file' && prob.file) {
-                            window.open(prob.file, '_blank', 'noopener');
+                            const suffix = appState.theme === 'dark' ? '?theme=dark' : '';
+                            window.location.href = `${prob.file}${suffix}`;
                         }
                     });
                 });
@@ -4369,8 +4399,13 @@
                     }
 
                     // Notion /embed 配置弹窗（按需打开，保持首页清爽）
+                    populateEmbedSelect();
+                    const embedSelect = document.getElementById('embed-problem-select');
+                    if (embedSelect) embedSelect.addEventListener('change', updateHostUrlPreviews);
+
                     const embedModal = document.getElementById('embed-modal');
                     const openEmbedModal = () => {
+                        populateEmbedSelect();
                         updateHostUrlPreviews();
                         if (embedModal) embedModal.classList.remove('hidden');
                     };
@@ -4411,10 +4446,12 @@
                         copyText(getBaseUrl(), '已复制题库主页链接');
                     });
                     document.getElementById('btn-copy-lc84-light').addEventListener('click', () => {
-                        copyText(buildProblemEmbedUrl(PROBLEMS[0], 'light'), '已复制 LC 84 浅色 /embed 链接');
+                        const prob = getSelectedEmbedProblem();
+                        copyText(buildProblemEmbedUrl(prob, 'light'), `已复制 ${prob.num} 浅色 /embed 链接`);
                     });
                     document.getElementById('btn-copy-lc84-dark').addEventListener('click', () => {
-                        copyText(buildProblemEmbedUrl(PROBLEMS[0], 'dark'), '已复制 LC 84 深色 /embed 链接');
+                        const prob = getSelectedEmbedProblem();
+                        copyText(buildProblemEmbedUrl(prob, 'dark'), `已复制 ${prob.num} 深色 /embed 链接`);
                     });
 
                     // 搜索框
