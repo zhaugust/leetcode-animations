@@ -1327,7 +1327,7 @@
             <!-- 第一行：返回/标题 + 测试用例与主题控制 -->
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -2425,8 +2425,9 @@
                 });
 
                 document.getElementById('progress-slider').addEventListener('input', (e) => {
+                    const targetIndex = e.currentTarget.valueAsNumber;
                     pausePlay();
-                    state.currentIndex = Number(e.target.value) || 0;
+                    state.currentIndex = targetIndex;
                     renderAll();
                 });
 

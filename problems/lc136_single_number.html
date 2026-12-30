@@ -441,7 +441,7 @@
         /* 3) Arrays 数组 / 字符条 / 窗口 */
         .arr-wrap { position: relative; display: inline-flex; flex-direction: column; min-width: max-content; padding: 4px 4px 2px; }
         .arr-ptr-row { display: flex; gap: 6px; min-height: 22px; margin-bottom: 4px; }
-        .arr-ptr-cell { min-width: 46px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; flex-wrap: wrap; }
+        .arr-ptr-cell { min-width: var(--cell-width, 46px); display: flex; align-items: flex-end; justify-content: center; gap: 2px; flex-wrap: wrap; }
         .ptr-badge {
             font-size: 10.5px;
             font-weight: 700;
@@ -460,7 +460,7 @@
         .ptr-violet { background: #7c3aed; }
         .arr-cells-track { position: relative; display: flex; gap: 6px; }
         .arr-cell {
-            min-width: 46px;
+            min-width: var(--cell-width, 46px);
             height: 46px;
             padding: 0 6px;
             border-radius: 10px;
@@ -494,7 +494,7 @@
         .arr-win-amber { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
         .arr-win-tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-light); color: var(--indigo); white-space: nowrap; }
         .arr-idx-row { display: flex; gap: 6px; margin-top: 4px; }
-        .arr-idx-cell { min-width: 46px; text-align: center; font-size: 10.5px; color: var(--text-muted); }
+        .arr-idx-cell { min-width: var(--cell-width, 46px); text-align: center; font-size: 10.5px; color: var(--text-muted); }
         .arr-best-bar { height: 4px; border-radius: 999px; background: var(--emerald); margin-top: 4px; position: relative; }
 
         /* 4) Matrix 矩阵 / DP 表 / 棋盘 */
@@ -623,6 +623,7 @@
             color: var(--text-main);
             transition: all 0.18s ease;
         }
+        .struct-chip, .viz-block-title, .explain-title, .explain-desc { overflow-wrap: anywhere; }
         .struct-empty { font-size: 11.5px; color: var(--text-muted); font-style: italic; }
 
         /* 10) Metrics 指标卡片 */
@@ -796,7 +797,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -962,24 +963,28 @@
     { label: '七元素', input: '7,3,5,3,7,9,5', expected: 9 }
   ],
   parseInput(raw) {
-    const nums = String(raw || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean).map(Number);
-    if (nums.length < 1 || nums.length > 15 || nums.some(x => !Number.isInteger(x))) {
-      return { ok: false, error: '请输入 1~15 个整数（除一个外其余均成对出现），例如 4,1,2,1,2' };
+    const tokens = String(raw || '').trim().split(/[,;\s]+/);
+    if (tokens.length > 15 || tokens.some(t => !/^[+-]?\d+$/.test(t))) {
+      return { ok: false, error: '请输入 1~15 个整数，例如 4,1,2,1,2。' };
+    }
+    const nums = tokens.map(Number);
+    if (!nums.every(Number.isSafeInteger)) {
+      return { ok: false, error: '整数的绝对值不能超过 9007199254740991。' };
+    }
+    const counts = new Map();
+    for (const x of nums) counts.set(x, (counts.get(x) || 0) + 1);
+    const freq = [...counts.values()];
+    if (freq.filter(n => n === 1).length !== 1 || freq.some(n => n > 2)) {
+      return { ok: false, error: '需要恰好一个数出现一次，其余每个数都出现两次。' };
     }
     return { ok: true, value: { nums } };
   },
   generateSteps({ nums }) {
     const steps = [];
-    const maxAbs = Math.max(1, ...nums.map(v => Math.abs(v)));
-    const bitWidth = Math.max(4, Math.min(8, Math.ceil(Math.log2(maxAbs + 1))));
-    const hasNeg = nums.some(v => v < 0);
-
-    const toBin = (v) => {
-      if (hasNeg) {
-        return (v >>> 0).toString(2).slice(-8).padStart(8, v < 0 ? '1' : '0');
-      }
-      return v.toString(2).padStart(bitWidth, '0');
-    };
+    // 所有操作数使用相同位宽。含负数时多留一位符号位，按补码展示。
+    const signBits = nums.some(v => v < 0) ? 1 : 0;
+    const bitWidth = Math.max(4, ...nums.map(v => Math.abs(v).toString(2).length + signBits));
+    const toBin = v => BigInt.asUintN(bitWidth, BigInt(v)).toString(2).padStart(bitWidth, '0');
 
     const legend = [
       { color: '#f59e0b', label: '当前异或元素 x' },
@@ -1002,7 +1007,8 @@
       const pointers = activeIdx >= 0 && activeIdx < nums.length
         ? [{ idx: activeIdx, label: 'x', color: done ? 'emerald' : 'amber' }]
         : [];
-      return { name: `nums（小字为二进制表示）`, items, pointers };
+      const cellWidth = Math.max(46, bitWidth * 6 + 16);
+      return { name: signBits ? 'nums（小字为二进制补码）' : 'nums（小字为二进制表示）', items, pointers, cellWidth };
     };
 
     const makeBitArr = (prev, x, next) => {
@@ -1065,7 +1071,8 @@
     for (let i = 1; i < nums.length; i++) {
       const prev = acc;
       const x = nums[i];
-      const next = prev ^ x;
+      // Number 的按位运算会截断到 32 位，先用 BigInt 完成异或。
+      const next = Number(BigInt(prev) ^ BigInt(x));
       const cancels = next === 0;
       acc = next;
       history.push({
@@ -1328,7 +1335,7 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                         bestHtml = `<div style="position:relative;height:18px;margin-top:2px;"><div class="arr-best-bar" style="left:${bl}px;width:${bw}px;"></div>${arr.bestRange.label ? `<span class="mono" style="position:absolute;left:${bl}px;top:6px;font-size:10px;font-weight:700;color:var(--emerald);white-space:nowrap;">${escapeHtml(arr.bestRange.label)}</span>` : ''}</div>`;
                     }
                     const title = arr.name ? `<div class="viz-block-title"><span>${escapeHtml(arr.name)}</span></div>` : '';
-                    return `<div>${title}<div class="viz-scroll"><div class="arr-wrap">${ptrRow}<div class="arr-cells-track">${wins}${cells}</div><div class="arr-idx-row">${idxs}</div>${bestHtml}</div></div></div>`;
+                    return `<div>${title}<div class="viz-scroll"><div class="arr-wrap" style="--cell-width:${arr.cellWidth || 46}px">${ptrRow}<div class="arr-cells-track">${wins}${cells}</div><div class="arr-idx-row">${idxs}</div>${bestHtml}</div></div></div>`;
                 }).join('');
             }
 
@@ -1605,8 +1612,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

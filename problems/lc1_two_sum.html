@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -964,12 +964,13 @@
   parseInput(raw) {
     const parts = String(raw || '').split(';');
     if (parts.length !== 2) return { ok: false, error: '格式：nums; target，例如 2,7,11,15; 9' };
-    const nums = parts[0].split(',').map(s => s.trim()).filter(Boolean).map(Number);
-    const target = Number(parts[1].trim());
-    if (nums.length < 2 || nums.length > 14 || nums.some(x => !Number.isInteger(x))) {
+    const nums = parts[0].split(',').map(s => /^[+-]?\d+$/.test(s.trim()) ? Number(s) : NaN);
+    if (!parts[1].trim()) return { ok: false, error: '请在分号后输入目标值 target。' };
+    const target = /^[+-]?\d+$/.test(parts[1].trim()) ? Number(parts[1]) : NaN;
+    if (nums.length < 2 || nums.length > 14 || nums.some(x => !Number.isSafeInteger(x))) {
       return { ok: false, error: 'nums 需为 2~14 个整数，以逗号分隔' };
     }
-    if (!Number.isInteger(target)) return { ok: false, error: 'target 需为整数' };
+    if (!Number.isSafeInteger(target)) return { ok: false, error: 'target 需为整数' };
     return { ok: true, value: { nums, target } };
   },
   generateSteps({ nums, target }) {
@@ -1588,8 +1589,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

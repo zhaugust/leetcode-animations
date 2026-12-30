@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -966,12 +966,14 @@
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
       return { ok: false, error: '格式：s, t（两个非空字符串），例如 abcde, ace' };
     }
-    if (parts[0].length > 9 || parts[1].length > 9) {
+    if (parts.some(part => Array.from(part).length > 9)) {
       return { ok: false, error: '为保证表格清晰，s 和 t 长度均不超过 9' };
     }
     return { ok: true, value: { s: parts[0], t: parts[1] } };
   },
-  generateSteps({ s, t }) {
+  generateSteps({ s: source, t: target }) {
+    const s = Array.from(source);
+    const t = Array.from(target);
     const m = s.length;
     const n = t.length;
     const steps = [];
@@ -1010,7 +1012,9 @@
       });
       if (rAct >= 0 && cAct >= 0) {
         states[`${rAct},${cAct}`] = actState;
-        pointers[`${rAct},${cAct}`] = `${s[rAct - 1]}/${t[cAct - 1]}`;
+        if (rAct > 0 && cAct > 0) {
+          pointers[`${rAct},${cAct}`] = `${s[rAct - 1]}/${t[cAct - 1]}`;
+        }
       }
       return {
         title: `二维 LCS DP 表 (${m + 1} × ${n + 1})`,
@@ -1046,13 +1050,13 @@
       badge: '初始化',
       badgeClass: 'badge-init',
       title: `初始化 f = [0] * ${n + 1}`,
-      desc: `s = "${s}"，t = "${t}"。用长度为 len(t)+1 的滚动数组压缩二维 LCS 表。`,
+      desc: `s = "${source}"，t = "${target}"。用长度为 len(t)+1 的滚动数组压缩二维 LCS 表。`,
       visual: {
         legend,
         matrix: buildMatrix(),
         arrays: buildF(),
         metrics: [
-          { label: 's / t', value: `${s} / ${t}`, tone: 'indigo' },
+          { label: 's / t', value: `${source} / ${target}`, tone: 'indigo' },
           { label: 'pre (左上)', value: 0 },
           { label: '当前匹配', value: '-' },
           { label: 'LCS 长度', value: 0 }
@@ -1105,7 +1109,7 @@
           desc: matched
             ? `先用 tmp = ${tmp} 暂存旧 f[${j + 1}]，再用左上角 pre + 1 覆盖 f[${j + 1}]，随后 pre 更新为 tmp = ${tmp}。`
             : `先用 tmp = ${tmp} 暂存旧 f[${j + 1}]，取上方与左方最大值，随后 pre 更新为 tmp = ${tmp}。`,
-          condition: `<code>x('${x}') == y('${y}')</code> → <strong>${matched ? 'True' : 'False'}</strong>`,
+          condition: `<code>x('${escapeHtml(x)}') == y('${escapeHtml(y)}')</code> → <strong>${matched ? 'True' : 'False'}</strong>`,
           formula: matched
             ? `<code>f[${j + 1}] = pre(${pre}) + 1 = <strong>${nextVal}</strong>；next pre = tmp(${tmp})</code>`
             : `<code>f[${j + 1}] = max(${tmp}, ${left}) = <strong>${nextVal}</strong>；next pre = tmp(${tmp})</code>`,
@@ -1158,7 +1162,7 @@
         matrix: buildMatrix(-1, -1, [], 'emerald', matchPath),
         arrays: buildF(-1, '-', '-', true),
         metrics: [
-          { label: 's / t', value: `${s} / ${t}`, tone: 'indigo' },
+          { label: 's / t', value: `${source} / ${target}`, tone: 'indigo' },
           { label: 'LCS 示例', value: lcsChars.length ? `"${lcsChars.join('')}"` : '无', tone: 'emerald' },
           { label: '返回长度', value: ans, tone: 'emerald' }
         ]
@@ -1653,8 +1657,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

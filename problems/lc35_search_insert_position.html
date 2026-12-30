@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -1601,8 +1601,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

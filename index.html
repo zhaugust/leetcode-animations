@@ -2721,11 +2721,11 @@
                     <div class="stage-code mono" aria-hidden="true">
                         <div id="hero-code-l7" class="stage-code-line">
                             <span class="stage-ln">7</span>
-                            <span><span style="color:#c084fc;">while</span> <span style="color:#38bdf8;">len</span>(st) &gt; <span style="color:#fbbf24;">1</span> <span style="color:#c084fc;">and</span> x &lt;= heights[st[<span style="color:#fbbf24;">-1</span>]]:</span>
+                            <span><span style="color:#c084fc;">while</span> <span style="color:#38bdf8;">len</span>(st) &gt; <span style="color:#fbbf24;">1</span> <span style="color:#c084fc;">and</span> heights[st[<span style="color:#fbbf24;">-1</span>]] &gt;= h:</span>
                         </div>
-                        <div id="hero-code-l9" class="stage-code-line">
-                            <span class="stage-ln">9</span>
-                            <span>    ans = <span style="color:#38bdf8;">max</span>(ans, heights[j] * (i - st[<span style="color:#fbbf24;">-1</span>] - <span style="color:#fbbf24;">1</span>))</span>
+                        <div id="hero-code-l10" class="stage-code-line">
+                            <span class="stage-ln">10</span>
+                            <span>    ans = <span style="color:#38bdf8;">max</span>(ans, heights[i] * (right - left - <span style="color:#fbbf24;">1</span>))</span>
                         </div>
                     </div>
                 </button>
@@ -5314,10 +5314,10 @@
             // ==========================================
             const HERO_HEIGHTS = [2, 1, 5, 6, 2, 3];
             const HERO_FRAMES = [
-                { badge: '压入递增栈 · i = 3', ans: 0, stack: [-1, 1, 2, 3], inStack: [1, 2, 3], current: 3, best: [], rect: null, line: 7 },
-                { badge: '遇到矮柱 · 弹出 j = 3', ans: 6, stack: [-1, 1, 2], inStack: [1, 2], current: 4, best: [3], rect: { l: 3, r: 3, h: 6 }, line: 9 },
-                { badge: '连续弹栈 · j = 2 最大面积', ans: 10, stack: [-1, 1, 4], inStack: [1, 4], current: 4, best: [2, 3], rect: { l: 2, r: 3, h: 5 }, line: 9 },
-                { badge: '末尾哨兵 -1 · 完成结算', ans: 10, stack: [-1, 6], inStack: [], current: -1, best: [2, 3], rect: { l: 2, r: 3, h: 5 }, line: 9 }
+                { badge: '扫描矮柱 · right = 4', ans: 2, stack: [-1, 1, 2, 3], inStack: [1, 2, 3], current: 4, best: [], rect: null, line: 7 },
+                { badge: '遇到矮柱 · 弹出 i = 3', ans: 6, stack: [-1, 1, 2], inStack: [1, 2], current: 4, best: [3], rect: { l: 3, r: 3, h: 6 }, line: 10 },
+                { badge: '连续弹栈 · i = 2 最大面积', ans: 10, stack: [-1, 1], inStack: [1], current: 4, best: [2, 3], rect: { l: 2, r: 3, h: 5 }, line: 10 },
+                { badge: '末尾哨兵 -1 · 完成结算', ans: 10, stack: [-1], inStack: [], current: -1, best: [2, 3], rect: { l: 2, r: 3, h: 5 }, line: 10 }
             ];
 
             function renderHeroFrame() {
@@ -5329,12 +5329,12 @@
                 const ansEl = document.getElementById('hero-stage-ans');
                 const stackEl = document.getElementById('hero-stage-stack');
                 const l7 = document.getElementById('hero-code-l7');
-                const l9 = document.getElementById('hero-code-l9');
+                const l10 = document.getElementById('hero-code-l10');
 
                 if (badgeEl) badgeEl.textContent = f.badge;
                 if (ansEl) ansEl.textContent = String(f.ans);
                 if (l7) l7.classList.toggle('active', f.line === 7);
-                if (l9) l9.classList.toggle('active', f.line === 9);
+                if (l10) l10.classList.toggle('active', f.line === 10);
 
                 if (stackEl) {
                     stackEl.innerHTML = f.stack.map(v =>
@@ -5921,8 +5921,10 @@
                     });
 
                     // 兼容旧版 ?id=84&embed=1&theme=dark 直达链接，自动跳转至独立题目页
-                    if (urlId || urlEmbed) {
-                        const target = PROBLEMS.find(p => p.id === (urlId || '84')) || PROBLEMS[0];
+                    const target = urlId === null ? PROBLEMS[0] : PROBLEMS.find(p => p.id === urlId);
+                    if (!target) {
+                        showToast('题库未收录该题号，请在首页搜索其他题目。');
+                    } else if (urlId !== null || urlEmbed) {
                         const fwd = new URLSearchParams();
                         if (urlEmbed) fwd.set('embed', '1');
                         if (urlTheme === 'dark' || urlTheme === 'light') fwd.set('theme', urlTheme);

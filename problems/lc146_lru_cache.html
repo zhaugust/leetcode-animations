@@ -1159,7 +1159,6 @@
             overflow-x: auto;
             font-size: 12.5px;
             line-height: 1.72;
-            scroll-behavior: smooth;
         }
 
         .code-line {
@@ -1352,7 +1351,7 @@
             <!-- 第一行：返回/标题 + 预设与自定义输入 + 嵌入/主题 -->
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -1639,8 +1638,7 @@
                 isPlaying: false,
                 speedMs: 1050,
                 timer: null,
-                toastTimer: null,
-                hasInteracted: false
+                toastTimer: null
             };
 
             // ==========================================
@@ -2329,7 +2327,6 @@
                         const firstStepIdx = state.steps.findIndex(s => s.opIndex === targetOp);
                         if (firstStepIdx >= 0) {
                             pause();
-                            state.hasInteracted = true;
                             state.currentIndex = firstStepIdx;
                             renderAll();
                         }
@@ -2550,11 +2547,13 @@
                     const ln = Number(lineEl.getAttribute('data-line'));
                     lineEl.classList.toggle('active', ln === step.activeLine);
                 });
-                if (state.hasInteracted) {
-                    const activeEl = container.querySelector('.code-line.active');
-                    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
-                        activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                    }
+                const activeEl = container.querySelector('.code-line.active');
+                if (activeEl && container.scrollHeight > container.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = container.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) container.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) container.scrollTop += line.bottom - frame.bottom;
                 }
             }
 
@@ -2648,7 +2647,6 @@
                 if (state.currentIndex >= state.steps.length - 1) {
                     state.currentIndex = 0;
                 }
-                state.hasInteracted = true;
                 state.isPlaying = true;
                 renderAll();
                 if (state.timer) clearInterval(state.timer);
@@ -2670,7 +2668,6 @@
             function nextStep() {
                 pause();
                 if (state.currentIndex < state.steps.length - 1) {
-                    state.hasInteracted = true;
                     state.currentIndex += 1;
                     renderAll();
                 }
@@ -2679,7 +2676,6 @@
             function prevStep() {
                 pause();
                 if (state.currentIndex > 0) {
-                    state.hasInteracted = true;
                     state.currentIndex -= 1;
                     renderAll();
                 }
@@ -2687,7 +2683,6 @@
 
             function resetAnim() {
                 pause();
-                state.hasInteracted = true;
                 state.currentIndex = 0;
                 renderAll();
             }
@@ -2711,7 +2706,6 @@
                 state.ops = parsed.ops;
                 state.steps = generateSteps(parsed.capacity, parsed.ops);
                 state.currentIndex = 0;
-                state.hasInteracted = false;
 
                 const inputEl = document.getElementById('customInput');
                 if (inputEl && fromPreset) {
@@ -2785,9 +2779,9 @@
                     });
 
                     document.getElementById('progress-slider').addEventListener('input', (e) => {
+                        const targetIndex = e.currentTarget.valueAsNumber;
                         pause();
-                        state.hasInteracted = true;
-                        state.currentIndex = Number(e.target.value) || 0;
+                        state.currentIndex = targetIndex;
                         renderAll();
                     });
 

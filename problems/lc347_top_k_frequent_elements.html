@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -964,14 +964,26 @@
   parseInput(raw) {
     const parts = String(raw || '').split(';');
     if (parts.length !== 2) return { ok: false, error: '格式：nums; k，例如 1,1,1,2,2,3; 2' };
-    const nums = parts[0].split(',').map(s => s.trim()).filter(Boolean).map(Number);
+    const nums = parts[0].split(',').map(s => /^[+-]?\d+$/.test(s.trim()) ? Number(s) : NaN);
     const k = Number(parts[1].trim());
-    if (nums.length < 1 || nums.length > 16 || nums.some(x => !Number.isInteger(x))) {
+    if (nums.length < 1 || nums.length > 16 || nums.some(x => !Number.isSafeInteger(x))) {
       return { ok: false, error: 'nums 需为 1~16 个整数，以逗号分隔' };
     }
-    const uniq = new Set(nums).size;
-    if (!Number.isInteger(k) || k < 1 || k > uniq) {
+    const counts = new Map();
+    for (const x of nums) counts.set(x, (counts.get(x) || 0) + 1);
+    const uniq = counts.size;
+    if (!Number.isSafeInteger(k) || k < 1 || k > uniq) {
       return { ok: false, error: `k 需为 1~${uniq}（不同元素个数）的整数` };
+    }
+    // 只拒绝跨越第 k 名边界的并列，入选元素之间可以同频。
+    const byFrequency = new Array(nums.length + 1).fill(0);
+    for (const count of counts.values()) byFrequency[count]++;
+    let remaining = k;
+    for (let freq = nums.length; freq > 0 && remaining > 0; freq--) {
+      remaining -= byFrequency[freq];
+    }
+    if (remaining < 0) {
+      return { ok: false, error: `第 ${k} 名与下一名频率并列，答案不唯一。请调整 k 或数组。` };
     }
     return { ok: true, value: { nums, k } };
   },
@@ -1133,7 +1145,6 @@
       if (done) return steps;
     }
 
-    steps[steps.length - 1].result = [...ans];
     return steps;
   },
   tips: [
@@ -1623,8 +1634,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

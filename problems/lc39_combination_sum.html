@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -966,12 +966,18 @@
     if (parts.length !== 2) {
       return { ok: false, error: '格式：candidates; target，例如 2,3,6,7; 7' };
     }
-    const candidates = parts[0].split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
-    const target = Number(parts[1].trim());
-    if (candidates.length < 1 || candidates.length > 6 || candidates.some(v => !Number.isInteger(v) || v < 1 || v > 20)) {
+    const tokens = parts[0].split(',').map(s => s.trim());
+    const bad = tokens.findIndex(s => !/^\+?\d+$/.test(s));
+    if (bad !== -1) return { ok: false, error: `第 ${bad + 1} 个候选数必须是正整数。` };
+    const candidates = tokens.map(Number);
+    const target = /^\+?\d+$/.test(parts[1].trim()) ? Number(parts[1]) : NaN;
+    if (candidates.length < 1 || candidates.length > 6 || candidates.some(v => !Number.isSafeInteger(v) || v < 1 || v > 20)) {
       return { ok: false, error: 'candidates 需为 1~6 个 1~20 的正整数' };
     }
-    if (!Number.isInteger(target) || target < 1 || target > 12) {
+    if (new Set(candidates).size !== candidates.length) {
+      return { ok: false, error: '候选数不能重复。' };
+    }
+    if (!Number.isSafeInteger(target) || target < 1 || target > 12) {
       return { ok: false, error: '为保持演示步数简洁，target 需为 1~12 的整数' };
     }
     return { ok: true, value: { candidates, target } };
@@ -1616,8 +1622,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

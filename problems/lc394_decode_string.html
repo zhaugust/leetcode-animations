@@ -623,6 +623,7 @@
             color: var(--text-main);
             transition: all 0.18s ease;
         }
+        .struct-chip, .explain-title, .explain-desc, .formula-box { overflow-wrap: anywhere; }
         .struct-empty { font-size: 11.5px; color: var(--text-muted); font-style: italic; }
 
         /* 10) Metrics 指标卡片 */
@@ -796,7 +797,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -816,7 +817,7 @@
                 <div class="preset-area">
                     <div id="preset-group" class="preset-group" role="group" aria-label="预设测试用例"></div>
                     <div class="custom-input-wrap">
-                        <input id="customInput" class="custom-input mono" type="text" placeholder="3[a2[c]]">
+                        <input id="customInput" class="custom-input mono" type="text" placeholder="3[a2[c]]" title="输入最多 24 个字符，解码后最多显示 4096 个字符">
                         <button type="button" id="btn-apply" class="btn btn-sm">应用</button>
                     </div>
                     <a id="btn-leetcode-link" href="https://leetcode.cn/problems/decode-string/" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="前往力扣原题">
@@ -966,13 +967,35 @@
     if (!s || s.length > 24 || !/^[a-zA-Z0-9\[\]]+$/.test(s)) {
       return { ok: false, error: '请输入 1~24 个字符（字母、数字、方括号）' };
     }
-    let bal = 0;
-    for (let i = 0; i < s.length; i++) {
-      if (s[i] === '[') bal++;
-      if (s[i] === ']') bal--;
-      if (bal < 0) return { ok: false, error: '括号不匹配：出现多余的 ]' };
+    // 先算展开长度，避免生成步骤时为嵌套重复分配大字符串。
+    const maxLength = 4096;
+    const tooLong = { ok: false, error: `解码结果超过演示上限 ${maxLength} 个字符，请减小重复次数。` };
+    const stack = [];
+    let length = 0;
+    let repeat = null;
+    for (const ch of s) {
+      if (/\d/.test(ch)) {
+        repeat = (repeat ?? 0) * 10 + Number(ch);
+        if (repeat > maxLength) return tooLong;
+      } else if (ch === '[') {
+        if (!repeat) return { ok: false, error: '左括号前需要正整数倍数，例如 2[ab]。' };
+        stack.push({ prefix: length, repeat });
+        length = 0;
+        repeat = null;
+      } else if (repeat !== null) {
+        return { ok: false, error: '重复次数后必须紧跟左括号 [。' };
+      } else if (ch === ']') {
+        if (!stack.length) return { ok: false, error: '括号不匹配，出现多余的 ]。' };
+        if (!length) return { ok: false, error: '方括号内必须包含待重复的内容。' };
+        const outer = stack.pop();
+        length = outer.prefix + outer.repeat * length;
+      } else {
+        length++;
+      }
+      if (length > maxLength) return tooLong;
     }
-    if (bal !== 0) return { ok: false, error: '括号不匹配：左括号未闭合' };
+    if (repeat !== null) return { ok: false, error: '数字后缺少待重复的内容，例如 3[a]。' };
+    if (stack.length) return { ok: false, error: '括号不匹配，左括号未闭合。' };
     return { ok: true, value: { s } };
   },
   generateSteps({ s }) {
@@ -1655,8 +1678,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

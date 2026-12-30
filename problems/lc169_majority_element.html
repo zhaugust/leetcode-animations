@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -962,9 +962,14 @@
     { label: '双雄争霸', input: '6,5,5', expected: 5 }
   ],
   parseInput(raw) {
-    const nums = String(raw || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean).map(Number);
-    if (nums.length < 1 || nums.length > 16 || nums.some(x => !Number.isInteger(x))) {
+    const nums = String(raw || '').split(/[,;\s]+/).map(s => /^[+-]?\d+$/.test(s.trim()) ? Number(s) : NaN);
+    if (nums.length < 1 || nums.length > 16 || nums.some(x => !Number.isSafeInteger(x))) {
       return { ok: false, error: '请输入 1~16 个整数（含严格超过半数的多数元素），例如 2,2,1,1,1,2,2' };
+    }
+    const counts = new Map();
+    for (const num of nums) counts.set(num, (counts.get(num) || 0) + 1);
+    if (Math.max(...counts.values()) <= nums.length / 2) {
+      return { ok: false, error: '没有多数元素。请确保某个数的出现次数严格超过数组长度的一半。' };
     }
     return { ok: true, value: { nums } };
   },
@@ -1592,8 +1597,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

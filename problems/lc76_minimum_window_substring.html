@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -966,12 +966,15 @@
     if (parts.length !== 2) return { ok: false, error: '格式：s; t，例如 ADOBECODEBANC; ABC' };
     const s = parts[0].trim();
     const t = parts[1].trim();
-    if (!s || !t || s.length > 16 || t.length > 10) {
+    if (!s || !t || Array.from(s).length > 16 || Array.from(t).length > 10) {
       return { ok: false, error: 's 长度 1~16，t 长度 1~10' };
     }
     return { ok: true, value: { s, t } };
   },
-  generateSteps({ s, t }) {
+  generateSteps({ s: source, t }) {
+    // 保持与 Python 的字符索引一致，避免把一个补充平面字符拆成两半。
+    const s = Array.from(source);
+    const substring = (start, end) => s.slice(start, end).join('');
     const steps = [];
     const cnt = {};
     const needKeys = new Set();
@@ -1001,9 +1004,9 @@
         return { label: `${ch}: ${v}`, state };
       });
     const bestRangeObj = () => (ansLeft >= 0
-      ? { l: ansLeft, r: ansRight, label: `最短 "${s.slice(ansLeft, ansRight + 1)}" (${ansRight - ansLeft + 1})` }
+      ? { l: ansLeft, r: ansRight, label: `最短 "${substring(ansLeft, ansRight + 1)}" (${ansRight - ansLeft + 1})` }
       : undefined);
-    const arrItems = (r, isValid) => Array.from(s).map((ch, i) => {
+    const arrItems = (r, isValid) => s.map((ch, i) => {
       let state = '';
       if (r >= 0 && i >= left && i <= r) {
         if (isValid) state = 'emerald';
@@ -1066,7 +1069,7 @@
             { label: 'less', value: less, tone: less === 0 ? 'emerald' : 'rose' },
             { label: 'left / right', value: `${left} / ${right}`, tone: 'indigo' },
             { label: '窗口长度', value: right - left + 1 },
-            { label: '最短子串', value: ansLeft < 0 ? '无' : s.slice(ansLeft, ansRight + 1), tone: ansLeft < 0 ? 'default' : 'emerald' }
+            { label: '最短子串', value: ansLeft < 0 ? '无' : substring(ansLeft, ansRight + 1), tone: ansLeft < 0 ? 'default' : 'emerald' }
           ]
         }
       });
@@ -1079,9 +1082,9 @@
           ansRight = right;
           steps.push({
             line: 17, badge: '更新最优', badgeClass: 'badge-ans',
-            title: `发现更短涵盖子串 "${s.slice(left, right + 1)}"（长度 ${curLen}）`,
+            title: `发现更短涵盖子串 "${substring(left, right + 1)}"（长度 ${curLen}）`,
             desc: `优于此前长度 ${ansLeft === left && bestLen > s.length ? '∞' : bestLen}，更新 ans_left = ${left}, ans_right = ${right}。`,
-            formula: `<code>ans = s[${left}:${right + 1}] = "${s.slice(left, right + 1)}"</code>`,
+            formula: `<code>ans = s[${left}:${right + 1}] = "${escapeHtml(substring(left, right + 1))}"</code>`,
             visual: {
               legend,
               arrays: [{
@@ -1096,7 +1099,7 @@
                 { label: 'less', value: 0, tone: 'emerald' },
                 { label: '最短区间', value: `[${ansLeft}, ${ansRight}]`, tone: 'emerald' },
                 { label: '最短长度', value: curLen, tone: 'emerald' },
-                { label: '最短子串', value: s.slice(ansLeft, ansRight + 1), tone: 'emerald' }
+                { label: '最短子串', value: substring(ansLeft, ansRight + 1), tone: 'emerald' }
               ]
             }
           });
@@ -1116,7 +1119,7 @@
           desc: willBreak
             ? `移出 s[${left}]='${x}' 后窗口内 '${x}' 数量不足，结束本轮左缩，继续右移 right。`
             : `'${x}' 移出后依然满足涵盖条件，left 继续右移以寻求更短子串。`,
-          condition: `<code>cnt['${x}'] == 0</code> → <strong>${willBreak ? 'True (less += 1)' : 'False'}</strong>`,
+          condition: `<code>cnt['${escapeHtml(x)}'] == 0</code> → <strong>${willBreak ? 'True (less += 1)' : 'False'}</strong>`,
           visual: {
             legend,
             arrays: [{
@@ -1131,7 +1134,7 @@
               { label: '移出 x', value: `'${x}'`, tone: willBreak ? 'rose' : 'sky' },
               { label: 'less', value: less, tone: less === 0 ? 'emerald' : 'rose' },
               { label: 'left', value: `${left} → ${left + 1}`, tone: 'sky' },
-              { label: '最短子串', value: ansLeft < 0 ? '无' : s.slice(ansLeft, ansRight + 1), tone: 'emerald' }
+              { label: '最短子串', value: ansLeft < 0 ? '无' : substring(ansLeft, ansRight + 1), tone: 'emerald' }
             ]
           }
         });
@@ -1139,18 +1142,19 @@
       }
     }
 
-    const res = ansLeft < 0 ? '' : s.slice(ansLeft, ansRight + 1);
+    const resultLength = ansLeft < 0 ? 0 : ansRight - ansLeft + 1;
+    const res = ansLeft < 0 ? '' : substring(ansLeft, ansRight + 1);
     steps.push({
       line: 26, badge: '完成', badgeClass: 'badge-done',
       title: res ? `返回最小覆盖子串 "${res}"` : '无满足条件的子串，返回 ""',
-      desc: res ? `位于区间 [${ansLeft}, ${ansRight}]，长度为 ${res.length}。` : `s 中无法同时涵盖 "${t}" 的全部字符。`,
-      formula: `<code>return "${res}"</code>`,
+      desc: res ? `位于区间 [${ansLeft}, ${ansRight}]，长度为 ${resultLength}。` : `s 中无法同时涵盖 "${t}" 的全部字符。`,
+      formula: `<code>return "${escapeHtml(res)}"</code>`,
       result: res,
       visual: {
         legend,
         arrays: [{
           name: 's',
-          items: Array.from(s).map((ch, i) => ({
+          items: s.map((ch, i) => ({
             val: ch,
             state: (ansLeft >= 0 && i >= ansLeft && i <= ansRight) ? 'emerald' : 'dim'
           })),
@@ -1158,7 +1162,7 @@
         }],
         metrics: [
           { label: '结果子串', value: res === '' ? '""' : `"${res}"`, tone: res ? 'emerald' : 'rose' },
-          { label: '长度', value: res.length, tone: res ? 'emerald' : 'default' }
+          { label: '长度', value: resultLength, tone: res ? 'emerald' : 'default' }
         ]
       }
     });
@@ -1651,8 +1655,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

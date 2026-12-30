@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -966,8 +966,8 @@
     if (parts.length !== 2) return { ok: false, error: '格式：层序数组; k，例如 3,1,4,null,2; 1' };
     const cleaned = parts[0].trim().replace(/^\[/, '').replace(/\]$/, '').trim();
     const k = Number(parts[1].trim());
-    if (!Number.isInteger(k) || k < 1) return { ok: false, error: 'k 需为正整数' };
-    const tokens = cleaned.split(',').map(s => s.trim()).filter(s => s !== '');
+    if (!Number.isSafeInteger(k) || k < 1) return { ok: false, error: 'k 需为正整数' };
+    const tokens = cleaned.split(',').map(s => s.trim());
     if (tokens.length === 0 || tokens.length > 31) return { ok: false, error: '节点 token 数量需在 1~31 之间' };
     const vals = [];
     for (const tk of tokens) {
@@ -975,7 +975,7 @@
       if (lo === 'null' || lo === 'none' || lo === '#') vals.push(null);
       else {
         const num = Number(tk);
-        if (!Number.isInteger(num)) return { ok: false, error: `非法节点值：${tk}` };
+        if (!/^[+-]?\d+$/.test(tk) || !Number.isSafeInteger(num)) return { ok: false, error: `非法节点值：${tk}` };
         vals.push(num);
       }
     }
@@ -1003,6 +1003,17 @@
         q.push(r);
       }
       idx++;
+    }
+    if (vals.slice(idx).some(v => v !== null)) {
+      return { ok: false, error: '层序数组含有无法连接到父节点的值。' };
+    }
+    function isBST(id, lo, hi) {
+      if (id === null) return true;
+      const { val, left, right } = nodes[id];
+      return lo < val && val < hi && isBST(left, lo, val) && isBST(right, val, hi);
+    }
+    if (!isBST(root.id, -Infinity, Infinity)) {
+      return { ok: false, error: '输入不符合二叉搜索树规则。每个节点左侧子树的值都应更小，右侧子树的值都应更大。' };
     }
     if (k > nodes.length) return { ok: false, error: `k (${k}) 超过树节点总数 (${nodes.length})` };
     return { ok: true, value: { nodes, rootId: root.id, initK: k } };
@@ -1670,8 +1681,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 

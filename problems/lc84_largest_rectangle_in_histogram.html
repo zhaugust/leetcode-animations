@@ -877,8 +877,8 @@
             animation: badgePop 0.2s ease;
         }
 
-        .ptr-i { background: var(--amber); color: #ffffff; }
-        .ptr-j { background: var(--rose); color: #ffffff; }
+        .ptr-right { background: var(--amber); color: #ffffff; }
+        .ptr-pop { background: var(--rose); color: #ffffff; }
         .ptr-left { background: var(--sky); color: #ffffff; }
 
         @keyframes badgePop {
@@ -1128,7 +1128,7 @@
             transition: all 0.25s ease;
         }
 
-        .sentinel-neg-bar.active-i {
+        .sentinel-neg-bar.active-right {
             border-color: var(--amber);
             background: var(--amber-soft);
             color: var(--amber);
@@ -1371,6 +1371,7 @@
         .tok-builtin { color: #38bdf8; }
         .tok-def { color: #fbbf24; font-weight: 600; }
         .tok-num { color: #34d399; }
+        .tok-comment { color: #94a3b8; }
 
         .explain-badge {
             display: inline-flex;
@@ -1563,7 +1564,7 @@
                 <!-- 第一行：返回/标题 + 测试用例切换 -->
                 <div class="header-row-top">
                     <div class="brand">
-                        <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                        <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                             <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
@@ -1673,9 +1674,9 @@
                             <h2 class="card-title">柱状图与矩形面积扫描</h2>
                             <div class="legend">
                                 <span class="legend-item"><i class="legend-dot" style="background:#6366f1;"></i>栈内柱子</span>
-                                <span class="legend-item"><i class="legend-dot" style="background:#d97706;"></i>当前 i</span>
-                                <span class="legend-item"><i class="legend-dot" style="background:#e11d48;"></i>弹出 j</span>
-                                <span class="legend-item"><i class="legend-dot" style="background:#0284c7;"></i>左边界 st[-1]</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#d97706;"></i>当前 right</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#e11d48;"></i>弹出 i</span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#0284c7;"></i>左边界 left</span>
                                 <span class="legend-item"><i class="legend-dot" style="background:#059669;"></i>当前最大 ans</span>
                             </div>
                         </div>
@@ -1742,14 +1743,14 @@
             <section id="lc84-tips" class="tips-grid" aria-label="核心原理解析">
                 <article class="tip-card">
                     <h3>1. 为什么初始 <code>st = [-1]</code>？</h3>
-                    <p>在下标 <code>-1</code> 放一个虚拟左哨兵：一是不必判空就能写 <code>heights[st[-1]]</code>（配合 <code>len(st) &gt; 1</code>）；二是当最矮的柱子弹出时，公式 <code>i - (-1) - 1</code> 刚好等于宽度 <code>i</code>。</p>
+                    <p>在下标 <code>-1</code> 放一个虚拟左哨兵：一是不必判空就能写 <code>heights[st[-1]]</code>（配合 <code>len(st) &gt; 1</code>）；二是当最矮的柱子弹出时，公式 <code>right - (-1) - 1</code> 刚好等于宽度 <code>right</code>。</p>
                 </article>
                 <article class="tip-card">
                     <h3>2. 为什么末尾 <code>heights.append(-1)</code>？</h3>
                     <p>所有输入柱高都 <code>&gt;= 0</code>，末尾的 <code>-1</code> 比任何柱子都矮。遍历到这里时会触发 <code>while</code> 把栈里剩下的所有真实柱子一次性全部弹空并结算面积，省去循环后的收尾代码。</p>
                 </article>
                 <article class="tip-card">
-                    <h3>3. 为什么 <code>&lt;=</code> 相等也能弹栈？</h3>
+                    <h3>3. 为什么用 <code>&gt;=</code>，相等时也弹栈？</h3>
                     <p>如果相邻两根柱子高度相等，虽然先弹出的那根右边界可能被截断（少算了宽度），但后入栈的那根相同高度的柱子向左能延伸到同样的左边界，最终会计算出完整最大宽度，答案绝不会漏掉。</p>
                 </article>
             </section>
@@ -1763,17 +1764,18 @@
             'use strict';
 
             const LC84_CODE_LINES = [
-                { num: 1,  text: 'class Solution:' },
-                { num: 2,  text: '    def largestRectangleArea(self, heights: list[int]) -> int:' },
-                { num: 3,  text: '        st = [-1]' },
-                { num: 4,  text: '        heights.append(-1)' },
-                { num: 5,  text: '        ans = 0' },
-                { num: 6,  text: '        for i, x in enumerate(heights):' },
-                { num: 7,  text: '            while len(st) > 1 and x <= heights[st[-1]]:' },
-                { num: 8,  text: '                j = st.pop()' },
-                { num: 9,  text: '                ans = max(ans, heights[j] * (i - st[-1] - 1))' },
-                { num: 10, text: '            st.append(i)' },
-                { num: 11, text: '        return ans' }
+                { num: 1,  text: "class Solution:" },
+                { num: 2,  text: "    def largestRectangleArea(self, heights: List[int]) -> int:" },
+                { num: 3,  text: "        heights.append(-1)  # 最后大火收汁，用 -1 把栈清空" },
+                { num: 4,  text: "        st = [-1]  # 在栈中只有一个数的时候，栈顶的「下面那个数」是 -1，对应 left[i] = -1 的情况" },
+                { num: 5,  text: "        ans = 0" },
+                { num: 6,  text: "        for right, h in enumerate(heights):" },
+                { num: 7,  text: "            while len(st) > 1 and heights[st[-1]] >= h:" },
+                { num: 8,  text: "                i = st.pop()  # 矩形的高（的下标）" },
+                { num: 9,  text: "                left = st[-1]  # 栈顶下面那个数就是 left" },
+                { num: 10, text: "                ans = max(ans, heights[i] * (right - left - 1))" },
+                { num: 11, text: "            st.append(right)" },
+                { num: 12, text: "        return ans" }
             ];
 
             const appState = {
@@ -1847,7 +1849,7 @@
             }
 
             function highlightPython(code) {
-                const tokenRegex = /\b(class|def|for|in|while|and|return)\b|\b(enumerate|len|max|list|int|append|pop)\b|\b(Solution|largestRectangleArea)\b|(-1|\b\d+\b)/g;
+                const tokenRegex = /\b(class|def|for|in|while|and|return)\b|\b(enumerate|len|max|List|int|append|pop)\b|\b(Solution|largestRectangleArea)\b|(-1|\b\d+\b)|(#.*$)/g;
                 let html = '';
                 let lastIndex = 0;
                 let match;
@@ -1858,6 +1860,7 @@
                     else if (match[2]) html += `<span class="tok-builtin">${safe}</span>`;
                     else if (match[3]) html += `<span class="tok-def">${safe}</span>`;
                     else if (match[4]) html += `<span class="tok-num">${safe}</span>`;
+                    else if (match[5]) html += `<span class="tok-comment">${safe}</span>`;
                     else html += safe;
                     lastIndex = tokenRegex.lastIndex;
                 }
@@ -1941,9 +1944,9 @@
                         stack: st.slice(),
                         ans: ans,
                         ansUpdated: Boolean(cfg.ansUpdated),
+                        right: cfg.right !== undefined ? cfg.right : null,
+                        h: cfg.h !== undefined ? cfg.h : null,
                         i: cfg.i !== undefined ? cfg.i : null,
-                        x: cfg.x !== undefined ? cfg.x : null,
-                        j: cfg.j !== undefined ? cfg.j : null,
                         leftBound: cfg.leftBound !== undefined ? cfg.leftBound : null,
                         poppedItem: cfg.poppedItem || null,
                         pushedIdx: cfg.pushedIdx !== undefined ? cfg.pushedIdx : null,
@@ -1955,22 +1958,22 @@
                     });
                 }
 
-                st.push(-1);
-                record({
-                    line: 3,
-                    badgeClass: 'badge-sentinel',
-                    badgeLabel: '初始化哨兵',
-                    title: '初始化单调栈 st = [-1]',
-                    desc: '压入左哨兵下标 <code>-1</code>。栈里以后存的是柱子<strong>下标</strong>，且它们对应的高度会保持严格递增。'
-                });
-
                 heights.push(-1);
                 record({
-                    line: 4,
+                    line: 3,
                     badgeClass: 'badge-sentinel',
                     badgeLabel: '右哨兵',
                     title: `末尾追加右哨兵 heights[${n}] = -1`,
                     desc: `因为所有原始柱高都 <code>>= 0</code>，在下标 <code>${n}</code> 处放一个高度 <code>-1</code> 的极矮柱子，确保遍历结束时栈内所有柱子都会被弹出结算。`
+                });
+
+                st.push(-1);
+                record({
+                    line: 4,
+                    badgeClass: 'badge-sentinel',
+                    badgeLabel: '初始化哨兵',
+                    title: '初始化单调栈 st = [-1]',
+                    desc: '压入左哨兵下标 <code>-1</code>。栈里以后存的是柱子<strong>下标</strong>，且它们对应的高度会保持严格递增。'
                 });
 
                 record({
@@ -1981,65 +1984,76 @@
                     desc: '后续每次弹栈算出以该柱子为高的最大矩形面积时，都会尝试更新 <code>ans</code>。'
                 });
 
-                for (let i = 0; i < heights.length; i++) {
-                    const x = heights[i];
-                    const isSentinel = i === n;
+                for (let right = 0; right < heights.length; right++) {
+                    const h = heights[right];
+                    const isSentinel = right === n;
 
                     record({
                         line: 6,
                         badgeClass: 'badge-loop',
                         badgeLabel: isSentinel ? '扫描右哨兵' : '循环推进',
-                        title: isSentinel ? `扫描右哨兵：i = ${i}, x = -1` : `向右扫描：i = ${i}, x = ${x}`,
+                        title: isSentinel ? `扫描右哨兵：right = ${right}, h = -1` : `向右扫描：right = ${right}, h = ${h}`,
                         desc: isSentinel
-                            ? '到达末尾右哨兵 <code>x = -1</code>，它将比栈里所有真实柱子都矮，把它们全部弹出清算！'
-                            : `当前考察第 <code>${i}</code> 根柱子，高度 <code>x = ${x}</code>。接下来检查它是否破坏栈的单调递增性。`,
-                        i: i,
-                        x: x
+                            ? '到达末尾右哨兵 <code>h = -1</code>，它将比栈里所有真实柱子都矮，把它们全部弹出清算！'
+                            : `当前考察第 <code>${right}</code> 根柱子，高度 <code>h = ${h}</code>。接下来检查它是否破坏栈的单调递增性。`,
+                        right,
+                        h
                     });
 
                     while (true) {
                         const topIdx = st[st.length - 1];
                         const hasReal = st.length > 1;
                         const topH = hasReal ? heights[topIdx] : null;
-                        const pass = hasReal && x <= topH;
+                        const pass = hasReal && topH >= h;
 
                         if (pass) {
                             record({
                                 line: 7,
                                 badgeClass: 'badge-pop',
                                 badgeLabel: '条件成立',
-                                title: `x (${x}) <= 栈顶高度 (${topH})，准备弹栈`,
-                                desc: `当前柱子 <code>x = ${x}</code> 不高于栈顶下标 <code>${topIdx}</code> 的高度 <code>${topH}</code>，说明下标 <code>${topIdx}</code> 往右最多只能延伸到 <code>i - 1 = ${i - 1}</code>。`,
-                                i: i,
-                                x: x,
+                                title: `栈顶高度 ${topH} ≥ h (${h})，准备弹栈`,
+                                desc: topH === h
+                                    ? '两根柱子等高。先结算旧下标，再让新下标继承左边界，后面仍可计算完整宽度。'
+                                    : `当前柱子更矮，栈顶柱子最多延伸到 <code>right - 1 = ${right - 1}</code>。`,
+                                right,
+                                h,
                                 condition: {
                                     passed: true,
-                                    text: `len(st) = ${st.length} > 1 且 x (${x}) <= heights[${topIdx}] (${topH}) → True（进入循环体）`
+                                    text: `len(st) = ${st.length} > 1 且 heights[${topIdx}] (${topH}) >= h (${h}) → True（进入循环体）`
                                 }
                             });
 
-                            const j = st.pop();
-                            const h = heights[j];
-                            const newLeft = st[st.length - 1];
-
+                            const i = st.pop();
+                            const height = heights[i];
                             record({
                                 line: 8,
                                 badgeClass: 'badge-pop',
                                 badgeLabel: '弹栈',
-                                title: `弹出柱子 j = ${j}（高度 ${h}）`,
-                                desc: `把下标 <code>${j}</code> 从栈顶弹出。弹出后，新的栈顶 <code>st[-1] = ${newLeft}</code> 就是左边第一个严格比 <code>${h}</code> 矮的柱子！`,
-                                i: i,
-                                x: x,
-                                j: j,
-                                leftBound: newLeft,
-                                poppedItem: { j: j, h: h }
+                                title: `弹出柱子 i = ${i}（高度 ${height}）`,
+                                desc: `执行 <code>i = st.pop()</code>，用这根柱子的高度 <code>heights[${i}] = ${height}</code> 计算矩形面积。`,
+                                right, h, i,
+                                poppedItem: { i, height }
                             });
 
-                            const width = i - newLeft - 1;
-                            const area = h * width;
+                            const left = st[st.length - 1];
+                            record({
+                                line: 9,
+                                badgeClass: 'badge-pop',
+                                badgeLabel: '左边界',
+                                title: `读取新栈顶 left = ${left}`,
+                                desc: left === -1
+                                    ? '栈顶是左哨兵，矩形可以从下标 <code>0</code> 开始。'
+                                    : `左侧第一根更矮的柱子位于下标 <code>${left}</code>，矩形从 <code>${left + 1}</code> 开始。`,
+                                right, h, i,
+                                leftBound: left,
+                                poppedItem: { i, height }
+                            });
+
+                            const width = right - left - 1;
+                            const area = height * width;
                             const prevAns = ans;
                             const updated = area > ans;
-                            const rectObj = { left: newLeft + 1, right: i - 1, height: h, width: width, area: area };
+                            const rectObj = { left: left + 1, right: right - 1, height, width, area };
 
                             if (updated) {
                                 ans = area;
@@ -2047,59 +2061,59 @@
                             }
 
                             record({
-                                line: 9,
+                                line: 10,
                                 badgeClass: 'badge-area',
                                 badgeLabel: updated ? '更新最大面积' : '计算面积',
                                 title: updated
-                                    ? `新最大面积！${h} × ${width} = ${area}`
-                                    : `算出面积 ${h} × ${width} = ${area}（未超过 ${prevAns}）`,
-                                desc: `以弹出柱子 <code>j = ${j}</code>（高 <code>${h}</code>）为矩形高：左边界是 <code>st[-1] = ${newLeft}</code>，右边界是 <code>i = ${i}</code>，中间夹住的下标范围为 <code>[${newLeft + 1} .. ${i - 1}]</code>。`,
-                                i: i,
-                                x: x,
-                                j: j,
-                                leftBound: newLeft,
-                                poppedItem: { j: j, h: h },
+                                    ? `新最大面积！${height} × ${width} = ${area}`
+                                    : `算出面积 ${height} × ${width} = ${area}（未超过 ${prevAns}）`,
+                                desc: `以弹出柱子 <code>i = ${i}</code>（高 <code>${height}</code>）为矩形高：左边界是 <code>left = ${left}</code>，右边界是 <code>right = ${right}</code>，中间夹住的下标范围为 <code>[${left + 1} .. ${right - 1}]</code>。`,
+                                right,
+                                h,
+                                i,
+                                leftBound: left,
+                                poppedItem: { i, height },
                                 activeRect: Object.assign({ isNewBest: updated }, rectObj),
                                 ansUpdated: updated,
-                                formula: { h, i, leftBound: newLeft, width, area, prevAns, newAns: ans, updated }
+                                formula: { height, right, leftBound: left, width, area, prevAns, newAns: ans, updated }
                             });
                         } else {
                             const reason = !hasReal
                                 ? `len(st) = ${st.length}（只剩左哨兵 -1，无法弹栈）`
-                                : `x (${x}) > heights[${topIdx}] (${topH})`;
+                                : `h (${h}) > heights[${topIdx}] (${topH})`;
                             record({
                                 line: 7,
                                 badgeClass: 'badge-push',
                                 badgeLabel: '停止弹栈',
-                                title: !hasReal ? '栈中只剩哨兵 -1，退出 while' : `x (${x}) > 栈顶高度 (${topH})，保持递增`,
+                                title: !hasReal ? '栈中只剩哨兵 -1，退出 while' : `h (${h}) > 栈顶高度 (${topH})，保持递增`,
                                 desc: !hasReal
                                     ? '左侧没有更高或等高的柱子了，结束 <code>while</code>，准备把当前下标压入栈中。'
-                                    : `当前柱高 <code>${x}</code> 严格大于栈顶柱高 <code>${topH}</code>，单调递增性质未被破坏，退出 <code>while</code>。`,
-                                i: i,
-                                x: x,
+                                    : `当前柱高 <code>${h}</code> 严格大于栈顶柱高 <code>${topH}</code>，单调递增性质未被破坏，退出 <code>while</code>。`,
+                                right,
+                                h,
                                 condition: { passed: false, text: `${reason} → False（退出循环）` }
                             });
                             break;
                         }
                     }
 
-                    st.push(i);
+                    st.push(right);
                     record({
-                        line: 10,
+                        line: 11,
                         badgeClass: 'badge-push',
                         badgeLabel: '压栈',
-                        title: `将下标 i = ${i} 压入单调栈`,
+                        title: `将下标 right = ${right} 压入单调栈`,
                         desc: isSentinel
-                            ? `右哨兵 <code>${i}</code>（高度 <code>-1</code>）压栈后，循环全部完成。`
-                            : `下标 <code>${i}</code>（高度 <code>${x}</code>）入栈。此时栈内所有真实柱子高度保持<strong>严格递增</strong>。`,
-                        i: i,
-                        x: x,
-                        pushedIdx: i
+                            ? `右哨兵 <code>${right}</code>（高度 <code>-1</code>）压栈后，循环全部完成。`
+                            : `下标 <code>${right}</code>（高度 <code>${h}</code>）入栈。此时栈内所有真实柱子高度保持<strong>严格递增</strong>。`,
+                        right,
+                        h,
+                        pushedIdx: right
                     });
                 }
 
                 record({
-                    line: 11,
+                    line: 12,
                     badgeClass: 'badge-done',
                     badgeLabel: '执行完毕',
                     title: `返回最终最大矩形面积：ans = ${ans}`,
@@ -2123,9 +2137,9 @@
                 let pointerHtml = '<div class="pointer-lane">';
                 for (let col = -1; col <= n; col++) {
                     const badges = [];
-                    if (step.leftBound === col) badges.push('<span class="ptr-badge ptr-left">st[-1]</span>');
-                    if (step.j === col) badges.push('<span class="ptr-badge ptr-j">j</span>');
-                    if (step.i === col) badges.push('<span class="ptr-badge ptr-i">i</span>');
+                    if (step.leftBound === col) badges.push('<span class="ptr-badge ptr-left">left</span>');
+                    if (step.i === col) badges.push('<span class="ptr-badge ptr-pop">i</span>');
+                    if (step.right === col) badges.push('<span class="ptr-badge ptr-right">right</span>');
                     pointerHtml += `<div class="pointer-slot">${badges.join('')}</div>`;
                 }
                 pointerHtml += '</div>';
@@ -2169,9 +2183,9 @@
                 }
 
                 let boundsHtml = '';
-                if (step.leftBound !== null && step.i !== null) {
+                if (step.leftBound !== null && step.right !== null) {
                     const leftEdgePct = ((step.leftBound + 2) / totalCols) * 100;
-                    const rightEdgePct = ((step.i + 1) / totalCols) * 100;
+                    const rightEdgePct = ((step.right + 1) / totalCols) * 100;
                     boundsHtml = `
                         <div class="boundary-line boundary-left" style="left: ${leftEdgePct}%;"></div>
                         <div class="boundary-line boundary-right" style="left: ${rightEdgePct}%;"></div>
@@ -2192,8 +2206,8 @@
                     const hPct = h === 0 ? 0 : (h / maxH) * 100;
                     const classes = ['bar-rect'];
                     if (h === 0) classes.push('zero-bar');
-                    if (step.j === col) classes.push('is-popped');
-                    else if (step.i === col) classes.push('is-current');
+                    if (step.i === col) classes.push('is-popped');
+                    else if (step.right === col) classes.push('is-current');
                     else if (step.leftBound === col) classes.push('is-left-bound');
                     else if (step.stack.indexOf(col) !== -1) classes.push('in-stack');
 
@@ -2217,7 +2231,7 @@
                     } else if (col === n) {
                         const cls = ['sentinel-neg-bar'];
                         if (!step.hasSentinelRight) cls.push('pending');
-                        else if (step.i === n) cls.push('active-i');
+                        else if (step.right === n) cls.push('active-right');
                         negHtml += `<div class="neg-col"><div class="${cls.join(' ')} mono">${step.hasSentinelRight ? '-1' : '待追加'}</div></div>`;
                     } else {
                         negHtml += `<div class="neg-col"></div>`;
@@ -2248,19 +2262,19 @@
 
                     varsGrid.innerHTML = `
                         <div class="var-box">
-                            <div class="var-name mono">i</div>
+                            <div class="var-name mono">right</div>
+                            <div class="var-value mono">${step.right !== null ? step.right : '-'}</div>
+                        </div>
+                        <div class="var-box">
+                            <div class="var-name mono">h（当前高度）</div>
+                            <div class="var-value mono">${step.h !== null ? step.h : '-'}</div>
+                        </div>
+                        <div class="var-box ${step.i !== null ? 'highlight-pop' : ''}">
+                            <div class="var-name mono">弹出 i</div>
                             <div class="var-value mono">${step.i !== null ? step.i : '-'}</div>
                         </div>
                         <div class="var-box">
-                            <div class="var-name mono">x = h[i]</div>
-                            <div class="var-value mono">${step.x !== null ? step.x : '-'}</div>
-                        </div>
-                        <div class="var-box ${step.j !== null ? 'highlight-pop' : ''}">
-                            <div class="var-name mono">弹出 j</div>
-                            <div class="var-value mono">${step.j !== null ? step.j : '-'}</div>
-                        </div>
-                        <div class="var-box">
-                            <div class="var-name mono">st[-1]</div>
+                            <div class="var-name mono">${step.leftBound === null ? 'st[-1]' : 'left'}</div>
                             <div class="var-value mono">${topIdx !== null ? topIdx : '-'}</div>
                         </div>
                         <div class="var-box">
@@ -2280,7 +2294,7 @@
                         const isSentinel = idx === -1;
                         const isTop = pos === step.stack.length - 1;
                         const isPushed = step.pushedIdx === idx && isTop;
-                        const hText = isSentinel ? '哨兵' : `h = ${step.heights[idx]}`;
+                        const hText = isSentinel ? '哨兵' : `高 ${step.heights[idx]}`;
                         const cls = ['stack-chip'];
                         if (isSentinel) cls.push('is-sentinel');
                         if (isTop) cls.push('is-top');
@@ -2299,8 +2313,8 @@
                         ghostHtml = `
                             <span class="stack-arrow" style="color:var(--rose);">弹出</span>
                             <div class="stack-chip is-popped-ghost">
-                                <div class="chip-idx mono" style="color:var(--rose);">j=${step.poppedItem.j}</div>
-                                <div class="chip-h mono" style="color:var(--rose);">h = ${step.poppedItem.h}</div>
+                                <div class="chip-idx mono" style="color:var(--rose);">i=${step.poppedItem.i}</div>
+                                <div class="chip-h mono" style="color:var(--rose);">高 ${step.poppedItem.height}</div>
                             </div>
                         `;
                     }
@@ -2351,7 +2365,7 @@
                         formulaBox.classList.remove('hidden', 'updated');
                         if (f.updated) formulaBox.classList.add('updated');
                         formulaBox.innerHTML = `
-                            <div class="formula-main mono">heights[${step.j}] * (${f.i} - (${f.leftBound}) - 1) = ${f.h} * ${f.width} = ${f.area}</div>
+                            <div class="formula-main mono">heights[${step.i}] * (${f.right} - (${f.leftBound}) - 1) = ${f.height} * ${f.width} = ${f.area}</div>
                             <div>${f.updated
                                 ? `大于旧值 ${f.prevAns}，更新 <strong>ans = ${f.newAns}</strong>`
                                 : `未超过当前最大值 ${f.prevAns}，ans 保持 <strong>${f.newAns}</strong>`
@@ -2551,8 +2565,9 @@
                         if (e.key === 'Enter') applyLc84CustomInput();
                     });
                     document.getElementById('progress-slider').addEventListener('input', (e) => {
+                        const targetIndex = e.currentTarget.valueAsNumber;
                         pauseLc84();
-                        lc84State.currentIndex = Number(e.target.value) || 0;
+                        lc84State.currentIndex = targetIndex;
                         renderLc84All();
                     });
                     document.querySelectorAll('.preset-btn').forEach(btn => {

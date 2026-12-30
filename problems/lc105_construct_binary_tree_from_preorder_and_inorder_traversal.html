@@ -796,7 +796,7 @@
         <div class="header-inner">
             <div class="header-row-top">
                 <div class="brand">
-                    <a id="btn-back-library" href="../" class="btn btn-sm" title="返回刷题动画库">
+                    <a id="btn-back-library" href="../index.html" class="btn btn-sm" title="返回刷题动画库">
                         <svg class="icon-xs" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -964,17 +964,28 @@
   parseInput(raw) {
     const parts = String(raw || '').split(';');
     if (parts.length !== 2) return { ok: false, error: '格式：preorder; inorder，例如 3,9,20,15,7; 9,3,15,20,7' };
-    const preorder = parts[0].split(',').map(s => s.trim()).filter(Boolean).map(Number);
-    const inorder = parts[1].split(',').map(s => s.trim()).filter(Boolean).map(Number);
+    const preorder = parts[0].split(',').map(s => /^[+-]?\d+$/.test(s.trim()) ? Number(s) : NaN);
+    const inorder = parts[1].split(',').map(s => /^[+-]?\d+$/.test(s.trim()) ? Number(s) : NaN);
     if (preorder.length === 0 || preorder.length > 9) return { ok: false, error: '节点数请保持在 1~9 个以保证清晰展示' };
     if (preorder.length !== inorder.length) return { ok: false, error: 'preorder 与 inorder 长度必须相同' };
-    if (preorder.some(x => !Number.isInteger(x)) || inorder.some(x => !Number.isInteger(x))) {
+    if (preorder.some(x => !Number.isSafeInteger(x)) || inorder.some(x => !Number.isSafeInteger(x))) {
       return { ok: false, error: '所有节点值必须为整数' };
     }
     if (new Set(preorder).size !== preorder.length) return { ok: false, error: 'preorder 中节点值不能重复' };
-    const s1 = [...preorder].sort((a, b) => a - b).join(',');
-    const s2 = [...inorder].sort((a, b) => a - b).join(',');
-    if (s1 !== s2) return { ok: false, error: 'preorder 与 inorder 必须包含完全相同的元素' };
+    const index = new Map(inorder.map((v, i) => [v, i]));
+    if (preorder.some(v => !index.has(v))) {
+      return { ok: false, error: 'preorder 与 inorder 必须包含完全相同的元素' };
+    }
+    // 创建动画前逐个验证子树，根必须落在当前中序区间 [lo, hi) 内。
+    let next = 0;
+    function fits(lo, hi) {
+      if (lo === hi) return true;
+      const root = index.get(preorder[next++]);
+      return root >= lo && root < hi && fits(lo, root) && fits(root + 1, hi);
+    }
+    if (!fits(0, inorder.length)) {
+      return { ok: false, error: '前序和中序序列无法构成同一棵二叉树，请检查节点顺序。' };
+    }
     return { ok: true, value: { preorder, inorder } };
   },
   generateSteps({ preorder, inorder }) {
@@ -1714,8 +1725,12 @@ if (typeof module !== 'undefined') module.exports = window.LC_SPEC;
                     el.classList.toggle('active', isAct);
                     if (isAct) activeEl = el;
                 });
-                if (activeEl && body.scrollHeight > body.clientHeight + 4) {
-                    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                if (activeEl && body.scrollHeight > body.clientHeight) {
+                    // 只滚动源码框，避免移动页面上的动画舞台。
+                    const frame = body.getBoundingClientRect();
+                    const line = activeEl.getBoundingClientRect();
+                    if (line.top < frame.top) body.scrollTop += line.top - frame.top;
+                    else if (line.bottom > frame.bottom) body.scrollTop += line.bottom - frame.bottom;
                 }
             }
 
